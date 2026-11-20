@@ -13,7 +13,7 @@ Incluye autenticación web y API, panel de administración Filament, sistema de 
 |-----------|---------|--------------------------|
 | **PHP** | 8.5 | Lenguaje base con tipado estricto, backed enums y readonly properties |
 | **Laravel** | 13.x | Framework principal |
-| **PostgreSQL** | 16.x | **Motor de base de datos obligatorio** (`DB_CONNECTION=pgsql`) |
+| **PostgreSQL** | 18+ | **Motor de base de datos obligatorio** (`DB_CONNECTION=pgsql`) |
 | **Filament** | 5.x | Panel de administración (`/admin`) y panel de usuario (`/panel`) |
 | **Tailwind CSS** | 4.x | Estilos frontend utilitarios configurados con `@theme` |
 | **Alpine.js** | 3.x | Interactividad ligera, dropdowns y modales |
@@ -29,7 +29,7 @@ Incluye autenticación web y API, panel de administración Filament, sistema de 
 ## Requisitos previos
 
 - **PHP 8.5** o superior con extensiones: `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `curl`, `gd` / `imagick`, `fileinfo`, `xml`, `intl`, `zip`.
-- **PostgreSQL 16** instalado y corriendo localmente o mediante Docker.
+- **PostgreSQL 18** o superior instalado y corriendo localmente o mediante Docker.
 - **Composer 2.7+**
 - **Node.js 20.19+ / 22.12+** y **pnpm 10+**
 
@@ -101,7 +101,7 @@ El proyecto incluye configuración Docker lista para desarrollo y pruebas de des
 |----------|--------|--------|-------------|
 | **app** | PHP 8.5-FPM personalizada | - | Aplicación Laravel |
 | **nginx** | Alpine Nginx | 8000 | Servidor web y reverse proxy |
-| **db** | `postgres:16-alpine` | 5432 | Base de datos PostgreSQL |
+| **db** | `postgres:18-alpine` | 5432 | Base de datos PostgreSQL 18 |
 | **redis** | `redis:7-alpine` | 6379 | Caché y colas en segundo plano |
 
 ```bash

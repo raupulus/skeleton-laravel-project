@@ -17,7 +17,7 @@ puedan trabajar de forma autónoma, consistente y precisa. Léelo completamente 
 
 - **PHP 8.5** — Tipado estricto en parámetros y retornos, backed enums, readonly properties, typed properties.
 - **Laravel 13** — Framework principal.
-- **Base de datos — PostgreSQL** — **OBLIGATORIO**: La base de datos que se usará es SIEMPRE PostgreSQL (`DB_CONNECTION=pgsql`). No utilizar MySQL ni SQLite salvo en tests en memoria si aplica.
+- **Base de datos — PostgreSQL 18+** — **OBLIGATORIO**: La base de datos que se usará es SIEMPRE PostgreSQL 18 o superior (`DB_CONNECTION=pgsql`). No utilizar MySQL ni SQLite salvo en tests en memoria si aplica.
 - **Filament 5** — Panel admin (`/admin`) y panel de usuario (`/panel`). Completamente traducido al español.
 - **Tailwind CSS 4** — Motor de estilos CSS utilitarios configurado con `@theme` en `resources/css/app.css`.
 - **Alpine.js 3** — Interactividad reactiva ligera y modales.

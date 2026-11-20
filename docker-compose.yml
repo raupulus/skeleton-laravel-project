@@ -15,6 +15,7 @@ services:
       - .:/var/www/html
     environment:
       APP_ENV: ${APP_ENV:-local}
+      APP_URL: ${DOCKER_APP_URL:-http://localhost:${APP_PORT:-8000}}
       APP_KEY: ${APP_KEY}
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -47,16 +48,16 @@ services:
     networks:
       - skeleton_network
 
-  # Base de datos PostgreSQL
+  # Base de datos PostgreSQL 18
   db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_DATABASE:-skeleton_laravel}
       POSTGRES_USER: ${DB_USERNAME:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
     volumes:
-      - ${DB_STORAGE_PATH:-postgres_data}:/var/lib/postgresql/data
+      - ${DB_STORAGE_PATH:-postgres_data}:/var/lib/postgresql
     ports:
       - "${DB_EXTERNAL_PORT:-5432}:5432"
     healthcheck:

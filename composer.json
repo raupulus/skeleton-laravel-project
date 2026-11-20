@@ -16,6 +16,7 @@
     ],
     "require": {
         "php": "^8.5",
+        "ext-pdo_pgsql": "*",
         "barryvdh/laravel-dompdf": "^3.1",
         "filament/filament": "^5.5",
         "knuckleswtf/scribe": "^5.9",
