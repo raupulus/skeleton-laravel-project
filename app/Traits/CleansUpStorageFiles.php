@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use App\Services\ImageProcessingService;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
  * Trait para eliminar físicamente del disco 'public' los archivos de imagen o avatar
- * asociados a un modelo tras confirmar la transacción en BD (DB::afterCommit).
+ * (incluidas sus miniaturas derivadas) tras confirmar la transacción en BD (DB::afterCommit).
  */
 trait CleansUpStorageFiles
 {
@@ -29,12 +30,16 @@ trait CleansUpStorageFiles
                     $original = $model->getOriginal($attribute);
                     if (! empty($original) && is_string($original)) {
                         $paths[] = $original;
+                        $thumb = ImageProcessingService::thumbnailPath($original);
+                        if ($thumb !== null) {
+                            $paths[] = $thumb;
+                        }
                     }
                 }
             }
 
             if ($paths !== []) {
-                self::$pendingStorageDeletions[spl_object_id($model)] = $paths;
+                self::$pendingStorageDeletions[spl_object_id($model)] = array_values(array_unique($paths));
             }
         });
 
@@ -56,12 +61,17 @@ trait CleansUpStorageFiles
                 $path = $model->getAttribute($attribute);
                 if (! empty($path) && is_string($path)) {
                     $paths[] = $path;
+                    $thumb = ImageProcessingService::thumbnailPath($path);
+                    if ($thumb !== null) {
+                        $paths[] = $thumb;
+                    }
                 }
             }
 
             if ($paths !== []) {
-                DB::afterCommit(static function () use ($paths): void {
-                    Storage::disk('public')->delete($paths);
+                $uniquePaths = array_values(array_unique($paths));
+                DB::afterCommit(static function () use ($uniquePaths): void {
+                    Storage::disk('public')->delete($uniquePaths);
                 });
             }
         };

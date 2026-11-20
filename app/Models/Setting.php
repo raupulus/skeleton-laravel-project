@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SettingType;
+use App\Services\ImageProcessingService;
 use App\Services\SettingService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,8 +67,12 @@ class Setting extends Model
             unset(self::$pendingImageDeletions[$objectId]);
 
             if (is_string($oldPath) && $oldPath !== '') {
-                DB::afterCommit(static function () use ($oldPath): void {
-                    Storage::disk('public')->delete($oldPath);
+                $paths = array_values(array_unique(array_filter([
+                    $oldPath,
+                    ImageProcessingService::thumbnailPath($oldPath),
+                ])));
+                DB::afterCommit(static function () use ($paths): void {
+                    Storage::disk('public')->delete($paths);
                 });
             }
         });
@@ -81,8 +86,12 @@ class Setting extends Model
             $path = $model->value;
 
             if ($isImage && is_string($path) && $path !== '') {
-                DB::afterCommit(static function () use ($path): void {
-                    Storage::disk('public')->delete($path);
+                $paths = array_values(array_unique(array_filter([
+                    $path,
+                    ImageProcessingService::thumbnailPath($path),
+                ])));
+                DB::afterCommit(static function () use ($paths): void {
+                    Storage::disk('public')->delete($paths);
                 });
             }
         });

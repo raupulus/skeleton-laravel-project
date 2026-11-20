@@ -5,6 +5,7 @@
  * Registradas automáticamente mediante composer.json (autoload.files).
  */
 
+use App\Services\ImageProcessingService;
 use App\Services\SettingService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -57,6 +58,25 @@ if (! function_exists('storage_image')) {
      */
     function storage_image(?string $path): ?string
     {
+        return media_url($path);
+    }
+}
+
+if (! function_exists('media_thumb_url')) {
+    /**
+     * Resuelve la URL pública de la miniatura WebP optimizada o devuelve la imagen principal como respaldo.
+     */
+    function media_thumb_url(?string $path): ?string
+    {
+        if (empty($path)) {
+            return null;
+        }
+
+        $thumbPath = ImageProcessingService::thumbnailPath($path);
+        if ($thumbPath !== null && Storage::disk('public')->exists($thumbPath)) {
+            return Storage::disk('public')->url($thumbPath);
+        }
+
         return media_url($path);
     }
 }

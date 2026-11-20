@@ -2,7 +2,9 @@
 
 namespace App\Filament\Components;
 
+use App\Services\ImageProcessingService;
 use Filament\Forms\Components\FileUpload;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Clase helper reutilizable para crear campos de imagen con cropper
@@ -120,13 +122,26 @@ class ImageCropField
             ->visibility('public')
             ->image()
             ->acceptedFileTypes(self::ACCEPTED_MIME_TYPES)
-            ->maxSize(2048)
+            ->maxSize(5120)
             ->directory($directory)
             ->imageEditor()
             ->imageAspectRatio($aspectRatio)
             ->automaticallyCropImagesToAspectRatio()
             ->imageEditorAspectRatioOptions([null, $aspectRatio])
-            ->imageEditorMode(2);
+            ->imageEditorMode(2)
+            ->saveUploadedFileUsing(static function (FileUpload $component, TemporaryUploadedFile $file) use ($directory): ?string {
+                if (! $file->exists()) {
+                    return null;
+                }
+
+                return app(ImageProcessingService::class)->storeUploadedFile(
+                    file: $file,
+                    disk: $component->getDiskName(),
+                    directory: $component->getDirectory() ?? $directory,
+                    visibility: $component->getVisibility(),
+                    generateThumbnail: $directory !== 'avatars',
+                );
+            });
 
         if ($columnSpan === 'full') {
             $upload->columnSpanFull();
