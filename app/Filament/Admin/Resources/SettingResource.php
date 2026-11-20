@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Enums\SettingType;
 use App\Filament\Components\ImageCropField;
 use App\Models\Setting;
 use Filament\Actions\ActionGroup;
@@ -68,40 +69,55 @@ class SettingResource extends Resource
                 ->label(__('filament.key'))
                 ->required()
                 ->maxLength(255)
+                ->regex('/^[a-z][a-z0-9_]*$/')
                 ->unique(ignoreRecord: true),
             Forms\Components\Select::make('type')
                 ->label(__('filament.type'))
-                ->options([
-                    'text' => __('filament.type_text'),
-                    'textarea' => __('filament.type_textarea'),
-                    'image' => __('filament.type_image'),
-                    'number' => __('filament.type_number'),
-                ])
+                ->options(SettingType::class)
                 ->required()
-                ->default('text')
+                ->default(SettingType::Text->value)
                 ->live(),
 
             // 3. Value dinámico según el tipo seleccionado
             Forms\Components\TextInput::make('value')
                 ->label(__('filament.value'))
-                ->visible(fn (Get $get): bool => ($get('type') ?? 'text') === 'text')
-                ->dehydrated(fn (Get $get): bool => ($get('type') ?? 'text') === 'text')
+                ->maxLength(65535)
+                ->visible(fn (Get $get): bool => self::resolveType($get) === SettingType::Text->value)
+                ->dehydrated(fn (Get $get): bool => self::resolveType($get) === SettingType::Text->value)
                 ->columnSpanFull(),
             Forms\Components\Textarea::make('value')
                 ->label(__('filament.value'))
                 ->rows(4)
-                ->visible(fn (Get $get): bool => $get('type') === 'textarea')
-                ->dehydrated(fn (Get $get): bool => $get('type') === 'textarea')
+                ->maxLength(65535)
+                ->visible(fn (Get $get): bool => self::resolveType($get) === SettingType::Textarea->value)
+                ->dehydrated(fn (Get $get): bool => self::resolveType($get) === SettingType::Textarea->value)
                 ->columnSpanFull(),
             Forms\Components\TextInput::make('value')
                 ->label(__('filament.value'))
                 ->numeric()
-                ->visible(fn (Get $get): bool => $get('type') === 'number')
-                ->dehydrated(fn (Get $get): bool => $get('type') === 'number')
+                ->visible(fn (Get $get): bool => self::resolveType($get) === SettingType::Number->value)
+                ->dehydrated(fn (Get $get): bool => self::resolveType($get) === SettingType::Number->value)
+                ->columnSpanFull(),
+            Forms\Components\Toggle::make('value')
+                ->label(__('filament.value'))
+                ->afterStateHydrated(function (Forms\Components\Toggle $component, mixed $state): void {
+                    $component->state(filter_var($state, FILTER_VALIDATE_BOOL));
+                })
+                ->dehydrateStateUsing(static fn (bool $state): string => $state ? '1' : '0')
+                ->visible(fn (Get $get): bool => self::resolveType($get) === SettingType::Boolean->value)
+                ->dehydrated(fn (Get $get): bool => self::resolveType($get) === SettingType::Boolean->value)
+                ->columnSpanFull(),
+            Forms\Components\Textarea::make('value')
+                ->label(__('filament.value'))
+                ->rows(5)
+                ->maxLength(65535)
+                ->json()
+                ->visible(fn (Get $get): bool => self::resolveType($get) === SettingType::Json->value)
+                ->dehydrated(fn (Get $get): bool => self::resolveType($get) === SettingType::Json->value)
                 ->columnSpanFull(),
             ImageCropField::make16x9('value', 'settings', label: __('filament.value'))
-                ->visible(fn (Get $get): bool => $get('type') === 'image')
-                ->dehydrated(fn (Get $get): bool => $get('type') === 'image'),
+                ->visible(fn (Get $get): bool => self::resolveType($get) === SettingType::Image->value)
+                ->dehydrated(fn (Get $get): bool => self::resolveType($get) === SettingType::Image->value),
 
             // 4. Group y Order juntos (50%-50%)
             Forms\Components\TextInput::make('group')
@@ -118,15 +134,32 @@ class SettingResource extends Resource
                 ->default('general'),
             Forms\Components\TextInput::make('order')
                 ->label(__('filament.order'))
-                ->numeric()
+                ->integer()
+                ->minValue(0)
+                ->maxValue(2147483647)
                 ->required()
                 ->default(0),
 
             // 5. Details
             Forms\Components\Textarea::make('details')
                 ->label(__('filament.details'))
+                ->maxLength(65535)
                 ->columnSpanFull(),
         ]);
+    }
+
+    /**
+     * Resuelve el tipo de configuración en formato string desde el estado reactivo del formulario.
+     */
+    private static function resolveType(Get $get): string
+    {
+        $type = $get('type');
+
+        if ($type instanceof SettingType) {
+            return $type->value;
+        }
+
+        return is_string($type) && $type !== '' ? $type : SettingType::Text->value;
     }
 
     /**

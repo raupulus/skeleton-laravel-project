@@ -9,6 +9,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
 
 /**
@@ -65,6 +66,7 @@ class EditProfile extends Page
                 ->label(__('Current Password'))
                 ->password()
                 ->revealable()
+                ->maxLength(128)
                 ->rule('current_password')
                 ->requiredWith('password')
                 ->dehydrated(false),
@@ -73,6 +75,7 @@ class EditProfile extends Page
                 ->label(__('filament.password'))
                 ->password()
                 ->revealable()
+                ->maxLength(128)
                 ->rule(Password::defaults())
                 ->confirmed()
                 ->dehydrated(fn ($state): bool => filled($state))
@@ -82,6 +85,7 @@ class EditProfile extends Page
                 ->label(__('filament.password_confirmation'))
                 ->password()
                 ->revealable()
+                ->maxLength(128)
                 ->dehydrated(false),
         ])->statePath('data');
     }
@@ -100,11 +104,13 @@ class EditProfile extends Page
             $user->password = $data['password'];
         }
 
-        $user->save();
+        DB::transaction(function () use ($user, $passwordChanged): void {
+            $user->save();
 
-        if ($passwordChanged) {
-            $user->tokens()->delete();
-        }
+            if ($passwordChanged) {
+                $user->tokens()->delete();
+            }
+        });
 
         $this->form->fill([
             'name' => $user->name,

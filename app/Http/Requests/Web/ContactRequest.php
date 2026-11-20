@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Http\Requests\Concerns\NormalizesEmailInput;
 use App\Rules\Recaptcha;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -11,6 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class ContactRequest extends FormRequest
 {
+    use NormalizesEmailInput;
+
     /**
      * Cualquier visitante puede enviar el formulario de contacto.
      */

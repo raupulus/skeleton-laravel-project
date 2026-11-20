@@ -22,6 +22,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
 
 /**
@@ -94,6 +95,10 @@ class SectionResource extends Resource
             Forms\Components\TextInput::make('slug')
                 ->label(__('filament.slug'))
                 ->maxLength(255)
+                ->nullable()
+                ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'))
                 ->columnSpanFull(),
 
@@ -111,7 +116,9 @@ class SectionResource extends Resource
                 ),
             Forms\Components\TextInput::make('order')
                 ->label(__('filament.order'))
-                ->numeric()
+                ->integer()
+                ->minValue(0)
+                ->maxValue(2147483647)
                 ->required()
                 ->default(0),
         ]);

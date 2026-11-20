@@ -92,7 +92,8 @@ class SlideResource extends Resource
             Forms\Components\TextInput::make('url')
                 ->label(__('filament.url'))
                 ->url()
-                ->maxLength(255),
+                ->rule('url:http,https')
+                ->maxLength(512),
             Forms\Components\TextInput::make('zone')
                 ->label(__('filament.zone'))
                 ->required()
@@ -106,7 +107,9 @@ class SlideResource extends Resource
                 ),
             Forms\Components\TextInput::make('order')
                 ->label(__('filament.order'))
-                ->numeric()
+                ->integer()
+                ->minValue(0)
+                ->maxValue(2147483647)
                 ->required()
                 ->default(0),
             Forms\Components\Toggle::make('is_active')

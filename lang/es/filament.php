@@ -91,6 +91,8 @@ return [
     'type_textarea' => 'Área de texto',
     'type_image' => 'Imagen',
     'type_number' => 'Número',
+    'type_boolean' => 'Booleano (Sí/No)',
+    'type_json' => 'JSON',
 
     // Panel de usuario
     'my_profile' => 'Mi Perfil',

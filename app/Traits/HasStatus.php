@@ -56,7 +56,11 @@ trait HasStatus
     {
         return $query
             ->where('status', ContentStatus::Published)
-            ->where('is_active', true);
+            ->where('is_active', true)
+            ->where(function (Builder $subQuery): void {
+                $subQuery->whereNull('published_at')
+                    ->orWhere('published_at', '<=', now());
+            });
     }
 
     /**

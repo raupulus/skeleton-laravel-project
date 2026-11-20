@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Auth;
 
+use App\Http\Requests\Concerns\NormalizesEmailInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class ForgotPasswordRequest extends FormRequest
 {
+    use NormalizesEmailInput;
+
     /**
      * Cualquier usuario puede solicitar el restablecimiento de contraseña.
      */

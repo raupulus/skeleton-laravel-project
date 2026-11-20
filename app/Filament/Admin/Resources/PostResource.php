@@ -118,6 +118,10 @@ class PostResource extends Resource
             Forms\Components\TextInput::make('slug')
                 ->label(__('filament.slug'))
                 ->maxLength(255)
+                ->nullable()
+                ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'))
                 ->columnSpanFull(),
 
@@ -160,6 +164,10 @@ class PostResource extends Resource
                     Forms\Components\TextInput::make('slug')
                         ->label(__('filament.slug'))
                         ->maxLength(255)
+                        ->nullable()
+                        ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                        ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                         ->unique('categories', 'slug', modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at')),
                     Forms\Components\Toggle::make('is_active')
                         ->label(__('filament.is_active'))
@@ -175,9 +183,7 @@ class PostResource extends Resource
                             'es' => $data['description']['es'] ?? null,
                             'en' => $data['description']['en'] ?? null,
                         ]),
-                        'slug' => $data['slug'] ?? Str::slug(
-                            $data['name']['es'] ?? $data['name']['en'] ?? ''
-                        ),
+                        'slug' => filled($data['slug'] ?? null) ? Str::slug((string) $data['slug']) : null,
                         'is_active' => $data['is_active'] ?? true,
                     ]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Auth;
 
+use App\Http\Requests\Concerns\NormalizesEmailInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -11,6 +12,8 @@ use Illuminate\Validation\Rules\Password;
  */
 class ResetPasswordRequest extends FormRequest
 {
+    use NormalizesEmailInput;
+
     /**
      * Cualquier usuario puede completar el restablecimiento de contraseña con token válido.
      */
@@ -29,7 +32,7 @@ class ResetPasswordRequest extends FormRequest
         return [
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
-            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
+            'password' => ['required', 'string', 'max:128', Password::defaults(), 'confirmed'],
         ];
     }
 

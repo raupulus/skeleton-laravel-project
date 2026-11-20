@@ -87,12 +87,15 @@ class UserResource extends Resource
                 ->email()
                 ->required()
                 ->maxLength(255)
+                ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? mb_strtolower(trim($state)) : null)
+                ->dehydrateStateUsing(static fn (string $state): string => mb_strtolower(trim($state)))
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at')),
             Forms\Components\TextInput::make('password')
                 ->label(__('filament.password'))
                 ->password()
                 ->revealable()
                 ->required(fn ($record) => ! $record)
+                ->maxLength(128)
                 ->rule(Password::defaults())
                 ->dehydrated(fn ($state) => filled($state)),
             Forms\Components\Select::make('role')

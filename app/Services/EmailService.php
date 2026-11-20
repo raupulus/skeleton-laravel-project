@@ -8,6 +8,7 @@ use App\Enums\EmailStatus;
 use App\Models\SentEmail;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -23,7 +24,10 @@ class EmailService
      */
     public function send(Mailable $mailable, string $to, string $subject): SentEmail
     {
-        $fromAddress = (string) (config('mail.from.address') ?: 'noreply@example.com');
+        $fromAddress = Str::limit((string) (config('mail.from.address') ?: 'noreply@example.com'), 512, '');
+        $safeTo = Str::limit($to, 512, '');
+        $safeSubject = Str::limit($subject, 512, '');
+        $mailableClass = Str::limit(get_class($mailable), 255, '');
 
         try {
             $body = $mailable->render();
@@ -31,11 +35,11 @@ class EmailService
             report($e);
 
             return SentEmail::create([
-                'to' => $to,
+                'to' => $safeTo,
                 'from' => $fromAddress,
-                'subject' => $subject,
+                'subject' => $safeSubject,
                 'body' => '',
-                'mailable_class' => get_class($mailable),
+                'mailable_class' => $mailableClass,
                 'status' => EmailStatus::Failed,
                 'error_message' => $e->getMessage(),
             ]);
@@ -45,22 +49,22 @@ class EmailService
             Mail::to($to)->send($mailable);
 
             return SentEmail::create([
-                'to' => $to,
+                'to' => $safeTo,
                 'from' => $fromAddress,
-                'subject' => $subject,
+                'subject' => $safeSubject,
                 'body' => $body,
-                'mailable_class' => get_class($mailable),
+                'mailable_class' => $mailableClass,
                 'status' => EmailStatus::Sent,
             ]);
         } catch (Throwable $e) {
             report($e);
 
             return SentEmail::create([
-                'to' => $to,
+                'to' => $safeTo,
                 'from' => $fromAddress,
-                'subject' => $subject,
+                'subject' => $safeSubject,
                 'body' => $body,
-                'mailable_class' => get_class($mailable),
+                'mailable_class' => $mailableClass,
                 'status' => EmailStatus::Failed,
                 'error_message' => $e->getMessage(),
             ]);

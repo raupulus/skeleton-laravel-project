@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Rules\Recaptcha;
+use App\Http\Requests\Auth\PasswordResetLinkRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -25,16 +25,11 @@ class PasswordResetLinkController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(PasswordResetLinkRequest $request): RedirectResponse
     {
-        $request->validate([
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
-            'g-recaptcha-response' => [new Recaptcha('forgot_password')],
-        ]);
-
         // Enviar enlace si la cuenta existe; devolver siempre estado de éxito para evitar enumeración de usuarios
         Password::sendResetLink(
-            $request->only('email')
+            Arr::only($request->validated(), ['email'])
         );
 
         return back()->with('status', __(Password::RESET_LINK_SENT));
