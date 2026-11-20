@@ -67,10 +67,10 @@
         ],
         "pint": "vendor/bin/pint --format agent",
         "pint:test": "vendor/bin/pint --test --format agent",
-        "analyse": "vendor/bin/phpstan analyse --memory-limit=512M",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
         "check": [
             "vendor/bin/pint --test --format agent",
-            "vendor/bin/phpstan analyse --memory-limit=512M --no-progress",
+            "vendor/bin/phpstan analyse --memory-limit=1G --no-progress",
             "@php artisan test --compact"
         ],
         "test": [

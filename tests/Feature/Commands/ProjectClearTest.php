@@ -32,13 +32,12 @@ class ProjectClearTest extends TestCase
     }
 
     /**
-     * Comprueba que project:clear sin --force limpia cachés y omite la rotación de clave.
+     * Comprueba que project:clear --force limpia cachés sin rotar APP_KEY.
      */
-    public function test_project_clear_without_force_skips_key_rotation(): void
+    public function test_project_clear_with_force_alone_skips_key_rotation(): void
     {
-        $this->artisan('project:clear')
+        $this->artisan('project:clear', ['--force' => true])
             ->expectsOutputToContain('Iniciando limpieza integral del proyecto')
-            ->expectsConfirmation('¿Deseas rotar APP_KEY preservando la clave anterior en APP_PREVIOUS_KEYS?', 'no')
             ->expectsOutputToContain('Rotación de APP_KEY omitida')
             ->expectsOutputToContain('Proyecto limpiado')
             ->assertSuccessful();
@@ -49,13 +48,13 @@ class ProjectClearTest extends TestCase
     }
 
     /**
-     * Comprueba que project:clear --force rota APP_KEY preservando la anterior en APP_PREVIOUS_KEYS.
+     * Comprueba que project:clear --key rota APP_KEY preservando la anterior en APP_PREVIOUS_KEYS.
      */
-    public function test_project_clear_with_force_rotates_and_preserves_previous_keys(): void
+    public function test_project_clear_with_key_flag_rotates_and_preserves_previous_keys(): void
     {
         $oldKey = 'base64:dGVzdGtleXRlc3RrZXl0ZXN0a2V5dGVzdGtleXRlc3Q=';
 
-        $this->artisan('project:clear', ['--force' => true])
+        $this->artisan('project:clear', ['--key' => true])
             ->expectsOutputToContain('Clave anterior preservada en APP_PREVIOUS_KEYS')
             ->expectsOutputToContain('Clave APP_KEY regenerada exitosamente')
             ->assertSuccessful();
@@ -64,5 +63,28 @@ class ProjectClearTest extends TestCase
         $this->assertMatchesRegularExpression('/^APP_KEY=base64:/m', $content);
         $this->assertStringContainsString('APP_PREVIOUS_KEYS='.$oldKey, $content);
         $this->assertStringNotContainsString('APP_KEY='.$oldKey, $content);
+    }
+
+    /**
+     * Comprueba que en producción project:clear omite queue:clear y no rota APP_KEY si se rechaza o sin interacción.
+     */
+    public function test_project_clear_in_production_skips_queue_clear_and_requires_confirmation_for_key(): void
+    {
+        $oldKey = 'base64:dGVzdGtleXRlc3RrZXl0ZXN0a2V5dGVzdGtleXRlc3Q=';
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        try {
+            $this->artisan('project:clear', ['--force' => true, '--key' => true])
+                ->expectsConfirmation('¿Confirmas rotar APP_KEY en PRODUCCIÓN preservando la clave anterior en APP_PREVIOUS_KEYS?', 'no')
+                ->expectsOutputToContain('queue:clear omitido en producción')
+                ->expectsOutputToContain('Rotación de APP_KEY omitida')
+                ->assertSuccessful();
+
+            $content = File::get($this->tempEnvDir.'/.env');
+            $this->assertStringNotContainsString('APP_PREVIOUS_KEYS=', $content);
+            $this->assertStringContainsString('APP_KEY='.$oldKey, $content);
+        } finally {
+            $this->app->detectEnvironment(fn (): string => 'testing');
+        }
     }
 }

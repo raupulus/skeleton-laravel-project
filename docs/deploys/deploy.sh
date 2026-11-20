@@ -37,8 +37,10 @@ php artisan migrate --force
 php artisan optimize
 php artisan filament:optimize
 
-# 8. Regenerar sitemap
+# 8. Regenerar sitemap, llms.txt y documentación API
 php artisan sitemap:generate
+php artisan llms:generate
+php artisan scribe:generate
 
 # 9. Reiniciar workers de colas
 php artisan queue:restart

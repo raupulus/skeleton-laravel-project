@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 class GenerateLlmsTxt extends Command
 {
     /** @var string Firma del comando Artisan */
-    protected $signature = 'llms:generate';
+    protected $signature = 'llms:generate {--path= : Ruta alternativa para guardar el archivo generado}';
 
     /** @var string Descripción del comando Artisan */
     protected $description = 'Genera el archivo public/llms.txt siguiendo la especificación llmstxt.org';
@@ -26,7 +26,8 @@ class GenerateLlmsTxt extends Command
     public function handle(LlmsTxtService $llmsTxtService): int
     {
         $this->info('Generando llms.txt...');
-        $path = $llmsTxtService->generate();
+        $customPath = $this->option('path');
+        $path = $llmsTxtService->generate(is_string($customPath) && $customPath !== '' ? $customPath : null);
         $this->info('Archivo llms.txt generado en: '.$path);
 
         return Command::SUCCESS;

@@ -17,14 +17,14 @@ class ProjectClear extends Command
      *
      * @var string
      */
-    protected $signature = 'project:clear {--force : Ejecutar sin confirmación (incluye rotación de APP_KEY)}';
+    protected $signature = 'project:clear {--force : Ejecutar limpieza sin confirmación interactiva} {--key : Rotar APP_KEY explícitamente preservando APP_PREVIOUS_KEYS}';
 
     /**
      * La descripción del comando.
      *
      * @var string
      */
-    protected $description = 'Limpia todo el caché, colas, regenera opcionalmente la clave del .env de forma segura y recompone el autoload';
+    protected $description = 'Limpia todo el caché, reinicia colas, recompone el autoload y opcionalmente rota APP_KEY con --key';
 
     /**
      * Ejecuta el comando.
@@ -36,39 +36,46 @@ class ProjectClear extends Command
         // 1. Limpiar todas las cachés del framework
         $this->clearCaches();
 
-        // 2. Limpiar y reiniciar colas
+        // 2. Reiniciar colas (y purgar en entornos no productivos)
         $this->clearQueues();
 
-        // 3. Rotar clave .env solo si se pasa --force o el usuario lo confirma en consola interactiva
+        // 3. Rotar clave .env únicamente si se solicita de forma explícita con --key
         if ($this->shouldRotateKey()) {
             $this->regenerateKeySecurely();
         } else {
-            $this->line('→ Rotación de APP_KEY omitida (pasa --force para rotarla sin preguntar).');
+            $this->line('→ Rotación de APP_KEY omitida (pasa --key para rotarla preservando APP_PREVIOUS_KEYS).');
         }
 
         // 4. Recomponer el autoload de Composer
         $this->recomposeAutoload();
 
         $this->newLine();
-        $this->info('✓ Proyecto limpiado, colas reseteadas y autoload recompuesto.');
+        $this->info('✓ Proyecto limpiado, workers notificados y autoload recompuesto.');
 
         return Command::SUCCESS;
     }
 
     /**
      * Determina si debe rotarse APP_KEY.
+     * En producción exige confirmación interactiva explícita aunque se pase --force.
      */
     protected function shouldRotateKey(): bool
     {
-        if ($this->option('force')) {
-            return true;
-        }
-
-        if (! $this->input->isInteractive()) {
+        if (! $this->option('key')) {
             return false;
         }
 
-        return $this->confirm('¿Deseas rotar APP_KEY preservando la clave anterior en APP_PREVIOUS_KEYS?', false);
+        if ($this->laravel->isProduction()) {
+            if (! $this->input->isInteractive()) {
+                $this->warn('  ⚠ Rotación de APP_KEY bloqueada en producción en modo no interactivo.');
+
+                return false;
+            }
+
+            return $this->confirm('¿Confirmas rotar APP_KEY en PRODUCCIÓN preservando la clave anterior en APP_PREVIOUS_KEYS?', false);
+        }
+
+        return true;
     }
 
     /**
@@ -87,11 +94,19 @@ class ProjectClear extends Command
     }
 
     /**
-     * Limpia y reinicia el servicio de colas.
+     * Reinicia los workers de colas y purga jobs pendientes solo fuera de producción.
      */
     protected function clearQueues(): void
     {
-        $this->line('→ Limpiando colas...');
+        $this->line('→ Gestionando colas...');
+
+        if ($this->laravel->isProduction()) {
+            $this->callSilently('queue:restart');
+            $this->info('  ✓ Workers de cola reiniciados (queue:clear omitido en producción).');
+
+            return;
+        }
+
         try {
             $this->callSilently('queue:clear', ['--force' => true]);
         } catch (\Throwable) {

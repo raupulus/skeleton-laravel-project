@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Page;
 use App\Models\Post;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
@@ -33,21 +34,23 @@ class LlmsTxtService
     private const MAX_RECENT_POSTS = 20;
 
     /**
-     * Genera y guarda atómicamente el archivo public/llms.txt.
+     * Genera y guarda atómicamente el archivo llms.txt en la ruta indicada.
      *
+     * @param  string|null  $targetPath  Ruta destino opcional (por defecto public/llms.txt).
      * @return string Ruta absoluta del archivo generado.
      */
-    public function generate(): string
+    public function generate(?string $targetPath = null): string
     {
         $content = $this->buildContent();
 
-        $targetPath = public_path('llms.txt');
-        $tempPath = public_path('llms.txt.tmp.'.getmypid());
+        $resolvedPath = $targetPath ?: public_path('llms.txt');
+        File::ensureDirectoryExists(dirname($resolvedPath));
+        $tempPath = $resolvedPath.'.tmp.'.getmypid();
 
         file_put_contents($tempPath, $content);
-        rename($tempPath, $targetPath);
+        rename($tempPath, $resolvedPath);
 
-        return $targetPath;
+        return $resolvedPath;
     }
 
     /**

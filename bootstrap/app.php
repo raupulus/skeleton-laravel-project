@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        // La lista de proxies confiables se lee en tiempo de ejecución desde config/trustedproxy.php (compatible con config:cache)
         $middleware->trustHosts(at: fn (): array => array_values(array_filter([
             parse_url((string) config('app.url'), PHP_URL_HOST),
         ])));

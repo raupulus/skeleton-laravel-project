@@ -9,7 +9,7 @@
 /template
 template/
 
-# Variables de entorno y credenciales (NUNCA commitear el .env real)
+# Variables de entorno, volcados y credenciales (NUNCA commitear el .env real)
 .env
 .env.backup
 .env.production
@@ -17,6 +17,10 @@ template/
 !.env.example
 !.env.example.production
 /auth.json
+*.sql
+*.dump
+*.pem
+*.crt
 
 # Logs
 /storage/logs/*.log

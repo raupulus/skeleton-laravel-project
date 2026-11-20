@@ -13,15 +13,32 @@ class GenerateLlmsTxtTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $tempPath;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->tempPath = storage_path('framework/testing/llms_'.uniqid().'.txt');
+    }
+
+    protected function tearDown(): void
+    {
+        if (File::exists($this->tempPath)) {
+            File::delete($this->tempPath);
+        }
+
+        parent::tearDown();
+    }
+
     public function test_llms_generate_command_runs_successfully_and_creates_valid_structure(): void
     {
-        $this->artisan('llms:generate')
+        $this->artisan('llms:generate', ['--path' => $this->tempPath])
             ->assertSuccessful();
 
-        $path = public_path('llms.txt');
-        $this->assertFileExists($path);
+        $this->assertFileExists($this->tempPath);
 
-        $content = File::get($path);
+        $content = File::get($this->tempPath);
         $this->assertMatchesRegularExpression('/^# .+/m', $content);
         $this->assertMatchesRegularExpression('/^> .+/m', $content);
         $this->assertStringContainsString('## Páginas principales', $content);
@@ -56,10 +73,10 @@ class GenerateLlmsTxtTest extends TestCase
             'published_at' => now()->subDay(),
         ]);
 
-        $this->artisan('llms:generate')
+        $this->artisan('llms:generate', ['--path' => $this->tempPath])
             ->assertSuccessful();
 
-        $content = File::get(public_path('llms.txt'));
+        $content = File::get($this->tempPath);
 
         $this->assertStringContainsString('## Artículos recientes del blog', $content);
         $this->assertStringContainsString('[Artículo publicado para LLM]', $content);
