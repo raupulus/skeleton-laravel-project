@@ -42,7 +42,7 @@ class ApiTokens extends Page
     public function createToken(): void
     {
         $this->validate([
-            'tokenName' => 'required|string|max:255',
+            'tokenName' => ['required', 'string', 'max:255'],
         ], [
             'tokenName.required' => __('messages.validation_token_name_required'),
             'tokenName.max' => __('messages.validation_token_name_max'),

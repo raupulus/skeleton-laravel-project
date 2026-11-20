@@ -2,7 +2,8 @@
 
 namespace Tests\Unit\Traits;
 
-use App\Traits\SanitizesHtmlContent;
+use App\Models\Post;
+use App\Services\HtmlSanitizerService;
 use PHPUnit\Framework\TestCase;
 
 class SanitizesHtmlContentTest extends TestCase
@@ -18,7 +19,7 @@ class SanitizesHtmlContentTest extends TestCase
         ];
 
         foreach ($payloads as $payload) {
-            $clean = SanitizesHtmlContent::sanitizeHtmlString($payload);
+            $clean = HtmlSanitizerService::sanitize($payload);
 
             $this->assertStringNotContainsStringIgnoringCase('onerror', $clean);
             $this->assertStringNotContainsStringIgnoringCase('onload', $clean);
@@ -28,7 +29,7 @@ class SanitizesHtmlContentTest extends TestCase
             $this->assertStringNotContainsStringIgnoringCase('<svg', $clean);
         }
 
-        $safe = SanitizesHtmlContent::sanitizeHtmlString('<p>Hola <a href="https://example.com">mundo</a></p>');
+        $safe = Post::sanitizeHtmlString('<p>Hola <a href="https://example.com">mundo</a></p>');
         $this->assertStringContainsString('<p>Hola <a href="https://example.com">mundo</a></p>', $safe);
     }
 
@@ -43,7 +44,7 @@ class SanitizesHtmlContentTest extends TestCase
             ],
         ];
 
-        $sanitized = SanitizesHtmlContent::sanitizeValue($blocks);
+        $sanitized = HtmlSanitizerService::sanitizeValue($blocks);
 
         $this->assertIsArray($sanitized);
         $this->assertStringContainsString('<p>Seguro</p>', $sanitized[0]['data']['content']);

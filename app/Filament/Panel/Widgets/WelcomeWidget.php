@@ -13,7 +13,7 @@ class WelcomeWidget extends Widget
     /** @var int Orden del widget en el dashboard */
     protected static ?int $sort = 1;
 
-    /** @var string Vista Blade asociada al widget */
+    /** @var view-string Vista Blade asociada al widget */
     protected string $view = 'filament.panel.widgets.welcome-widget';
 
     /**

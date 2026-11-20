@@ -30,7 +30,7 @@ class Setting extends Model
 {
     use HasFactory;
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = ['key', 'display_name', 'value', 'details', 'type', 'order', 'group'];
 
     /**

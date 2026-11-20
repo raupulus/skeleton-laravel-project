@@ -19,7 +19,7 @@ class PostsChartWidget extends ChartWidget
     /** @var int Orden del widget en el dashboard */
     protected static ?int $sort = 2;
 
-    /** @var int|string|array Ancho completo del widget para evitar colapso en móvil/tablet */
+    /** @var int|string|array<string, int|null> Ancho completo del widget para evitar colapso en móvil/tablet */
     protected int|string|array $columnSpan = 'full';
 
     /** Desactiva el polling automático cada 5s de Filament */

@@ -14,15 +14,15 @@ class LogDownloadWidget extends Widget
     /** @var int Orden del widget en el dashboard — reemplaza FilamentInfoWidget en posición -2 */
     protected static ?int $sort = -2;
 
-    /** @var string Vista del widget */
+    /** @var view-string Vista del widget */
     protected string $view = 'filament.admin.widgets.log-download';
 
     /**
-     * Solo los administradores pueden ver este widget.
+     * Solo los administradores activos pueden ver este widget.
      */
     public static function canView(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isActiveAdmin() ?? false;
     }
 
     /**

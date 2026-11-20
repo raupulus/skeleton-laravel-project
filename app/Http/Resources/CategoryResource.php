@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * API Resource para el modelo Category.
  * Expone únicamente atributos públicos y oculta metadatos internos (deleted_at, pivot).
+ *
+ * @mixin Category
  */
 class CategoryResource extends JsonResource
 {

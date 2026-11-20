@@ -25,12 +25,12 @@ use Spatie\Translatable\HasTranslations;
  *
  * @property int $id Identificador único de la página
  * @property string $slug Slug único para URLs
- * @property array<string, string> $title Título traducible (es, en)
- * @property array<string, string>|null $content Contenido traducible (es, en)
- * @property array<string, string>|null $excerpt Extracto traducible (es, en)
- * @property array<string, string>|null $seo_title Título SEO traducible (es, en)
- * @property array<string, string>|null $seo_description Descripción SEO traducible (es, en)
- * @property array<string, string>|null $seo_keywords Palabras clave SEO traducibles (es, en)
+ * @property string $title Título traducible en el idioma activo
+ * @property string|array<int, array<string, mixed>>|null $content Contenido traducible o bloques modulares
+ * @property string|null $excerpt Extracto traducible en el idioma activo
+ * @property string|null $seo_title Título SEO traducible en el idioma activo
+ * @property string|null $seo_description Descripción SEO traducible en el idioma activo
+ * @property string|null $seo_keywords Palabras clave SEO traducibles en el idioma activo
  * @property string|null $image Ruta de la imagen principal
  * @property ContentStatus $status Estado (draft, published)
  * @property bool $is_active Si la página está activa
@@ -54,7 +54,7 @@ class Page extends Model
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['title', 'content', 'excerpt', 'seo_title', 'seo_description', 'seo_keywords'];
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = [
         'slug', 'title', 'content', 'excerpt', 'image',
         'status', 'is_active', 'featured', 'user_id',
@@ -95,7 +95,7 @@ class Page extends Model
     /**
      * Relación muchos-a-muchos con categorías (tabla pivot category_page).
      *
-     * @return BelongsToMany<Category>
+     * @return BelongsToMany<Category, $this>
      */
     public function categories(): BelongsToMany
     {

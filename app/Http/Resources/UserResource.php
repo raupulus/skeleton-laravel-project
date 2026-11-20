@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -9,6 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * API Resource para el modelo User.
  * Limita los campos expuestos en las respuestas de la API,
  * evitando revelar información sensible como role, deleted_at, etc.
+ *
+ * @mixin User
  */
 class UserResource extends JsonResource
 {

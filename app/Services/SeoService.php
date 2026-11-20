@@ -175,10 +175,17 @@ class SeoService
             $this->image = $model->featured_image;
         }
 
-        if (method_exists($model, 'relationLoaded') && $model->relationLoaded('user') && ! empty($model->user?->name)) {
-            $this->author = $model->user->name;
-        } elseif (! method_exists($model, 'relationLoaded') && isset($model->user) && ! empty($model->user?->name)) {
-            $this->author = $model->user->name;
+        $author = null;
+        if (method_exists($model, 'relationLoaded')) {
+            if ($model->relationLoaded('user') && isset($model->user)) {
+                $author = $model->user->name ?? null;
+            }
+        } elseif (isset($model->user)) {
+            $author = $model->user->name ?? null;
+        }
+
+        if (is_string($author) && $author !== '') {
+            $this->author = $author;
         }
 
         if (! empty($model->published_at) && method_exists($model->published_at, 'toIso8601String')) {

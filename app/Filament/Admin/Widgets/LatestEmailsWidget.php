@@ -16,15 +16,15 @@ class LatestEmailsWidget extends BaseWidget
     /** @var int Orden del widget en el dashboard */
     protected static ?int $sort = 3;
 
-    /** @var int|string|array Ancho de columna del widget */
+    /** @var int|string|array<string, int|null> Ancho de columna del widget */
     protected int|string|array $columnSpan = 'full';
 
     /**
-     * Solo los administradores pueden ver este widget.
+     * Solo los administradores activos pueden ver este widget.
      */
     public static function canView(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isActiveAdmin() ?? false;
     }
 
     /**

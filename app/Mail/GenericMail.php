@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-use App\Traits\SanitizesHtmlContent;
+use App\Services\HtmlSanitizerService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -26,7 +26,7 @@ class GenericMail extends Mailable
             view: 'mail.generic',
             with: [
                 'mailSubject' => $this->mailSubject,
-                'mailContent' => SanitizesHtmlContent::sanitizeHtmlString($this->mailContent),
+                'mailContent' => HtmlSanitizerService::sanitize($this->mailContent),
             ]
         );
     }

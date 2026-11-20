@@ -29,7 +29,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $email Correo electrónico
  * @property Carbon|null $email_verified_at Fecha de verificación del email
  * @property string $password Hash de la contraseña
- * @property Role $role Rol asignado (SuperAdmin, Admin, User)
+ * @property Role|null $role Rol asignado (SuperAdmin, Admin, User)
  * @property string|null $avatar Ruta del avatar en almacenamiento
  * @property bool $is_active Estado de activación
  * @property string|null $remember_token Token de sesión recordada
@@ -51,12 +51,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /** @var array<int, string> Atributos de archivo gestionados en storage público */
     protected array $storageAttributes = ['avatar'];
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = [
         'name', 'email', 'password', 'role', 'avatar', 'is_active',
     ];
 
-    /** @var array<string> Campos ocultos en la serialización JSON */
+    /** @var list<string> Campos ocultos en la serialización JSON */
     protected $hidden = [
         'password', 'remember_token',
     ];
@@ -192,7 +192,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /**
      * Relación con las páginas creadas por este usuario.
      *
-     * @return HasMany<Page>
+     * @return HasMany<Page, $this>
      */
     public function pages(): HasMany
     {
@@ -202,7 +202,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /**
      * Relación con los posts creados por este usuario.
      *
-     * @return HasMany<Post>
+     * @return HasMany<Post, $this>
      */
     public function posts(): HasMany
     {

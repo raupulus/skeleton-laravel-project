@@ -32,7 +32,7 @@ class SentEmail extends Model
 {
     use HasFactory;
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = [
         'to', 'from', 'subject', 'body', 'mailable_class',
         'status', 'error_message', 'metadata',

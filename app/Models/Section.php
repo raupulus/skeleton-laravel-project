@@ -22,9 +22,9 @@ use Spatie\Translatable\HasTranslations;
  * @property int $id Identificador único
  * @property string $slug Slug único de la sección
  * @property string $zone Zona del frontend donde aparece (home, about...)
- * @property array<string, string>|null $title Título opcional traducible (es, en)
- * @property array<string, string>|null $description Descripción corta traducible (es, en)
- * @property array<string, string>|null $content Contenido HTML rico traducible (es, en)
+ * @property string|null $title Título opcional traducible en el idioma activo
+ * @property string|null $description Descripción corta traducible en el idioma activo
+ * @property string|null $content Contenido HTML rico traducible en el idioma activo
  * @property string|null $image Imagen asociada a la sección
  * @property int $order Orden de aparición dentro de la zona
  * @property Carbon $created_at Fecha de creación
@@ -41,7 +41,7 @@ class Section extends Model
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['title', 'description', 'content'];
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = ['slug', 'zone', 'title', 'description', 'content', 'image', 'order'];
 
     /**

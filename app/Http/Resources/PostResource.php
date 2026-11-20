@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * API Resource para el modelo Post.
  * Oculta claves foráneas internas (user_id) y marcas de borrado lógico (deleted_at).
+ *
+ * @mixin Post
  */
 class PostResource extends JsonResource
 {

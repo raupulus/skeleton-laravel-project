@@ -24,7 +24,7 @@ enum ContentStatus: string implements HasColor, HasLabel
         };
     }
 
-    public function getLabel(): ?string
+    public function getLabel(): string
     {
         return $this->label();
     }
@@ -37,7 +37,7 @@ enum ContentStatus: string implements HasColor, HasLabel
         };
     }
 
-    public function getColor(): string|array|null
+    public function getColor(): string
     {
         return $this->color();
     }

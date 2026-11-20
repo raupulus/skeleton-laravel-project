@@ -13,6 +13,8 @@ use Illuminate\Validation\Rules\Password;
 
 /**
  * Página de edición de perfil del usuario autenticado en el panel de usuario.
+ *
+ * @property-read Schema $form
  */
 class EditProfile extends Page
 {

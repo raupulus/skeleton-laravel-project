@@ -25,7 +25,8 @@ class EnsureUserIsActive
         $user = $request->user();
 
         if ($user && (! $user->is_active || $user->isDeleted())) {
-            $token = method_exists($user, 'currentAccessToken') ? $user->currentAccessToken() : null;
+            /** @var mixed $token */
+            $token = $user->currentAccessToken();
             if ($token instanceof PersonalAccessToken) {
                 $token->delete();
             }

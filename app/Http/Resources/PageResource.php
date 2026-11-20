@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Page;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * API Resource para el modelo Page.
  * Oculta claves foráneas internas (user_id) y marcas de borrado lógico (deleted_at).
+ *
+ * @mixin Page
  */
 class PageResource extends JsonResource
 {

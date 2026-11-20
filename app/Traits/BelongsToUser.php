@@ -30,7 +30,7 @@ trait BelongsToUser
      * Relación BelongsTo con el modelo User.
      * Permite acceder al creador del contenido mediante $model->user.
      *
-     * @return BelongsTo<User, static>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

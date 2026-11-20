@@ -64,9 +64,9 @@ class PostController extends Controller
             ->setType('article')
             ->setUrl(route('blog.show', $post->slug))
             ->setBreadcrumbs([
-                ['name' => __('messages.home'), 'url' => route('home')],
-                ['name' => __('messages.blog'), 'url' => route('blog.index')],
-                ['name' => $post->title, 'url' => route('blog.show', $post->slug)],
+                ['name' => (string) __('messages.home'), 'url' => route('home')],
+                ['name' => (string) __('messages.blog'), 'url' => route('blog.index')],
+                ['name' => (string) $post->title, 'url' => route('blog.show', $post->slug)],
             ]);
 
         return view('posts.show', compact('post', 'seo'));

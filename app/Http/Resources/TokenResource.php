@@ -4,10 +4,21 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * API Resource para tokens de acceso personal (Sanctum).
  * Oculta metadatos internos de polimorfismo (tokenable_type, tokenable_id).
+ *
+ * @mixin PersonalAccessToken
+ *
+ * @property-read int $id
+ * @property-read string $name
+ * @property-read array<int, string> $abilities
+ * @property-read Carbon|null $last_used_at
+ * @property-read Carbon|null $expires_at
+ * @property-read Carbon|null $created_at
  */
 class TokenResource extends JsonResource
 {

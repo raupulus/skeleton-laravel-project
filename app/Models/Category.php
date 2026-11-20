@@ -20,8 +20,8 @@ use Spatie\Translatable\HasTranslations;
  *
  * @property int $id Identificador único
  * @property string $slug Slug único para URLs
- * @property array<string, string> $name Nombre traducible (es, en)
- * @property array<string, string>|null $description Descripción traducible (es, en)
+ * @property string $name Nombre traducible en el idioma activo
+ * @property string|null $description Descripción traducible en el idioma activo
  * @property string|null $image Ruta de la imagen de la categoría
  * @property bool $is_active Si la categoría está activa
  * @property int $order Orden de visualización
@@ -42,7 +42,7 @@ class Category extends Model
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['name', 'description'];
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = ['slug', 'name', 'description', 'image', 'is_active', 'order'];
 
     /**
@@ -112,7 +112,7 @@ class Category extends Model
     /**
      * Relación muchos-a-muchos con posts (tabla pivot category_post).
      *
-     * @return BelongsToMany<Post>
+     * @return BelongsToMany<Post, $this>
      */
     public function posts(): BelongsToMany
     {
@@ -122,7 +122,7 @@ class Category extends Model
     /**
      * Relación muchos-a-muchos con páginas (tabla pivot category_page).
      *
-     * @return BelongsToMany<Page>
+     * @return BelongsToMany<Page, $this>
      */
     public function pages(): BelongsToMany
     {

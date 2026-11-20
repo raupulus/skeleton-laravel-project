@@ -35,8 +35,8 @@ class PageController extends Controller
             ->setType('website')
             ->setUrl($pageUrl)
             ->setBreadcrumbs([
-                ['name' => __('messages.home'), 'url' => route('home')],
-                ['name' => $page->title, 'url' => $pageUrl],
+                ['name' => (string) __('messages.home'), 'url' => route('home')],
+                ['name' => (string) $page->title, 'url' => $pageUrl],
             ]);
 
         if (in_array($page->slug, ['privacy', 'cookies', 'terms'], true)) {

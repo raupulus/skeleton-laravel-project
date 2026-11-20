@@ -18,8 +18,8 @@ use Spatie\Translatable\HasTranslations;
  * Soporta imagen principal (16:9) e imagen vertical (8:12) con recorte desde el backend.
  *
  * @property int $id Identificador único del slide
- * @property array<string, string>|null $title Título opcional traducible (es, en)
- * @property array<string, string>|null $content Texto descriptivo opcional traducible (es, en)
+ * @property string|null $title Título opcional traducible en el idioma activo
+ * @property string|null $content Texto descriptivo opcional traducible en el idioma activo
  * @property string $image Imagen principal obligatoria (recortada a 16:9)
  * @property string|null $image_vertical Imagen vertical opcional (recortada a 8:12)
  * @property string|null $url URL de destino al hacer clic en el slide
@@ -44,7 +44,7 @@ class Slide extends Model
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['title', 'content'];
 
-    /** @var array<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa */
     protected $fillable = [
         'title', 'content', 'image', 'image_vertical',
         'url', 'zone', 'order', 'is_active',
