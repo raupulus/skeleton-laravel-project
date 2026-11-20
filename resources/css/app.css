@@ -1,4 +1,16 @@
-@import "tailwindcss";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
+@import "tailwindcss" source(none);
+@source "../views/*.blade.php";
+@source "../views/layouts";
+@source "../views/components";
+@source "../views/posts";
+@source "../views/pages";
+@source "../views/auth";
+@source "../views/errors";
+@source "../js";
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
@@ -9,7 +21,51 @@
     --color-primary-dark: #4338ca;
     --color-dark: #111827;
     --color-surface: #ffffff;
-    --color-muted: #6b7280;
+    --color-muted: #4b5563;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    :focus-visible {
+        outline: 2px solid #4f46e5;
+        outline-offset: 2px;
+    }
+
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+}
+
+@layer components {
+    .prose {
+        max-width: min(65ch, 100%);
+        overflow-wrap: anywhere;
+    }
+
+    .prose table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .prose pre {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .prose img {
+        max-width: 100%;
+        height: auto;
+    }
 }
 
 [x-cloak] {
@@ -27,3 +83,10 @@
     }
 }
 
+@media print {
+    header,
+    footer,
+    nav {
+        display: none !important;
+    }
+}

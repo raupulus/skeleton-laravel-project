@@ -1,4 +1,4 @@
-<nav aria-label="{{ __('messages.nav_primary') }}" class="bg-white shadow-sm border-b" x-data="{ open: false }" @keydown.escape.window="open = false">
+<nav aria-label="{{ __('messages.nav_primary') }}" class="bg-white shadow-sm border-b border-gray-200" x-data="{ open: false }" @keydown.escape.window="open = false">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex items-center">
@@ -36,7 +36,7 @@
             </div>
         </div>
     </div>
-    <div id="mobile-menu" x-cloak x-show="open" class="sm:hidden border-t">
+    <div id="mobile-menu" x-cloak x-show="open" class="sm:hidden border-t border-gray-200">
         <div class="px-4 py-3 space-y-2">
             <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif class="block py-1 {{ request()->routeIs('home') ? 'text-indigo-600 font-semibold' : 'text-gray-700' }}">{{ __('messages.home') }}</a>
             <a href="{{ route('blog.index') }}" @if(request()->routeIs('blog.*')) aria-current="page" @endif class="block py-1 {{ request()->routeIs('blog.*') ? 'text-indigo-600 font-semibold' : 'text-gray-700' }}">{{ __('messages.blog') }}</a>

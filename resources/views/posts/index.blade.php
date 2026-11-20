@@ -6,7 +6,7 @@
         @forelse($posts as $post)
             <x-post-card :post="$post" />
         @empty
-            <p class="text-gray-500 col-span-3">{{ __('messages.no_results') }}</p>
+            <p class="text-gray-600 col-span-3">{{ __('messages.no_results') }}</p>
         @endforelse
     </div>
     <div class="mt-8">{{ $posts->links() }}</div>
