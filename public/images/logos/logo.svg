@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" fill="none">
+    <defs>
+        <linearGradient id="logo-bg" x1="0" y1="0" x2="1200" y2="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0b1120"/>
+            <stop offset="60%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#111827"/>
+        </linearGradient>
+        <radialGradient id="logo-halo" cx="195" cy="150" r="190" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28"/>
+            <stop offset="45%" stop-color="#3b82f6" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#0b1120" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="logo-border" x1="0" y1="0" x2="1200" y2="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="50%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#10b981"/>
+        </linearGradient>
+        <linearGradient id="logo-bar" x1="330" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="52%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#10b981"/>
+        </linearGradient>
+        <linearGradient id="cube-top" x1="115" y1="68" x2="255" y2="148" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+        <linearGradient id="cube-left" x1="110" y1="115" x2="180" y2="232" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+        <linearGradient id="cube-right" x1="260" y1="115" x2="190" y2="232" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
+        </linearGradient>
+    </defs>
+    <rect width="1200" height="300" rx="28" fill="url(#logo-bg)"/>
+    <rect width="1200" height="300" rx="28" fill="url(#logo-halo)"/>
+    <rect x="2" y="2" width="1196" height="296" rx="26" stroke="url(#logo-border)" stroke-opacity="0.48" stroke-width="3"/>
+    <!-- Subtle tech grid accent lines -->
+    <circle cx="185" cy="150" r="106" stroke="url(#logo-border)" stroke-opacity="0.22" stroke-width="1.5"/>
+    <circle cx="185" cy="150" r="122" stroke="#22d3ee" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="6 8"/>
+    <!-- Modular isometric cube emblem (156x156 centered at x=185, y=150) -->
+    <polygon points="185,72 252,110 185,148 118,110" fill="url(#cube-top)"/>
+    <polygon points="113,116.5 180,154.5 180,228 113,190" fill="url(#cube-left)"/>
+    <polygon points="257,116.5 257,190 190,228 190,154.5" fill="url(#cube-right)"/>
+    <polyline points="118,110 185,72 252,110" stroke="#e0f2fe" stroke-opacity="0.65" stroke-width="2" fill="none"/>
+    <polygon points="185,134 201,143 185,152 169,143" fill="#ecfeff" fill-opacity="0.94"/>
+    <!-- Wordmark -->
+    <text x="332" y="154" fill="#f8fafc" font-family="Avenir Next, Inter, ui-sans-serif, system-ui, sans-serif" font-size="82" font-weight="700" letter-spacing="14">SKELETON</text>
+    <rect x="335" y="176" width="560" height="4" rx="2" fill="url(#logo-bar)"/>
+    <text x="336" y="216" fill="#94a3b8" font-family="Avenir Next, Inter, ui-sans-serif, system-ui, sans-serif" font-size="26" font-weight="600" letter-spacing="8">PROJECT TEMPLATE</text>
+</svg>
