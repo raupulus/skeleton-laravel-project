@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -21,18 +24,25 @@ class EnsureUserIsActive
     {
         $user = $request->user();
 
-        if ($user && (! $user->is_active || $user->trashed())) {
-            if ($request->expectsJson() || $request->is('api/*')) {
-                $user->currentAccessToken()?->delete();
+        if ($user && (! $user->is_active || $user->isDeleted())) {
+            $token = method_exists($user, 'currentAccessToken') ? $user->currentAccessToken() : null;
+            if ($token instanceof PersonalAccessToken) {
+                $token->delete();
+            }
 
+            if (Auth::guard('web')->check()) {
+                Auth::guard('web')->logout();
+                if ($request->hasSession()) {
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+            }
+
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'message' => __('messages.account_deactivated'),
                 ], 403);
             }
-
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
                 'email' => __('messages.account_deactivated'),

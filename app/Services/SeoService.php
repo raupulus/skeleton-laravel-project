@@ -170,12 +170,14 @@ class SeoService
             $this->keywords = $model->getSeoKeywordsText() ?: $this->keywords;
         }
         if (! empty($model->image)) {
-            $this->image = asset('storage/'.$model->image);
+            $this->image = media_url($model->image);
         } elseif (! empty($model->featured_image)) {
             $this->image = $model->featured_image;
         }
 
-        if (isset($model->user) && ! empty($model->user?->name)) {
+        if (method_exists($model, 'relationLoaded') && $model->relationLoaded('user') && ! empty($model->user?->name)) {
+            $this->author = $model->user->name;
+        } elseif (! method_exists($model, 'relationLoaded') && isset($model->user) && ! empty($model->user?->name)) {
             $this->author = $model->user->name;
         }
 
@@ -200,8 +202,9 @@ class SeoService
         $siteTitle = (string) setting('site_title', config('app.name'));
         $baseUrl = $this->url ?: url()->current();
         $langParam = request()->query('lang');
+        $separator = str_contains($baseUrl, '?') ? '&' : '?';
         $canonicalUrl = ($langParam && in_array($langParam, config('locales.available', ['es', 'en']), true))
-            ? $baseUrl.'?lang='.$langParam
+            ? $baseUrl.$separator.'lang='.$langParam
             : $baseUrl;
 
         return [

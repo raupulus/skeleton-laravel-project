@@ -45,6 +45,6 @@ enum Role: string implements HasColor, HasLabel
      */
     public function isAdmin(): bool
     {
-        return in_array($this, [self::SuperAdmin, self::Admin]);
+        return in_array($this, [self::SuperAdmin, self::Admin], true);
     }
 }

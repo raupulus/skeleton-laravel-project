@@ -71,16 +71,22 @@ if (! function_exists('format_date')) {
      */
     function format_date(mixed $date, string $format = 'd/m/Y'): string
     {
-        if (empty($date)) {
+        if ($date === null || $date === '') {
             return '';
         }
 
         try {
+            $timezone = (string) config('app.timezone', 'Europe/Madrid');
+
             if ($date instanceof CarbonInterface) {
-                return $date->format($format);
+                return $date->copy()->setTimezone($timezone)->format($format);
             }
 
-            return Carbon::parse($date)->format($format);
+            if (is_int($date) || (is_string($date) && ctype_digit($date))) {
+                return Carbon::createFromTimestamp((int) $date, $timezone)->format($format);
+            }
+
+            return Carbon::parse($date)->setTimezone($timezone)->format($format);
         } catch (Throwable) {
             return (string) $date;
         }

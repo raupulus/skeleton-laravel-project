@@ -18,8 +18,9 @@ class PostSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminId = User::where('email', 'admin@example.com')->first()?->id ?? 1;
-        $catIds = Category::pluck('id')->toArray();
+        $adminId = User::where('email', 'admin@example.com')->first()?->id;
+        $categoriesBySlug = Category::pluck('id', 'slug')->all();
+        $catIds = array_values($categoriesBySlug);
 
         $posts = [
 
@@ -246,18 +247,9 @@ class PostSeeder extends Seeder
                 array_merge($data, ['user_id' => $adminId])
             );
 
-            // Forzar actualización de campos traducibles para evitar problemas de caché en Scribe
-            $post->update([
-                'title' => $data['title'],
-                'content' => $data['content'],
-                'excerpt' => $data['excerpt'],
-                'seo_title' => $data['seo_title'],
-                'seo_description' => $data['seo_description'],
-            ]);
-
-            // Asociar categorías por slug
+            // Asociar categorías por slug (sin consultas N+1)
             if (! empty($categorySlugsList)) {
-                $cats = Category::whereIn('slug', $categorySlugsList)->pluck('id')->toArray();
+                $cats = array_values(array_intersect_key($categoriesBySlug, array_flip($categorySlugsList)));
                 if (! empty($cats)) {
                     $post->categories()->syncWithoutDetaching($cats);
                 }

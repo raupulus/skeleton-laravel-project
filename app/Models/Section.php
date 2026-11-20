@@ -51,12 +51,10 @@ class Section extends Model
     {
         $clearCache = function (self $model): void {
             Cache::forget("sections_{$model->zone}_ids");
-            Cache::forget("sections_{$model->zone}");
 
             $originalZone = $model->getOriginal('zone');
             if (! empty($originalZone) && $originalZone !== $model->zone) {
                 Cache::forget("sections_{$originalZone}_ids");
-                Cache::forget("sections_{$originalZone}");
             }
         };
         static::saved($clearCache);

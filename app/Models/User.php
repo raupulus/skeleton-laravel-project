@@ -130,7 +130,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
 
         // El panel de usuario (/panel) es accesible por cualquier usuario activo
-        return $this->is_active && ! $this->trashed();
+        return $this->is_active && ! $this->isDeleted();
     }
 
     // =========================================================
@@ -144,7 +144,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     protected function avatarUrl(): Attribute
     {
-        return Attribute::get(fn (): ?string => media_url($this->avatar));
+        return Attribute::get(fn (mixed $value, array $attributes): ?string => media_url($attributes['avatar'] ?? null));
     }
 
     // =========================================================
@@ -230,11 +230,19 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
+     * Comprueba de forma segura (compatible con Model::shouldBeStrict) si el usuario está eliminado.
+     */
+    public function isDeleted(): bool
+    {
+        return array_key_exists($this->getDeletedAtColumn(), $this->attributes) && $this->trashed();
+    }
+
+    /**
      * Comprueba si el usuario es administrador activo y no eliminado.
      */
     public function isActiveAdmin(): bool
     {
-        return $this->is_active && ! $this->trashed() && $this->isAdmin();
+        return $this->is_active && ! $this->isDeleted() && $this->isAdmin();
     }
 
     /**
@@ -242,6 +250,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     public function isActiveSuperAdmin(): bool
     {
-        return $this->is_active && ! $this->trashed() && $this->isSuperAdmin();
+        return $this->is_active && ! $this->isDeleted() && $this->isSuperAdmin();
     }
 }

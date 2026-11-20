@@ -1,34 +1,33 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Traits;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 /**
  * Trait para la generación automática de slug único a partir del título del modelo.
- * Se ejecuta automáticamente en el evento 'creating' del modelo Eloquent.
- * Soporta modelos con SoftDeletes para evitar duplicados con registros eliminados.
+ * Soporta modelos con SoftDeletes y evita colisiones al restaurar registros eliminados.
  */
 trait HasSlug
 {
     /**
-     * Hook de arranque del trait, registra el listener del evento 'saving'.
+     * Hook de arranque del trait, registra los listeners de 'saving' y 'restoring'.
      */
     public static function bootHasSlug(): void
     {
         static::saving(function ($model): void {
-            // Solo generar slug si no se proporcionó uno explícitamente
             if (empty($model->slug)) {
                 $source = $model->getSlugSource();
 
-                // Soporte para campos traducibles: obtener el valor del idioma actual
                 $value = is_array($source)
-                    ? ($source[config('app.locale')] ?? $source[config('app.fallback_locale')] ?? reset($source) ?: '')
+                    ? ($source[app()->getLocale()] ?? $source[config('app.fallback_locale')] ?? reset($source) ?: '')
                     : ($source ?? '');
 
-                $baseSlug = Str::slug($value);
+                $baseSlug = Str::limit(Str::slug((string) $value), 240, '');
 
-                // Si el slug resultante está vacío, generar uno aleatorio
                 if (empty($baseSlug)) {
                     $baseSlug = Str::lower(Str::random(8));
                 }
@@ -36,13 +35,19 @@ trait HasSlug
                 $model->slug = $model->generateUniqueSlug($baseSlug);
             }
         });
+
+        if (in_array(SoftDeletes::class, class_uses_recursive(static::class), true)) {
+            static::restoring(function ($model): void {
+                if (! empty($model->slug)) {
+                    $model->slug = $model->generateUniqueSlug((string) $model->slug);
+                }
+            });
+        }
     }
 
     /**
      * Define el campo fuente para generar el slug.
      * Por defecto usa el campo 'title'. Sobreescribir en el modelo si es necesario.
-     *
-     * @return mixed El valor del campo o array de traducciones
      */
     protected function getSlugSource(): mixed
     {
@@ -52,13 +57,11 @@ trait HasSlug
     /**
      * Genera un slug único asegurándose de que no existe entre los registros activos en la BD.
      * Si el slug ya existe, añade un sufijo numérico incremental (-1, -2, etc.).
-     *
-     * @param  string  $slug  El slug base generado a partir del título
-     * @return string El slug único garantizado
      */
     protected function generateUniqueSlug(string $slug): string
     {
-        $original = $slug;
+        $original = Str::limit($slug, 240, '');
+        $slug = $original;
         $count = 1;
 
         $query = static::query();

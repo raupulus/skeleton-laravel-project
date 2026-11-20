@@ -11,12 +11,18 @@ use App\Http\Resources\UserResource;
 use App\Mail\WelcomeMail;
 use App\Models\User;
 use App\Services\EmailService;
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Controlador de autenticación para la API v1.
@@ -52,8 +58,10 @@ class AuthController extends Controller
             return [$user, $token];
         });
 
+        event(new Registered($user));
+
         // Enviar email de bienvenida y registrarlo en sent_emails fuera de la transacción de BD
-        $emailService->send(new WelcomeMail($user), $user->email, __('messages.welcome_subject'));
+        $emailService->send(new WelcomeMail($user), $user->email, __('messages.mail_welcome_subject', ['app' => config('app.name')]));
 
         return response()->json([
             'message' => __('messages.api_registered'),
@@ -75,15 +83,34 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
+        $normalizedEmail = mb_strtolower(trim($request->email));
+        $throttleKey = Str::transliterate($normalizedEmail.'|'.$request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            event(new Lockout($request));
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'email' => [__('auth.throttle', [
+                    'seconds' => $seconds,
+                    'minutes' => ceil($seconds / 60),
+                ])],
+            ]);
+        }
+
         // Buscar usuario por email normalizado
-        $user = User::where('email', mb_strtolower(trim($request->email)))->first();
+        $user = User::where('email', $normalizedEmail)->first();
 
         // Verificar existencia del usuario y validez de la contraseña
         if (! $user || ! Hash::check($request->password, $user->password)) {
+            RateLimiter::hit($throttleKey);
+
             throw ValidationException::withMessages([
                 'email' => [__('auth.failed')],
             ]);
         }
+
+        RateLimiter::clear($throttleKey);
 
         // Verificar que el usuario está activo en la plataforma
         if (! $user->is_active) {
@@ -107,8 +134,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        // Revocar únicamente el token actual (no todos los tokens del usuario)
-        $request->user()->currentAccessToken()?->delete();
+        $token = $request->user()?->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json(['message' => __('messages.api_logged_out')]);
     }
@@ -162,7 +191,14 @@ class AuthController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password): void {
                 // El cast 'hashed' en el modelo se encarga de hashear la contraseña
-                $user->forceFill(['password' => $password])->save();
+                $user->forceFill([
+                    'password' => $password,
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                $user->tokens()->delete();
+
+                event(new PasswordReset($user));
             }
         );
 

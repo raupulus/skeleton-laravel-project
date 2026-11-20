@@ -57,12 +57,10 @@ class Slide extends Model
     {
         $clearCache = function (self $model): void {
             Cache::forget("slides_{$model->zone}_ids");
-            Cache::forget("slides_{$model->zone}");
 
             $originalZone = $model->getOriginal('zone');
             if (! empty($originalZone) && $originalZone !== $model->zone) {
                 Cache::forget("slides_{$originalZone}_ids");
-                Cache::forget("slides_{$originalZone}");
             }
         };
         static::saved($clearCache);

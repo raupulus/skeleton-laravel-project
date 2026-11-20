@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Models\Setting;
@@ -7,8 +9,8 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Servicio para la gestión de configuraciones de la plataforma.
- * Carga todos los settings desde la base de datos y los cachea durante 1 hora
- * para minimizar consultas repetidas a la BD.
+ * Carga todos los settings desde la base de datos, los cachea durante 1 hora
+ * y los memoiza en memoria durante el ciclo de vida de la petición.
  *
  * Uso: app(SettingService::class)->get('site_title', 'Valor por defecto')
  * O mediante el helper global: setting('site_title')
@@ -21,14 +23,12 @@ class SettingService
     /** @var int Duración de la caché en segundos (1 hora) */
     private const CACHE_TTL = 3600;
 
+    /** @var array<string, string|null>|null Memoización en memoria por petición */
+    private ?array $cached = null;
+
     /**
      * Obtiene el valor de un setting por su clave.
      * Si el setting no existe, devuelve el valor por defecto.
-     * Los settings se cargan desde caché para evitar consultas repetidas a la BD.
-     *
-     * @param  string  $key  La clave del setting a buscar
-     * @param  mixed  $default  Valor a devolver si el setting no existe
-     * @return mixed El valor del setting o el valor por defecto
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -39,23 +39,26 @@ class SettingService
 
     /**
      * Devuelve todos los settings en formato array asociativo clave => valor.
-     * Los datos se cargan desde la caché o desde la BD si la caché no existe.
      *
-     * @return array<string, string|null> Array con todos los settings
+     * @return array<string, string|null>
      */
     public function all(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function (): array {
+        if ($this->cached !== null) {
+            return $this->cached;
+        }
+
+        return $this->cached = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function (): array {
             return Setting::query()->pluck('value', 'key')->all();
         });
     }
 
     /**
-     * Limpia la caché de settings, forzando que se recarguen desde la BD.
-     * Se llama automáticamente desde los Resources de Filament al guardar cambios.
+     * Limpia la caché de settings (tanto en el store como en memoria).
      */
     public function clearCache(): void
     {
+        $this->cached = null;
         Cache::forget(self::CACHE_KEY);
     }
 }

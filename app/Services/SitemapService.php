@@ -43,8 +43,11 @@ class SitemapService
         // Añadir páginas dinámicas publicadas (excluyendo páginas legales noindex)
         $this->addPages($sitemap);
 
-        // Guardar el sitemap en el directorio público
-        $sitemap->writeToFile(public_path('sitemap.xml'));
+        // Guardar el sitemap de forma atómica en el directorio público
+        $targetPath = public_path('sitemap.xml');
+        $tempPath = public_path('sitemap.xml.tmp.'.getmypid());
+        $sitemap->writeToFile($tempPath);
+        rename($tempPath, $targetPath);
     }
 
     /**
@@ -126,8 +129,8 @@ class SitemapService
     private function addPosts(Sitemap $sitemap): void
     {
         Post::publishedAndActive()
-            ->orderByDesc('published_at')
-            ->chunk(200, function ($posts) use ($sitemap): void {
+            ->select(['id', 'slug', 'updated_at'])
+            ->chunkById(200, function ($posts) use ($sitemap): void {
                 foreach ($posts as $post) {
                     $postUrl = route('blog.show', $post->slug);
                     $sitemap->add(
@@ -149,8 +152,9 @@ class SitemapService
     private function addPages(Sitemap $sitemap): void
     {
         Page::publishedAndActive()
+            ->select(['id', 'slug', 'updated_at'])
             ->whereNotIn('slug', self::NOINDEX_PAGE_SLUGS)
-            ->chunk(200, function ($pages) use ($sitemap): void {
+            ->chunkById(200, function ($pages) use ($sitemap): void {
                 foreach ($pages as $page) {
                     $pageUrl = route('pages.show', $page->slug);
                     $sitemap->add(

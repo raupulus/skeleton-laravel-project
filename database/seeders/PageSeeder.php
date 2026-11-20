@@ -10,7 +10,7 @@ class PageSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminId = User::where('email', 'admin@example.com')->first()?->id ?? 1;
+        $adminId = User::where('email', 'admin@example.com')->first()?->id;
         $pages = [
             ['slug' => 'about-us', 'title' => ['es' => 'Sobre Nosotros', 'en' => 'About Us'], 'content' => ['es' => '<p>Somos un equipo apasionado por el desarrollo de software moderno.</p>', 'en' => '<p>We are a team passionate about modern software development.</p>'], 'excerpt' => ['es' => 'Conoce nuestro equipo, misión y valores corporativos.', 'en' => 'Meet our team, mission and corporate values.'], 'seo_description' => ['es' => 'Conoce al equipo detrás de Skeleton Laravel Project, nuestra arquitectura de software y valores.', 'en' => 'Meet the team behind Skeleton Laravel Project, our software architecture and values.'], 'status' => 'published', 'featured' => true, 'published_at' => now()],
             ['slug' => 'services', 'title' => ['es' => 'Servicios', 'en' => 'Services'], 'content' => ['es' => '<p>Nuestros servicios de desarrollo web y consultoría tecnológica.</p>', 'en' => '<p>Our web development and technology consulting services.</p>'], 'excerpt' => ['es' => 'Servicios de desarrollo web, APIs y arquitectura cloud.', 'en' => 'Web development, APIs and cloud architecture services.'], 'seo_description' => ['es' => 'Descubre nuestros servicios profesionales de desarrollo con Laravel, arquitecturas escalables y consultoría técnica.', 'en' => 'Discover our professional Laravel development services, scalable architectures and technical consulting.'], 'status' => 'published', 'featured' => true, 'published_at' => now()],

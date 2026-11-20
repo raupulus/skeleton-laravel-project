@@ -69,15 +69,25 @@ trait HasSeo
             }
         }
 
-        // Último fallback: primeros 155 caracteres del contenido sin etiquetas HTML
+        // Último fallback: primeros 155 caracteres del contenido sin etiquetas HTML (soporta bloques modulares)
         if (isset($this->content)) {
             $content = $this->content;
             if (is_array($content)) {
-                $content = $content[app()->getLocale()] ?? $content[config('app.fallback_locale')] ?? '';
+                if (array_is_list($content)) {
+                    $content = collect($content)
+                        ->map(fn (mixed $block): string => is_array($block) ? (string) ($block['data']['content'] ?? $block['data']['body'] ?? $block['data']['text'] ?? '') : '')
+                        ->filter()
+                        ->implode(' ');
+                } else {
+                    $content = $content[app()->getLocale()] ?? $content[config('app.fallback_locale')] ?? '';
+                }
             }
 
             if (! empty($content)) {
-                return Str::limit(trim(strip_tags((string) $content)), 155);
+                $plain = html_entity_decode(strip_tags((string) $content), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $plain = trim((string) preg_replace('/\s+/u', ' ', $plain));
+
+                return Str::limit($plain, 155);
             }
         }
 
