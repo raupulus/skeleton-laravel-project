@@ -1,0 +1,51 @@
+# Skeleton Laravel Project
+
+> Plantilla base profesional para proyectos Laravel 13 con Filament 5, API REST autenticada con Sanctum, soporte multi-idioma, SEO técnico y Docker.
+
+Este sitio ofrece contenido público informativo, artículos de blog y documentación técnica de su API REST. El idioma principal es `es` (idiomas soportados: `es`, `en`). Las áreas privadas (`/admin`, `/panel`) y endpoints privados de la API requieren autenticación y no están destinadas a indexación pública.
+
+## Páginas principales
+
+- [Inicio](http://localhost:8000): Portada principal con carrusel destacado, secciones dinámicas y últimas novedades.
+- [Blog](http://localhost:8000/blog): Listado paginado de artículos publicados con filtrado por categorías.
+- [Sobre nosotros](http://localhost:8000/about): Información institucional sobre el proyecto y la organización.
+- [Contacto](http://localhost:8000/contact): Formulario de contacto público.
+
+## Páginas de contenido
+
+- [Portfolio](http://localhost:8000/pages/portfolio): Proyectos y soluciones tecnológicas desarrolladas.
+- [Servicios](http://localhost:8000/pages/services): Servicios de desarrollo web, APIs y arquitectura cloud.
+- [Sobre Nosotros](http://localhost:8000/pages/about-us): Conoce nuestro equipo, misión y valores corporativos.
+- [Condiciones de los intercambios](http://localhost:8000/pages/exchange_terms): Condiciones de los intercambios
+- [Condiciones de venta](http://localhost:8000/pages/sales_terms): Condiciones de venta
+- [Política de cookies](http://localhost:8000/pages/cookies_policy): Política de cookies
+- [Política de privacidad](http://localhost:8000/pages/privacy_policy): Política de privacidad
+- [Condiciones generales de uso](http://localhost:8000/pages/terms_of_service): Condiciones generales de uso
+- [Aviso legal](http://localhost:8000/pages/legal_notice): Aviso legal
+- [Testimonios](http://localhost:8000/pages/testimonials): Opiniones y experiencias reales de nuestros usuarios.
+- [Clientes](http://localhost:8000/pages/clients): Organizaciones que confían en nuestra tecnología.
+- [Preguntas Frecuentes](http://localhost:8000/pages/faq): Resuelve tus dudas frecuentes sobre instalación y uso.
+- [Equipo](http://localhost:8000/pages/team): Ingenieros y especialistas en desarrollo web full-stack.
+
+## Artículos recientes del blog
+
+- [Vue 3 y Alpine.js en el frontend](http://localhost:8000/blog/vue3-alpinejs-frontend): Cómo añadir componentes Vue 3 al frontend Blade y cuándo usar Alpine.js para interactividad ligera.
+- [Sistema de autenticación: Web y API](http://localhost:8000/blog/sistema-autenticacion-web-api): Cómo funciona la autenticación en el proyecto: Laravel Breeze para web, Sanctum para API, roles de usuario y políticas de acceso.
+- [Comandos Artisan personalizados del proyecto](http://localhost:8000/blog/comandos-artisan-personalizados): Los tres comandos artisan del proyecto: project:install, project:clear y sitemap:generate. Cuándo usarlos y qué hacen exactamente.
+- [Settings dinámicos y helper global setting()](http://localhost:8000/blog/settings-dinamicos-helper-global): Cómo usar el sistema de configuración dinámica: el helper setting(), la caché automática y cómo añadir nuevas keys desde Filament.
+- [Despliegue en producción con Nginx](http://localhost:8000/blog/despliegue-produccion-nginx): Guía para desplegar en un VPS con Nginx, configurar SSL, optimizar Laravel para producción y automatizar el deploy.
+- [Despliegue con Docker](http://localhost:8000/blog/despliegue-docker-laravel): Cómo levantar el proyecto con Docker en desarrollo y prepararlo para producción usando docker-compose.
+- [Sistema de traducciones con Spatie Translatable](http://localhost:8000/blog/sistema-traducciones-spatie-translatable): Cómo funcionan las traducciones en los modelos Eloquent, cómo cambiar el idioma en el frontend y cómo gestionar los ficheros de idioma.
+- [API REST con Laravel Sanctum](http://localhost:8000/blog/api-rest-sanctum-documentacion): Cómo usar la API REST del proyecto: endpoints disponibles, autenticación con tokens Sanctum y cómo generar la documentación con Scribe.
+- [Panel de administración con Filament 5](http://localhost:8000/blog/panel-administracion-filament): Cómo está estructurado el panel admin, qué recursos incluye, cómo acceder y cómo extenderlo con nuevos recursos.
+- [Introducción al Skeleton Laravel Project](http://localhost:8000/blog/introduccion-skeleton-laravel-project): Todo lo que necesitas saber para entender qué es este skeleton, qué incluye y cómo sacarle partido desde el primer día.
+
+## Documentación y recursos técnicos
+
+- [Documentación API REST](http://localhost:8000/docs): Referencia interactiva de los endpoints públicos y autenticados de la API v1.
+- [Sitemap XML](http://localhost:8000/sitemap.xml): Índice XML actualizado de todas las URLs públicas y sus variantes de idioma (`hreflang`).
+
+## Optional
+
+- [Política de privacidad](http://localhost:8000/privacy): Información sobre el tratamiento y protección de datos personales.
+- [Política de cookies](http://localhost:8000/cookies): Detalle sobre el uso de cookies en la plataforma.

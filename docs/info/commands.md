@@ -122,7 +122,20 @@ Schedule::command('sitemap:generate')->dailyAt('03:00');
 
 ---
 
-## 5. `php artisan manual:generate-pdf`
+## 5. `php artisan llms:generate`
+
+**Archivo**: `app/Console/Commands/GenerateLlmsTxt.php`  
+**Servicio**: `App\Services\LlmsTxtService`
+
+Genera atómicamente `public/llms.txt` siguiendo la especificación oficial de `llmstxt.org`, incluyendo el nombre y descripción del sitio, páginas principales, páginas dinámicas publicadas, los artículos más recientes del blog, documentación técnica (`/docs`, `/sitemap.xml`) y enlaces legales bajo `## Optional`.
+
+```bash
+php artisan llms:generate
+```
+
+---
+
+## 6. `php artisan manual:generate-pdf`
 
 **Archivo**: `app/Console/Commands/GenerateManualPdf.php`
 

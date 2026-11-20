@@ -153,6 +153,7 @@ Consulte la especificación detallada en [commands.md](docs/info/commands.md).
 | `php artisan project:clear {--force}` | Limpieza profunda de cachés, reinicio de colas, rotación segura de `APP_KEY` y `composer dump-autoload` |
 | `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (para clientes y desarrollo) |
 | `php artisan sitemap:generate` | Generación de `public/sitemap.xml` con alternates hreflang para todas las rutas públicas |
+| `php artisan llms:generate` | Generación de `public/llms.txt` siguiendo la especificación oficial de llmstxt.org |
 | `php artisan manual:generate-pdf` | Compilación de los manuales Markdown a PDFs corporativos |
 
 ---
@@ -185,6 +186,7 @@ La documentación de cada módulo se encuentra en `docs/info/`. **Es obligatorio
    - La documentación oficial externa del proveedor se sitúa en `docs/apis/` como referencia.
    - Cada archivo en `docs/info/apis/` debe enlazar a la documentación oficial en `docs/apis/`.
 7. **Plantilla oficial**: Para documentar cualquier nuevo módulo, usar como base la plantilla obligatoria `docs/info/_MODULE_TEMPLATE.md`.
+8. **Mantenimiento obligatorio de `public/llms.txt`**: Cada vez que se añadan, modifiquen o eliminen rutas web públicas, módulos de contenido público, endpoints públicos de la API o la descripción general del proyecto, **es obligatorio** actualizar `App\Services\LlmsTxtService` (si aplica) y ejecutar `php artisan llms:generate` para mantener `public/llms.txt` válido según `llmstxt.org` y sincronizado con la aplicación.
 
 > 💡 **Directriz de Lectura Dirigida y Economía de Tokens**: Al trabajar en un módulo o funcionalidad específica (ej. noticias, páginas, usuarios), el agente debe consultar **únicamente** el archivo técnico correspondiente en `docs/info/[modulo].md` y la guía de diseño en `docs/info/DESIGN.md` en caso de tocar el frontend/vistas. No debe leer el resto de archivos de `docs/info/` a menos que sea estrictamente necesario para resolver una relación cruzada entre modelos.
 
