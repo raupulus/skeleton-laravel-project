@@ -11,17 +11,17 @@ use function Knuckles\Scribe\Config\removeStrategies;
 
 return [
     // The HTML <title> for the generated documentation.
-    'title' => env('APP_NAME', 'Skeleton Laravel Project').' API Documentation',
+    'title' => 'Documentación API — '.env('APP_NAME', 'Skeleton Laravel Project'),
 
     // A short description of your API. Will be included in the docs webpage, Postman collection and OpenAPI spec.
-    'description' => '',
+    'description' => 'Documentación oficial de la API REST v1 autenticada mediante Laravel Sanctum.',
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
     'intro_text' => <<<'INTRO'
-            This documentation aims to provide all the information you need to work with our API.
+            Esta documentación reúne toda la referencia de endpoints, esquemas y ejemplos necesarios para integrar nuestra API REST v1.
 
-            <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-            You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+            <aside>Al desplazarte verás ejemplos de petición y respuesta en diferentes lenguajes en el panel lateral (o integrados en el contenido en pantallas móviles).
+            Puedes alternar entre los ejemplos disponibles con las pestañas superiores.</aside>
         INTRO,
 
     // The base URL displayed in the docs.
@@ -80,7 +80,7 @@ return [
         'assets_directory' => null,
 
         // Middleware to attach to the docs endpoint (if `add_routes` is true).
-        'middleware' => [],
+        'middleware' => ['throttle:60,1'],
     ],
 
     'external' => [
@@ -126,7 +126,7 @@ return [
         'placeholder' => '{YOUR_AUTH_KEY}',
 
         // Any extra authentication-related info for your users. Markdown and HTML are supported.
-        'extra_info' => 'You can retrieve your token by visiting your dashboard and clicking <b>Generate API token</b>.',
+        'extra_info' => 'Puedes obtener un token de acceso iniciando sesión en la API o creando un token personal desde el panel de usuario.',
     ],
 
     // Example requests for each endpoint will be shown in each of these languages.
@@ -197,7 +197,7 @@ return [
     // The format you pass to `date` will be passed to PHP's `date()` function.
     // The format you pass to `git` can be either "short" or "long".
     // Note: does not work for `external` docs types
-    'last_updated' => 'Last updated: {date:F j, Y}',
+    'last_updated' => 'Última actualización: {date:d/m/Y}',
 
     'examples' => [
         // Set this to any number to generate the same example values for parameters on each run,

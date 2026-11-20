@@ -36,17 +36,17 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($seedUsers as $data) {
-            $user = User::firstOrCreate(
-                ['email' => $data['email']],
-                [
+            $user = User::firstOrNew(['email' => $data['email']]);
+
+            if (! $user->exists) {
+                $user->forceFill([
                     'name' => $data['name'],
                     'password' => $passwordHash,
                     'role' => $data['role'],
                     'is_active' => true,
-                ]
-            );
-
-            if ($user->email_verified_at === null) {
+                    'email_verified_at' => $verifiedAt,
+                ])->save();
+            } elseif ($user->email_verified_at === null) {
                 $user->forceFill(['email_verified_at' => $verifiedAt])->save();
             }
         }

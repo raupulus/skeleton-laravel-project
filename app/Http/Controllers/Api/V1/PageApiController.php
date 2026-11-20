@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Resources\PageResource;
 use App\Models\Page;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  *
  * @group Páginas
  */
-class PageApiController extends Controller
+class PageApiController extends BaseApiController
 {
     /**
      * Devuelve un listado paginado de páginas publicadas y activas.
@@ -28,13 +28,17 @@ class PageApiController extends Controller
     {
         $perPage = max(1, min($request->integer('per_page', 12), 50));
 
-        $pages = Page::publishedAndActive()
+        $paginator = Page::publishedAndActive()
             ->with('categories:id,slug,name')
             ->orderByDesc('published_at')
-            ->paginate($perPage)
-            ->through(fn (Page $page) => (new PageResource($page))->resolve());
+            ->paginate($perPage);
 
-        return response()->json($pages);
+        $items = $paginator->getCollection()
+            ->map(static fn (Page $page): array => (new PageResource($page))->resolve($request))
+            ->values()
+            ->all();
+
+        return $this->respondPaginated($paginator, $items);
     }
 
     /**
@@ -43,16 +47,17 @@ class PageApiController extends Controller
      *
      * @unauthenticated
      *
+     * @param  Request  $request  La petición HTTP actual
      * @param  string  $slug  El slug único de la página
      * @return JsonResponse Datos completos de la página con sus relaciones
      */
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
         $page = Page::where('slug', $slug)
             ->publishedAndActive()
             ->with('categories:id,slug,name')
             ->firstOrFail();
 
-        return response()->json(new PageResource($page));
+        return $this->respondOk((new PageResource($page))->resolve($request));
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  *
  * @group Posts
  */
-class PostApiController extends Controller
+class PostApiController extends BaseApiController
 {
     /**
      * Devuelve un listado paginado de posts publicados y activos.
@@ -30,13 +30,17 @@ class PostApiController extends Controller
         // Acotar el número de resultados por página entre 1 y 50
         $perPage = max(1, min($request->integer('per_page', 12), 50));
 
-        $posts = Post::publishedAndActive()
+        $paginator = Post::publishedAndActive()
             ->with('categories:id,slug,name')
             ->orderByDesc('published_at')
-            ->paginate($perPage)
-            ->through(fn (Post $post) => (new PostResource($post))->resolve());
+            ->paginate($perPage);
 
-        return response()->json($posts);
+        $items = $paginator->getCollection()
+            ->map(static fn (Post $post): array => (new PostResource($post))->resolve($request))
+            ->values()
+            ->all();
+
+        return $this->respondPaginated($paginator, $items);
     }
 
     /**
@@ -45,16 +49,17 @@ class PostApiController extends Controller
      *
      * @unauthenticated
      *
+     * @param  Request  $request  La petición HTTP actual
      * @param  string  $slug  El slug único del post
      * @return JsonResponse Datos completos del post con sus relaciones
      */
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
         $post = Post::where('slug', $slug)
             ->publishedAndActive()
             ->with('categories:id,slug,name', 'user:id,name')
             ->firstOrFail();
 
-        return response()->json(new PostResource($post));
+        return $this->respondOk((new PostResource($post))->resolve($request));
     }
 }

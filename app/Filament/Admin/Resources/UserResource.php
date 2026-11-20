@@ -63,14 +63,20 @@ class UserResource extends Resource
     }
 
     /**
-     * Permite filtrar y restaurar usuarios con borrado lógico ([BPANEL-04]).
+     * Permite filtrar y restaurar usuarios con borrado lógico, limitando al rol Admin a usuarios estándar ([BPANEL-04]).
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
+        $query = parent::getEloquentQuery()
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
+
+        if (! auth()->user()?->isSuperAdmin()) {
+            $query->where('role', Role::User->value);
+        }
+
+        return $query;
     }
 
     public static function form(Schema $form): Schema
@@ -101,8 +107,9 @@ class UserResource extends Resource
             Forms\Components\Select::make('role')
                 ->label(__('filament.role'))
                 ->options(fn () => collect(Role::cases())
-                    ->reject(fn (Role $r) => $r === Role::SuperAdmin && ! auth()->user()?->isSuperAdmin())
+                    ->filter(fn (Role $r) => auth()->user()?->isSuperAdmin() || ! $r->isAdmin())
                     ->mapWithKeys(fn (Role $r) => [$r->value => $r->label()]))
+                ->default(Role::User->value)
                 ->required(),
             Forms\Components\Toggle::make('is_active')
                 ->label(__('filament.is_active'))

@@ -219,6 +219,12 @@ return [
     'api_token_created' => 'Token de API creado correctamente.',
     'api_token_not_found' => 'Token de API no encontrado.',
     'api_token_deleted' => 'Token de API eliminado correctamente.',
+    'api_validation_error' => 'Los datos enviados no son válidos.',
+    'api_unauthenticated' => 'Autenticación requerida.',
+    'api_forbidden' => 'No tienes permisos para realizar esta acción.',
+    'api_not_found' => 'Recurso no encontrado.',
+    'api_method_not_allowed' => 'Método HTTP no permitido.',
+    'api_too_many_requests' => 'Demasiadas peticiones. Inténtalo de nuevo más tarde.',
 
     // Emails
     'welcome_subject' => 'Bienvenido a nuestra plataforma',

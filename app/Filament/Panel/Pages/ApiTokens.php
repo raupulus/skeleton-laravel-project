@@ -3,6 +3,7 @@
 namespace App\Filament\Panel\Pages;
 
 use App\Actions\CreateUserTokenAction;
+use App\Enums\TokenAbility;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Collection;
@@ -51,7 +52,11 @@ class ApiTokens extends Page
         ]);
 
         try {
-            $token = $createUserTokenAction->execute(auth()->user(), $this->tokenName);
+            $token = $createUserTokenAction->execute(
+                user: auth()->user(),
+                name: $this->tokenName,
+                abilities: [TokenAbility::ContentRead->value],
+            );
         } catch (ValidationException $e) {
             Notification::make()
                 ->title($e->validator->errors()->first() ?: __('messages.api_token_limit_reached', ['max' => CreateUserTokenAction::DEFAULT_MAX_TOKENS]))

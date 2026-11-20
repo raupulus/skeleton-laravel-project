@@ -20,18 +20,43 @@ class LanguageController extends Controller
      */
     public function switch(string $locale): RedirectResponse
     {
-        // Validar que el idioma solicitado está disponible en la aplicación
-        if (in_array($locale, config('locales.available', ['es', 'en']), true)) {
-            session()->put('locale', $locale);
-            app()->setLocale($locale);
+        if (! in_array($locale, config('locales.available', ['es', 'en']), true)) {
+            abort(404);
         }
 
-        $previous = url()->previous();
-        $previousHost = parse_url($previous, PHP_URL_HOST);
-        $target = ($previousHost === null || $previousHost === request()->getHost())
-            ? $previous
-            : route('home');
+        session()->put('locale', $locale);
+        app()->setLocale($locale);
 
-        return redirect()->to($target)->withHeaders(['Content-Language' => app()->getLocale()]);
+        return redirect()->to($this->resolveSafeRedirectTarget())->withHeaders([
+            'Content-Language' => app()->getLocale(),
+        ]);
+    }
+
+    /**
+     * Resuelve de forma segura la URL anterior dentro del mismo host y esquema HTTP/HTTPS,
+     * bloqueando open redirects mediante //, /\ o dominios externos.
+     */
+    private function resolveSafeRedirectTarget(): string
+    {
+        $previous = url()->previous();
+
+        if ($previous === '' || str_contains($previous, '\\') || str_starts_with($previous, '//')) {
+            return route('home');
+        }
+
+        $parsed = parse_url($previous);
+        if (! is_array($parsed)) {
+            return route('home');
+        }
+
+        if (isset($parsed['scheme']) && ! in_array(strtolower($parsed['scheme']), ['http', 'https'], true)) {
+            return route('home');
+        }
+
+        if (isset($parsed['host']) && strcasecmp($parsed['host'], request()->getHost()) !== 0) {
+            return route('home');
+        }
+
+        return $previous;
     }
 }

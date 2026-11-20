@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -44,6 +45,21 @@ class Category extends Model
 
     /** @var list<string> Campos asignables en masa */
     protected $fillable = ['slug', 'name', 'description', 'image', 'is_active', 'order'];
+
+    /**
+     * Eventos del modelo para invalidar el versionado de caché pública de categorías.
+     */
+    protected static function booted(): void
+    {
+        $bumpCacheVersion = static function (): void {
+            $current = (int) Cache::get('categories_cache_version', 1);
+            Cache::forever('categories_cache_version', $current + 1);
+        };
+
+        static::saved($bumpCacheVersion);
+        static::deleted($bumpCacheVersion);
+        static::restored($bumpCacheVersion);
+    }
 
     /**
      * Definición de casts de atributos.

@@ -5,6 +5,7 @@ namespace App\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Regla de validación para Google reCAPTCHA v3.
@@ -58,11 +59,14 @@ class Recaptcha implements ValidationRule
         }
 
         try {
-            $response = Http::asForm()->timeout(5)->post('https://www.google.com/recaptcha/api/siteverify', [
-                'secret' => $secretKey,
-                'response' => $value,
-                'remoteip' => request()->ip(),
-            ]);
+            $response = Http::asForm()
+                ->connectTimeout(2)
+                ->timeout(5)
+                ->post('https://www.google.com/recaptcha/api/siteverify', [
+                    'secret' => $secretKey,
+                    'response' => $value,
+                    'remoteip' => request()->ip(),
+                ]);
 
             if (! $response->successful()) {
                 $fail(__('messages.validation_recaptcha_failed'));
@@ -83,7 +87,13 @@ class Recaptcha implements ValidationRule
             if (! ($data['success'] ?? false) || (($data['score'] ?? 0.0) < $minScore) || $actionMismatch || $hostnameMismatch) {
                 $fail(__('messages.validation_recaptcha_failed'));
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Log::warning('reCAPTCHA verification request failed.', [
+                'action' => $this->action,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+
             // En caso de fallo de conexión con la API de Google, no bloquear la acción del usuario
             // salvo en producción
             if (app()->isProduction()) {

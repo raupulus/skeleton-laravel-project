@@ -44,10 +44,45 @@ class HtmlSanitizerService
         set_error_handler(static fn (): bool => true, E_WARNING);
 
         try {
-            return self::htmlSanitizer()->sanitize($html);
+            $sanitized = self::htmlSanitizer()->sanitize($html);
         } finally {
             restore_error_handler();
         }
+
+        return self::enforceSafeBlankTargetLinks($sanitized);
+    }
+
+    /**
+     * Garantiza rel="noopener noreferrer" en cualquier enlace con target="_blank".
+     */
+    private static function enforceSafeBlankTargetLinks(string $html): string
+    {
+        if (! str_contains($html, '_blank')) {
+            return $html;
+        }
+
+        return (string) preg_replace_callback(
+            '/<a\b([^>]*\btarget\s*=\s*(["\']?)_blank\2[^>]*)>/i',
+            static function (array $matches): string {
+                $attrs = $matches[1];
+
+                if (preg_match('/\brel\s*=\s*(["\'])(.*?)\1/i', $attrs, $relMatch)) {
+                    $tokens = preg_split('/\s+/', trim($relMatch[2])) ?: [];
+                    $tokens = array_values(array_unique(array_filter(array_merge($tokens, ['noopener', 'noreferrer']))));
+                    $attrs = (string) preg_replace(
+                        '/\brel\s*=\s*(["\'])(.*?)\1/i',
+                        'rel="'.implode(' ', $tokens).'"',
+                        $attrs,
+                        1
+                    );
+                } else {
+                    $attrs .= ' rel="noopener noreferrer"';
+                }
+
+                return '<a'.$attrs.'>';
+            },
+            $html
+        );
     }
 
     /**

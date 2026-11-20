@@ -29,6 +29,7 @@ class CategoryResource extends JsonResource
             'name' => $this->name,
             'description' => $this->whenHas('description'),
             'image' => $this->whenHas('image'),
+            'image_url' => $this->whenHas('image', fn (): ?string => $this->image_url),
             'order' => $this->whenHas('order'),
         ];
     }

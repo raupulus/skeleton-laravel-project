@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\CreateUserTokenAction;
-use App\Http\Controllers\Controller;
+use App\Enums\TokenAbility;
+use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Requests\Api\V1\TokenCreateRequest;
 use App\Http\Resources\TokenResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  *
  * @authenticated
  */
-class TokenController extends Controller
+class TokenController extends BaseApiController
 {
     /**
      * Número máximo de tokens activos permitidos por usuario.
@@ -36,59 +38,65 @@ class TokenController extends Controller
     {
         $tokens = $request->user()->tokens()->orderByDesc('created_at')->get();
 
-        return response()->json(TokenResource::collection($tokens));
+        return $this->respondOk(TokenResource::collection($tokens)->resolve($request));
     }
 
     /**
-     * Crea un nuevo token de API para el usuario autenticado.
+     * Crea un nuevo token de API con alcances acotados para el usuario autenticado.
      * El token en texto plano solo se devuelve en esta respuesta, no se puede recuperar después.
      *
-     * @param  TokenCreateRequest  $request  Datos validados con el nombre del token
+     * @param  TokenCreateRequest  $request  Datos validados con el nombre y alcances del token
      * @param  CreateUserTokenAction  $createUserTokenAction  Acción atómica con control de cuota
      * @return JsonResponse Token creado con su valor en texto plano
      */
     public function store(TokenCreateRequest $request, CreateUserTokenAction $createUserTokenAction): JsonResponse
     {
         $validated = $request->validated();
+        $abilities = ! empty($validated['abilities']) && is_array($validated['abilities'])
+            ? array_values(array_intersect($validated['abilities'], TokenAbility::personalTokenValues()))
+            : [TokenAbility::ContentRead->value];
 
         try {
             $token = $createUserTokenAction->execute(
                 user: $request->user(),
                 name: $validated['name'],
+                abilities: $abilities,
                 maxTokens: self::MAX_TOKENS_PER_USER,
             );
         } catch (ValidationException $e) {
-            return response()->json([
-                'message' => $e->validator->errors()->first() ?: __('messages.api_token_limit_reached', ['max' => self::MAX_TOKENS_PER_USER]),
-            ], 422);
+            return $this->respondError(
+                message: $e->validator->errors()->first() ?: __('messages.api_token_limit_reached', ['max' => self::MAX_TOKENS_PER_USER]),
+                status: 422,
+                errors: $e->errors(),
+            );
         }
 
-        return response()->json([
-            'message' => __('messages.api_token_created'),
-            'token' => $token->plainTextToken,
+        return $this->respondCreated([
+            'id' => $token->accessToken->getKey(),
             'name' => $validated['name'],
-        ], 201);
+            'abilities' => $abilities,
+            'token' => $token->plainTextToken,
+        ], __('messages.api_token_created'));
     }
 
     /**
      * Elimina un token de API específico del usuario autenticado.
-     * Solo se puede eliminar un token propio, no de otros usuarios.
+     * Devuelve 204 No Content si se eliminó o 404 si no pertenece al usuario.
      *
      * @param  Request  $request  La petición con el usuario autenticado
      * @param  int  $tokenId  El ID del token a eliminar
-     * @return JsonResponse Confirmación de la eliminación
+     * @return JsonResponse|Response Respuesta vacía 204 o error 404
      */
-    public function destroy(Request $request, int $tokenId): JsonResponse
+    public function destroy(Request $request, int $tokenId): JsonResponse|Response
     {
-        // Buscar el token entre los del usuario autenticado (seguridad)
         $token = $request->user()->tokens()->find($tokenId);
 
         if (! $token) {
-            return response()->json(['message' => __('messages.api_token_not_found')], 404);
+            return $this->respondError(__('messages.api_token_not_found'), 404);
         }
 
         $token->delete();
 
-        return response()->json(['message' => __('messages.api_token_deleted')]);
+        return $this->respondNoContent();
     }
 }

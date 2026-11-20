@@ -100,7 +100,7 @@ class PolicyTest extends TestCase
         $user->createToken('test-device');
         $this->assertEquals(1, $user->tokens()->count());
 
-        $user->update(['is_active' => false]);
+        $user->forceFill(['is_active' => false])->save();
         $this->assertEquals(0, $user->tokens()->count());
     }
 

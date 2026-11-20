@@ -219,6 +219,12 @@ return [
     'api_token_created' => 'API token created successfully.',
     'api_token_not_found' => 'API token not found.',
     'api_token_deleted' => 'API token deleted successfully.',
+    'api_validation_error' => 'The given data was invalid.',
+    'api_unauthenticated' => 'Unauthenticated.',
+    'api_forbidden' => 'You are not authorized to perform this action.',
+    'api_not_found' => 'Resource not found.',
+    'api_method_not_allowed' => 'HTTP method not allowed.',
+    'api_too_many_requests' => 'Too many requests. Please try again later.',
 
     // Emails
     'welcome_subject' => 'Welcome to our platform',

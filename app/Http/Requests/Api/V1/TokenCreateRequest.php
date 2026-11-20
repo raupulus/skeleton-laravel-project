@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Enums\TokenAbility;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * FormRequest para la creación de tokens de API personales.
- * Solo requiere un nombre descriptivo para identificar el token.
+ * Permite indicar nombre y alcances opcionales restringidos (nunca session ni *).
  */
 class TokenCreateRequest extends FormRequest
 {
@@ -19,7 +21,7 @@ class TokenCreateRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación: el nombre del token es obligatorio y tiene longitud máxima.
+     * Reglas de validación: nombre obligatorio y alcances acotados opcionales.
      *
      * @return array<string, mixed>
      */
@@ -27,6 +29,8 @@ class TokenCreateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'abilities' => ['nullable', 'array'],
+            'abilities.*' => ['string', Rule::in(TokenAbility::personalTokenValues())],
         ];
     }
 

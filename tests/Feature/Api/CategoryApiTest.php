@@ -23,10 +23,12 @@ class CategoryApiTest extends TestCase
 
         $response = $this->getJson('/api/v1/categories');
 
-        $response->assertOk();
-        $response->assertJsonCount(1);
-        $response->assertJsonFragment(['slug' => 'activa']);
-        $response->assertJsonMissing(['slug' => 'inactiva']);
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonFragment(['slug' => 'activa'])
+            ->assertJsonMissing(['slug' => 'inactiva'])
+            ->assertJsonStructure(['data' => [0 => ['image_url']], 'meta' => ['total']]);
     }
 
     /**
@@ -38,8 +40,10 @@ class CategoryApiTest extends TestCase
 
         $response = $this->getJson('/api/v1/categories/tech');
 
-        $response->assertOk();
-        $response->assertJsonFragment(['slug' => 'tech']);
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.slug', 'tech')
+            ->assertJsonStructure(['data' => ['image_url']]);
     }
 
     /**

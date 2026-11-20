@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Controlador de la API para el acceso público a las categorías.
@@ -13,21 +15,33 @@ use Illuminate\Http\JsonResponse;
  *
  * @group Categorías
  */
-class CategoryApiController extends Controller
+class CategoryApiController extends BaseApiController
 {
     /**
-     * Devuelve el listado completo de categorías activas ordenadas por orden.
-     * Las categorías no se paginan ya que su número suele ser reducido.
+     * Devuelve un listado paginado, acotado y cacheado de categorías activas ordenadas.
      *
      * @unauthenticated
      *
-     * @return JsonResponse Listado de categorías activas
+     * @return JsonResponse Listado paginado de categorías activas
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $categories = Category::active()->ordered()->get();
+        $perPage = max(1, min($request->integer('per_page', 50), 100));
+        $page = max(1, $request->integer('page', 1));
+        $version = (int) Cache::get('categories_cache_version', 1);
 
-        return response()->json(CategoryResource::collection($categories));
+        $paginator = Cache::remember(
+            "api_categories_v{$version}_p{$page}_pp{$perPage}",
+            300,
+            static fn () => Category::active()->ordered()->paginate($perPage)
+        );
+
+        $items = $paginator->getCollection()
+            ->map(static fn (Category $category): array => (new CategoryResource($category))->resolve($request))
+            ->values()
+            ->all();
+
+        return $this->respondPaginated($paginator, $items);
     }
 
     /**
@@ -36,13 +50,14 @@ class CategoryApiController extends Controller
      *
      * @unauthenticated
      *
+     * @param  Request  $request  La petición HTTP actual
      * @param  string  $slug  El slug único de la categoría
      * @return JsonResponse Datos de la categoría
      */
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
         $category = Category::where('slug', $slug)->active()->firstOrFail();
 
-        return response()->json(new CategoryResource($category));
+        return $this->respondOk((new CategoryResource($category))->resolve($request));
     }
 }

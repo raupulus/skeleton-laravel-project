@@ -20,9 +20,11 @@ class PostApiTest extends TestCase
         $response = $this->getJson(route('api.v1.posts.index'));
 
         $response->assertOk()
+            ->assertJsonPath('success', true)
             ->assertJsonPath('data.0.slug', $post->slug)
             ->assertJsonPath('data.0.image', 'posts/demo.webp')
-            ->assertJsonPath('data.0.author', null);
+            ->assertJsonPath('data.0.author', null)
+            ->assertJsonStructure(['success', 'message', 'data', 'meta' => ['current_page', 'per_page', 'total', 'last_page']]);
     }
 
     public function test_can_show_single_published_post(): void
@@ -32,8 +34,9 @@ class PostApiTest extends TestCase
         $response = $this->getJson(route('api.v1.posts.show', $post->slug));
 
         $response->assertOk()
-            ->assertJsonPath('slug', $post->slug)
-            ->assertJsonPath('author', null);
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.slug', $post->slug)
+            ->assertJsonPath('data.author', null);
     }
 
     public function test_api_returns_json_404_even_without_accept_json_header(): void
@@ -41,6 +44,8 @@ class PostApiTest extends TestCase
         $response = $this->get('/api/v1/posts/non-existent-slug');
 
         $response->assertNotFound()
-            ->assertHeader('Content-Type', 'application/json');
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonPath('success', false);
+        $this->assertStringNotContainsString('App\\Models\\', (string) $response->getContent());
     }
 }

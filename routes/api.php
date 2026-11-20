@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\TokenAbility;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryApiController;
 use App\Http\Controllers\Api\V1\PageApiController;
@@ -24,7 +25,9 @@ Route::prefix('v1')->group(function () {
             ->name('api.v1.auth.reset-password');
         Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
             Route::post('/logout', [AuthController::class, 'logout'])->name('api.v1.auth.logout');
-            Route::get('/user', [AuthController::class, 'user'])->name('api.v1.auth.user');
+            Route::get('/user', [AuthController::class, 'user'])
+                ->middleware('ability:'.TokenAbility::Session->value.','.TokenAbility::ProfileRead->value)
+                ->name('api.v1.auth.user');
         });
     });
 
@@ -42,12 +45,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/categories/{slug}', [CategoryApiController::class, 'show'])->name('api.v1.categories.show');
     });
 
-    // --- Tokens de API (autenticado, con rate limiting) ---
-    Route::middleware(['auth:sanctum', 'throttle:20,1'])->prefix('user/tokens')->group(function () {
-        Route::get('/', [TokenController::class, 'index'])->name('api.v1.tokens.index');
-        Route::post('/', [TokenController::class, 'store'])->name('api.v1.tokens.store');
-        Route::delete('/{tokenId}', [TokenController::class, 'destroy'])
-            ->whereNumber('tokenId')
-            ->name('api.v1.tokens.destroy');
-    });
+    // --- Tokens de API (requiere token de sesión y rate limiting) ---
+    Route::middleware(['auth:sanctum', 'ability:'.TokenAbility::Session->value, 'throttle:20,1'])
+        ->prefix('user/tokens')
+        ->group(function () {
+            Route::get('/', [TokenController::class, 'index'])->name('api.v1.tokens.index');
+            Route::post('/', [TokenController::class, 'store'])->name('api.v1.tokens.store');
+            Route::delete('/{tokenId}', [TokenController::class, 'destroy'])
+                ->whereNumber('tokenId')
+                ->name('api.v1.tokens.destroy');
+        });
 });

@@ -52,9 +52,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /** @var array<int, string> Atributos de archivo gestionados en storage público */
     protected array $storageAttributes = ['avatar'];
 
-    /** @var list<string> Campos asignables en masa */
+    /** @var list<string> Campos asignables en masa (role e is_active se asignan de forma explícita) */
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'avatar', 'is_active',
+        'name', 'email', 'password', 'avatar',
+    ];
+
+    /** @var array<string, mixed> Valores predeterminados al instanciar en modo estricto */
+    protected $attributes = [
+        'role' => Role::User->value,
+        'is_active' => true,
     ];
 
     /** @var list<string> Campos ocultos en la serialización JSON */

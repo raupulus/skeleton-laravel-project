@@ -99,6 +99,11 @@ return [
     'api_tokens' => 'Tokens de API',
     'api_tokens_nav' => 'Tokens API',
 
+    // Alcances de tokens Sanctum
+    'ability_session' => 'Sesión completa',
+    'ability_content_read' => 'Lectura de contenidos',
+    'ability_profile_read' => 'Lectura de perfil',
+
     // Acciones admin
     'regenerate_sitemap' => 'Regenerar Sitemap',
     'clear_cache' => 'Limpiar Caché',
