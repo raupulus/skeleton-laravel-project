@@ -22,6 +22,9 @@ class PostsChartWidget extends ChartWidget
     /** @var int|string|array<string, int|null> Ancho completo del widget para evitar colapso en móvil/tablet */
     protected int|string|array $columnSpan = 'full';
 
+    /** Altura máxima del lienzo Chart.js para mantener la proporción visual en escritorio */
+    protected ?string $maxHeight = '280px';
+
     /** Desactiva el polling automático cada 5s de Filament */
     protected ?string $pollingInterval = null;
 
@@ -94,5 +97,17 @@ class PostsChartWidget extends ChartWidget
     protected function getType(): string
     {
         return 'bar';
+    }
+
+    /**
+     * Configura opciones de Chart.js manteniendo la altura contenida en pantallas anchas.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getOptions(): array
+    {
+        return [
+            'maintainAspectRatio' => false,
+        ];
     }
 }

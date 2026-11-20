@@ -21,11 +21,16 @@ use Filament\Tables\Table;
  */
 class SettingResource extends Resource
 {
+    /** @var list<string> */
+    public const PROTECTED_KEYS = ['site_title', 'site_description', 'contact_email'];
+
     protected static ?string $model = Setting::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static ?int $navigationSort = 10;
+
+    protected static ?string $recordTitleAttribute = 'display_name';
 
     /**
      * Devuelve el label del modelo traducido.
@@ -70,7 +75,10 @@ class SettingResource extends Resource
                 ->required()
                 ->maxLength(255)
                 ->regex('/^[a-z][a-z0-9_]*$/')
-                ->unique(ignoreRecord: true),
+                ->unique(ignoreRecord: true)
+                ->disabled(static fn (?Setting $record): bool => $record !== null && in_array($record->key, self::PROTECTED_KEYS, true))
+                ->dehydrated(static fn (?Setting $record): bool => $record === null || ! in_array($record->key, self::PROTECTED_KEYS, true))
+                ->helperText(static fn (?Setting $record): ?string => $record !== null && in_array($record->key, self::PROTECTED_KEYS, true) ? __('filament.setting_delete_protected') : null),
             Forms\Components\Select::make('type')
                 ->label(__('filament.type'))
                 ->options(SettingType::class)
@@ -176,23 +184,33 @@ class SettingResource extends Resource
             Tables\Columns\TextColumn::make('display_name')
                 ->label(__('filament.display_name'))
                 ->searchable()
-                ->limit(40),
+                ->wrap()
+                ->limit(40)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 40 ? $state : null),
             Tables\Columns\TextColumn::make('value')
                 ->label(__('filament.value'))
+                ->wrap()
                 ->limit(50)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 50 ? $state : null)
                 ->toggleable(),
             Tables\Columns\TextColumn::make('group')
                 ->label(__('filament.group'))
                 ->sortable()
                 ->toggleable(),
         ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('group')
+                    ->label(__('filament.group'))
+                    ->options(fn () => Setting::query()->select('group')->distinct()->whereNotNull('group')->pluck('group', 'group')->toArray()),
+            ])
             ->actions([
                 ActionGroup::make([
                     EditAction::make(),
-                    DeleteAction::make(),
+                    DeleteAction::make()
+                        ->hidden(static fn (Setting $record): bool => in_array($record->key, self::PROTECTED_KEYS, true)),
                 ]),
             ])
-            ->defaultSort('group');
+            ->defaultSort('order', 'asc');
     }
 
     /**

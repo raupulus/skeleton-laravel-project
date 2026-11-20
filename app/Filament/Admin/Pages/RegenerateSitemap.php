@@ -2,10 +2,10 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Services\SitemapService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Illuminate\Support\Facades\Artisan;
 
 /**
  * Página de acción para regenerar el sitemap.xml desde el panel admin.
@@ -64,9 +64,9 @@ class RegenerateSitemap extends Page
                 ->modalHeading(__('filament.regenerate_sitemap'))
                 ->modalDescription(__('filament.regenerate_sitemap_confirm'))
                 ->modalSubmitActionLabel(__('filament.confirm'))
-                ->action(function () {
+                ->action(function (SitemapService $sitemapService): void {
                     try {
-                        Artisan::call('sitemap:generate');
+                        $sitemapService->generate();
                         Notification::make()
                             ->title(__('filament.regenerate_sitemap_success'))
                             ->body(__('filament.regenerate_sitemap_success_body'))

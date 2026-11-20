@@ -20,7 +20,9 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
@@ -33,6 +35,17 @@ class SlideResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
     protected static ?int $navigationSort = 5;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * Devuelve el título traducido del resultado en la búsqueda global.
+     */
+    public static function getGlobalSearchResultTitle(Model $record): string|Htmlable
+    {
+        /** @var Slide $record */
+        return $record->getTranslation('title', app()->getLocale()) ?: $record->zone;
+    }
 
     /**
      * Devuelve el label del modelo traducido.
@@ -128,7 +141,9 @@ class SlideResource extends Resource
             Tables\Columns\TextColumn::make('title')
                 ->label(__('filament.title'))
                 ->searchable()
-                ->limit(40),
+                ->wrap()
+                ->limit(40)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 40 ? $state : null),
             Tables\Columns\TextColumn::make('zone')
                 ->label(__('filament.zone'))
                 ->sortable()
@@ -136,7 +151,7 @@ class SlideResource extends Resource
             Tables\Columns\TextColumn::make('order')
                 ->label(__('filament.order'))
                 ->sortable()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\IconColumn::make('is_active')
                 ->label(__('filament.is_active'))
                 ->boolean(),
@@ -158,11 +173,11 @@ class SlideResource extends Resource
                 ]),
             ])
             ->bulkActions([
-                DeleteBulkAction::make(),
-                RestoreBulkAction::make(),
-                ForceDeleteBulkAction::make(),
+                DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
+                RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
+                ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
             ])
-            ->defaultSort('zone');
+            ->defaultSort('order', 'asc');
     }
 
     /** @return array<string, PageRegistration> */

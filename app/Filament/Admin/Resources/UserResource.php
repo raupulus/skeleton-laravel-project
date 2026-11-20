@@ -124,12 +124,16 @@ class UserResource extends Resource
                 ->label(__('filament.name'))
                 ->searchable()
                 ->sortable()
-                ->limit(35),
+                ->wrap()
+                ->limit(35)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 35 ? $state : null),
             Tables\Columns\TextColumn::make('email')
                 ->label(__('filament.email'))
                 ->searchable()
                 ->sortable()
+                ->wrap()
                 ->limit(40)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 40 ? $state : null)
                 ->toggleable(),
             Tables\Columns\TextColumn::make('role')
                 ->label(__('filament.role'))
@@ -160,7 +164,7 @@ class UserResource extends Resource
             DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
             RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
             ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
-        ]);
+        ])->defaultSort('created_at', 'desc');
     }
 
     /**

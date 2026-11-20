@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources;
 
 use App\Enums\ContentStatus;
+use App\Filament\Components\ContentFormComponents;
 use App\Filament\Components\ImageCropField;
 use App\Models\Category;
 use App\Models\Post;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -17,15 +21,16 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Forms;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Unique;
 
 /**
  * Recurso Filament para gestionar los posts (artículos) en el panel admin.
@@ -48,6 +53,15 @@ class PostResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['slug', 'title'];
+    }
+
+    /**
+     * Devuelve el título traducido del resultado en la búsqueda global.
+     */
+    public static function getGlobalSearchResultTitle(Model $record): string|Htmlable
+    {
+        /** @var Post $record */
+        return $record->getTranslation('title', app()->getLocale()) ?: $record->slug;
     }
 
     /**
@@ -86,120 +100,53 @@ class PostResource extends Resource
     }
 
     /**
-     * Define el formulario del recurso Post.
+     * Define el formulario del recurso Post agrupado por secciones.
      */
     public static function form(Schema $form): Schema
     {
         return $form->schema([
-            // 1. Imagen con cropper 16:9 — primer campo, ancho completo
-            ImageCropField::make16x9('image', 'posts'),
+            Section::make(__('filament.section_content'))
+                ->schema([
+                    ImageCropField::make16x9('image', 'posts'),
 
-            // 2. Traducciones con labels correctos (incluidos SEO)
-            Tabs::make(__('filament.translations'))->tabs([
-                Tab::make(__('filament.tab_spanish'))->schema([
-                    Forms\Components\TextInput::make('title.es')->label(__('filament.title').' (ES)')->required()->maxLength(255),
-                    Forms\Components\RichEditor::make('content.es')->label(__('filament.content').' (ES)'),
-                    Forms\Components\Textarea::make('excerpt.es')->label(__('filament.excerpt').' (ES)')->maxLength(1000),
-                    Forms\Components\TextInput::make('seo_title.es')->label(__('filament.seo_title').' (ES)')->maxLength(160),
-                    Forms\Components\Textarea::make('seo_description.es')->label(__('filament.seo_description').' (ES)')->maxLength(320),
-                    Forms\Components\TextInput::make('seo_keywords.es')->label(__('filament.seo_keywords').' (ES)')->maxLength(255),
-                ]),
-                Tab::make(__('filament.tab_english'))->schema([
-                    Forms\Components\TextInput::make('title.en')->label(__('filament.title').' (EN)')->maxLength(255),
-                    Forms\Components\RichEditor::make('content.en')->label(__('filament.content').' (EN)'),
-                    Forms\Components\Textarea::make('excerpt.en')->label(__('filament.excerpt').' (EN)')->maxLength(1000),
-                    Forms\Components\TextInput::make('seo_title.en')->label(__('filament.seo_title').' (EN)')->maxLength(160),
-                    Forms\Components\Textarea::make('seo_description.en')->label(__('filament.seo_description').' (EN)')->maxLength(320),
-                    Forms\Components\TextInput::make('seo_keywords.en')->label(__('filament.seo_keywords').' (EN)')->maxLength(255),
-                ]),
-            ])->columnSpanFull(),
-
-            // 3. Slug debajo del título, ancho completo
-            Forms\Components\TextInput::make('slug')
-                ->label(__('filament.slug'))
-                ->maxLength(255)
-                ->nullable()
-                ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'))
-                ->columnSpanFull(),
-
-            // 4. Status y Categories al mismo nivel (50%-50%)
-            Forms\Components\Select::make('status')
-                ->label(__('filament.status'))
-                ->options(ContentStatus::class)
-                ->required()
-                ->default(ContentStatus::Draft->value),
-            Forms\Components\Select::make('categories')
-                ->label(__('filament.categories'))
-                ->relationship(
-                    name: 'categories',
-                    titleAttribute: 'name',
-                    modifyQueryUsing: fn ($query) => $query->reorder()
-                )
-                ->getOptionLabelFromRecordUsing(fn ($record) => $record->getTranslation('name', app()->getLocale()))
-                ->multiple()
-                ->preload()
-                ->createOptionForm([
                     Tabs::make(__('filament.translations'))->tabs([
                         Tab::make(__('filament.tab_spanish'))->schema([
-                            Forms\Components\TextInput::make('name.es')
-                                ->label(__('filament.name').' (ES)')
-                                ->required()
-                                ->maxLength(255),
-                            Forms\Components\Textarea::make('description.es')
-                                ->label(__('filament.description').' (ES)')
-                                ->maxLength(1000),
+                            ContentFormComponents::primaryTranslatableText('title.es', __('filament.title').' (ES)'),
+                            ContentFormComponents::compactRichEditor('content.es', __('filament.content').' (ES)'),
+                            Forms\Components\Textarea::make('excerpt.es')->label(__('filament.excerpt').' (ES)')->maxLength(1000),
                         ]),
                         Tab::make(__('filament.tab_english'))->schema([
-                            Forms\Components\TextInput::make('name.en')
-                                ->label(__('filament.name').' (EN)')
-                                ->maxLength(255),
-                            Forms\Components\Textarea::make('description.en')
-                                ->label(__('filament.description').' (EN)')
-                                ->maxLength(1000),
+                            Forms\Components\TextInput::make('title.en')->label(__('filament.title').' (EN)')->maxLength(255),
+                            ContentFormComponents::compactRichEditor('content.en', __('filament.content').' (EN)'),
+                            Forms\Components\Textarea::make('excerpt.en')->label(__('filament.excerpt').' (EN)')->maxLength(1000),
                         ]),
                     ])->columnSpanFull(),
-                    Forms\Components\TextInput::make('slug')
-                        ->label(__('filament.slug'))
-                        ->maxLength(255)
-                        ->nullable()
-                        ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                        ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->unique('categories', 'slug', modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at')),
+
+                    ContentFormComponents::slugField(),
+                ])
+                ->columnSpanFull(),
+
+            Section::make(__('filament.section_publishing'))
+                ->columns(['default' => 1, 'lg' => 2])
+                ->schema([
+                    Forms\Components\Select::make('status')
+                        ->label(__('filament.status'))
+                        ->options(ContentStatus::class)
+                        ->required()
+                        ->default(ContentStatus::Draft->value),
+                    ContentFormComponents::categoriesSelect(),
                     Forms\Components\Toggle::make('is_active')
                         ->label(__('filament.is_active'))
                         ->default(true),
+                    Forms\Components\Toggle::make('featured')
+                        ->label(__('filament.featured')),
+                    Forms\Components\DateTimePicker::make('published_at')
+                        ->label(__('filament.published_at'))
+                        ->columnSpanFull(),
                 ])
-                ->createOptionUsing(function (array $data): int {
-                    $category = Category::create([
-                        'name' => array_filter([
-                            'es' => $data['name']['es'] ?? null,
-                            'en' => $data['name']['en'] ?? null,
-                        ]),
-                        'description' => array_filter([
-                            'es' => $data['description']['es'] ?? null,
-                            'en' => $data['description']['en'] ?? null,
-                        ]),
-                        'slug' => filled($data['slug'] ?? null) ? Str::slug((string) $data['slug']) : null,
-                        'is_active' => $data['is_active'] ?? true,
-                    ]);
+                ->columnSpanFull(),
 
-                    return $category->id;
-                }),
-
-            // 5. is_active y featured debajo de status/categories (al mismo nivel, 50%-50%)
-            Forms\Components\Toggle::make('is_active')
-                ->label(__('filament.is_active'))
-                ->default(true),
-            Forms\Components\Toggle::make('featured')
-                ->label(__('filament.featured')),
-
-            // 6. Fecha de publicación
-            Forms\Components\DateTimePicker::make('published_at')
-                ->label(__('filament.published_at')),
+            ContentFormComponents::seoSection(),
         ]);
     }
 
@@ -214,18 +161,28 @@ class PostResource extends Resource
                 ->searchable()
                 ->sortable()
                 ->limit(35)
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('title')
                 ->label(__('filament.title'))
                 ->searchable()
-                ->limit(45),
+                ->wrap()
+                ->limit(45)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 45 ? $state : null),
+            Tables\Columns\TextColumn::make('user.name')
+                ->label(__('filament.author'))
+                ->sortable()
+                ->toggleable(),
+            Tables\Columns\TextColumn::make('categories.name')
+                ->label(__('filament.categories'))
+                ->badge()
+                ->toggleable(),
             Tables\Columns\TextColumn::make('status')
                 ->label(__('filament.status'))
                 ->badge(),
             Tables\Columns\IconColumn::make('featured')
                 ->label(__('filament.featured'))
                 ->boolean()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('published_at')
                 ->label(__('filament.published_at'))
                 ->dateTime('d/m/Y')
@@ -235,19 +192,37 @@ class PostResource extends Resource
             Tables\Filters\SelectFilter::make('status')
                 ->label(__('filament.status'))
                 ->options(ContentStatus::class),
+            Tables\Filters\TernaryFilter::make('is_active')
+                ->label(__('filament.is_active')),
+            Tables\Filters\SelectFilter::make('user_id')
+                ->label(__('filament.author'))
+                ->relationship('user', 'name')
+                ->searchable()
+                ->preload(),
+            Tables\Filters\SelectFilter::make('categories')
+                ->label(__('filament.categories'))
+                ->relationship('categories', 'name')
+                ->getOptionLabelFromRecordUsing(static fn (Category $record): string => $record->getTranslation('name', app()->getLocale()))
+                ->multiple()
+                ->preload(),
             Tables\Filters\TrashedFilter::make(),
         ])->actions([
             ActionGroup::make([
+                Action::make('view_web')
+                    ->label(__('filament.view_on_web'))
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->url(static fn (Post $record): string => route('blog.show', $record->slug), shouldOpenInNewTab: true)
+                    ->visible(static fn (Post $record): bool => $record->isPublished() && $record->is_active && ! $record->trashed()),
                 EditAction::make(),
                 DeleteAction::make(),
                 RestoreAction::make(),
                 ForceDeleteAction::make(),
             ]),
         ])->bulkActions([
-            DeleteBulkAction::make(),
-            RestoreBulkAction::make(),
-            ForceDeleteBulkAction::make(),
-        ]);
+            DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
+            RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
+            ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
+        ])->defaultSort('created_at', 'desc');
     }
 
     /**

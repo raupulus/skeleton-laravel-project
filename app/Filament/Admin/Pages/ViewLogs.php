@@ -78,7 +78,7 @@ class ViewLogs extends Page
             ->values()
             ->map(fn ($file) => [
                 'name' => $file->getFilename(),
-                'size' => number_format($file->getSize() / 1024, 2).' KB',
+                'size' => ResolveLogFileAction::formatBytes($file->getSize()),
                 'modified' => date('d/m/Y H:i:s', $file->getMTime()),
             ]);
     }

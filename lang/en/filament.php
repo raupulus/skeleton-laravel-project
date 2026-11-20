@@ -161,6 +161,22 @@ return [
     'email_status_sent' => 'Sent',
     'email_status_failed' => 'Failed',
 
+    // Form sections and utilities
+    'section_content' => 'Content & translations',
+    'section_publishing' => 'Publishing & taxonomy',
+    'section_seo' => 'SEO optimization',
+    'slug_helper' => 'Unique URL identifier. Leave empty to generate it automatically from the title.',
+    'view_on_web' => 'View on website',
+    'setting_delete_protected' => 'Protected system setting.',
+
+    // Admin actions — Regenerate llms.txt
+    'regenerate_llms_txt' => 'Regenerate llms.txt',
+    'regenerate_llms_txt_confirm' => 'Are you sure you want to regenerate public/llms.txt with currently published pages and posts?',
+    'regenerate_llms_txt_success' => 'llms.txt regenerated successfully.',
+    'regenerate_llms_txt_success_body' => 'The public/llms.txt file has been updated following llmstxt.org.',
+    'regenerate_llms_txt_desc' => 'The public/llms.txt file provides AI assistants and crawlers with a structured Markdown index of public pages, dynamic pages and recent posts.',
+    'regenerate_llms_txt_location' => 'File location:',
+
     // Cross-navigation & utility keys
     'go_to_website' => 'Go to public website',
     'go_to_user_panel' => 'My User Panel',

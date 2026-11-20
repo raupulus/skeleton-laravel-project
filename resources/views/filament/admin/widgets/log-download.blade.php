@@ -32,7 +32,7 @@
         <x-filament::button
             color="gray"
             icon="heroicon-o-document-magnifying-glass"
-            labeled-from="sm"
+            labeled-from="xl"
             tag="a"
             :href="route('filament.admin.pages.view-logs')"
         >

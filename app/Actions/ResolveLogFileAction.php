@@ -15,6 +15,18 @@ class ResolveLogFileAction
     private const FILENAME_PATTERN = '/^[A-Za-z0-9._-]+\.log$/';
 
     /**
+     * Formatea dinámicamente un tamaño en bytes a KB o MB legible.
+     */
+    public static function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 2).' MB';
+        }
+
+        return number_format($bytes / 1024, 2).' KB';
+    }
+
+    /**
      * Valida y devuelve la ruta real de un archivo .log dentro de storage/logs.
      *
      * @throws HttpException 403 si el nombre/ruta es inválido o sale de storage/logs; 404 si no existe.

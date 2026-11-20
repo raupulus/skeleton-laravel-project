@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Actions\ResolveLogFileAction;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\File;
 
@@ -50,7 +51,7 @@ class LogDownloadWidget extends Widget
 
         return [
             'name' => $latest->getFilename(),
-            'size' => number_format($latest->getSize() / 1048576, 2).' MB',
+            'size' => ResolveLogFileAction::formatBytes($latest->getSize()),
             'modified' => date('d/m/Y H:i', $latest->getMTime()),
             'exists' => true,
         ];

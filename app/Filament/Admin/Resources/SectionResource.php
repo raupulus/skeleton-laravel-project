@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Components\ContentFormComponents;
 use App\Filament\Components\ImageCropField;
 use App\Models\Section;
 use Filament\Actions\ActionGroup;
@@ -20,10 +21,10 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Unique;
 
 /**
  * Recurso Filament para gestionar las secciones dinámicas del frontend.
@@ -35,6 +36,17 @@ class SectionResource extends Resource
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-squares-2x2';
 
     protected static ?int $navigationSort = 6;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * Devuelve el título traducido del resultado en la búsqueda global.
+     */
+    public static function getGlobalSearchResultTitle(Model $record): string|Htmlable
+    {
+        /** @var Section $record */
+        return $record->getTranslation('title', app()->getLocale()) ?: ($record->slug ?? $record->zone);
+    }
 
     /**
      * Devuelve el label del modelo traducido.
@@ -77,30 +89,22 @@ class SectionResource extends Resource
             // Imagen con cropper 16:9 — primer campo, ancho completo
             ImageCropField::make16x9('image', 'sections'),
 
-            // Traducciones con labels correctos
+            // Traducciones con labels correctos y editor compacto móvil
             Tabs::make(__('filament.translations'))->tabs([
                 Tab::make(__('filament.tab_spanish'))->schema([
-                    Forms\Components\TextInput::make('title.es')->label(__('filament.title').' (ES)')->required()->maxLength(255),
+                    ContentFormComponents::primaryTranslatableText('title.es', __('filament.title').' (ES)'),
                     Forms\Components\Textarea::make('description.es')->label(__('filament.description').' (ES)')->maxLength(1000),
-                    Forms\Components\RichEditor::make('content.es')->label(__('filament.content').' (ES)'),
+                    ContentFormComponents::compactRichEditor('content.es', __('filament.content').' (ES)'),
                 ]),
                 Tab::make(__('filament.tab_english'))->schema([
                     Forms\Components\TextInput::make('title.en')->label(__('filament.title').' (EN)')->maxLength(255),
                     Forms\Components\Textarea::make('description.en')->label(__('filament.description').' (EN)')->maxLength(1000),
-                    Forms\Components\RichEditor::make('content.en')->label(__('filament.content').' (EN)'),
+                    ContentFormComponents::compactRichEditor('content.en', __('filament.content').' (EN)'),
                 ]),
             ])->columnSpanFull(),
 
             // Slug debajo del título, ancho completo
-            Forms\Components\TextInput::make('slug')
-                ->label(__('filament.slug'))
-                ->maxLength(255)
-                ->nullable()
-                ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'))
-                ->columnSpanFull(),
+            ContentFormComponents::slugField(),
 
             // Zone y Order con labels traducidos
             Forms\Components\TextInput::make('zone')
@@ -132,7 +136,7 @@ class SectionResource extends Resource
                 ->searchable()
                 ->sortable()
                 ->limit(35)
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('zone')
                 ->label(__('filament.zone'))
                 ->sortable()
@@ -140,11 +144,13 @@ class SectionResource extends Resource
             Tables\Columns\TextColumn::make('title')
                 ->label(__('filament.title'))
                 ->searchable()
-                ->limit(45),
+                ->wrap()
+                ->limit(45)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 45 ? $state : null),
             Tables\Columns\TextColumn::make('order')
                 ->label(__('filament.order'))
                 ->sortable()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
         ])
             ->filters([
                 Tables\Filters\SelectFilter::make('zone')
@@ -161,11 +167,11 @@ class SectionResource extends Resource
                 ]),
             ])
             ->bulkActions([
-                DeleteBulkAction::make(),
-                RestoreBulkAction::make(),
-                ForceDeleteBulkAction::make(),
+                DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
+                RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
+                ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
             ])
-            ->defaultSort('zone');
+            ->defaultSort('order', 'asc');
     }
 
     /** @return array<string, PageRegistration> */

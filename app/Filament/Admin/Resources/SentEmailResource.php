@@ -24,6 +24,8 @@ class SentEmailResource extends Resource
 
     protected static ?int $navigationSort = 8;
 
+    protected static ?string $recordTitleAttribute = 'subject';
+
     /**
      * Devuelve el label del modelo traducido.
      */
@@ -101,11 +103,15 @@ class SentEmailResource extends Resource
             Tables\Columns\TextColumn::make('to')
                 ->label(__('filament.to'))
                 ->searchable()
-                ->limit(35),
+                ->wrap()
+                ->limit(35)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 35 ? $state : null),
             Tables\Columns\TextColumn::make('subject')
                 ->label(__('filament.subject'))
                 ->searchable()
+                ->wrap()
                 ->limit(50)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 50 ? $state : null)
                 ->toggleable(),
             Tables\Columns\TextColumn::make('mailable_class')
                 ->label(__('filament.mailable_class'))

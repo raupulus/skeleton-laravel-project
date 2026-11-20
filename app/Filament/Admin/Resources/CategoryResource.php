@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Resources;
 
+use App\Filament\Components\ContentFormComponents;
 use App\Filament\Components\ImageCropField;
 use App\Models\Category;
 use Filament\Actions\ActionGroup;
@@ -20,10 +23,10 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Unique;
 
 /**
  * Recurso Filament para gestionar las categorías en el panel admin.
@@ -46,6 +49,15 @@ class CategoryResource extends Resource
     public static function getGloballySearchableAttributes(): array
     {
         return ['slug', 'name'];
+    }
+
+    /**
+     * Devuelve el título traducido del resultado en la búsqueda global.
+     */
+    public static function getGlobalSearchResultTitle(Model $record): string|Htmlable
+    {
+        /** @var Category $record */
+        return $record->getTranslation('name', app()->getLocale()) ?: $record->slug;
     }
 
     /**
@@ -86,13 +98,11 @@ class CategoryResource extends Resource
     public static function form(Schema $form): Schema
     {
         return $form->schema([
-            // 1. Imagen con cropper 16:9 — primer campo, ancho completo
             ImageCropField::make16x9('image', 'categories'),
 
-            // 2. Traducciones
             Tabs::make(__('filament.translations'))->tabs([
                 Tab::make(__('filament.tab_spanish'))->schema([
-                    Forms\Components\TextInput::make('name.es')->label(__('filament.name').' (ES)')->required()->maxLength(255),
+                    ContentFormComponents::primaryTranslatableText('name.es', __('filament.name').' (ES)'),
                     Forms\Components\Textarea::make('description.es')->label(__('filament.description').' (ES)')->maxLength(1000),
                 ]),
                 Tab::make(__('filament.tab_english'))->schema([
@@ -101,15 +111,8 @@ class CategoryResource extends Resource
                 ]),
             ])->columnSpanFull(),
 
-            // 3. Slug y Order al mismo nivel (50%-50%)
-            Forms\Components\TextInput::make('slug')
-                ->label(__('filament.slug'))
-                ->maxLength(255)
-                ->nullable()
-                ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
-                ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at')),
+            ContentFormComponents::slugField(columnSpanFull: false),
+
             Forms\Components\TextInput::make('order')
                 ->label(__('filament.order'))
                 ->integer()
@@ -118,7 +121,6 @@ class CategoryResource extends Resource
                 ->required()
                 ->default(0),
 
-            // 4. Activo debajo
             Forms\Components\Toggle::make('is_active')
                 ->label(__('filament.is_active'))
                 ->default(true)
@@ -134,18 +136,24 @@ class CategoryResource extends Resource
                 ->searchable()
                 ->sortable()
                 ->limit(35)
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('name')
                 ->label(__('filament.name'))
                 ->searchable()
-                ->limit(45),
+                ->wrap()
+                ->limit(45)
+                ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 45 ? $state : null),
+            Tables\Columns\TextColumn::make('posts_count')
+                ->counts('posts')
+                ->label(__('filament.posts'))
+                ->sortable(),
             Tables\Columns\IconColumn::make('is_active')
                 ->label(__('filament.is_active'))
                 ->boolean(),
             Tables\Columns\TextColumn::make('order')
                 ->label(__('filament.order'))
                 ->sortable()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
         ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active')
@@ -161,10 +169,11 @@ class CategoryResource extends Resource
                 ]),
             ])
             ->bulkActions([
-                DeleteBulkAction::make(),
-                RestoreBulkAction::make(),
-                ForceDeleteBulkAction::make(),
-            ]);
+                DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
+                RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
+                ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
+            ])
+            ->defaultSort('order', 'asc');
     }
 
     /** @return array<string, PageRegistration> */
