@@ -1,13 +1,13 @@
 # Introduction
 
-
+Documentación oficial de la API REST v1 autenticada mediante Laravel Sanctum.
 
 <aside>
     <strong>Base URL</strong>: <code>http://localhost:8000</code>
 </aside>
 
-    This documentation aims to provide all the information you need to work with our API.
+    Esta documentación reúne toda la referencia de endpoints, esquemas y ejemplos necesarios para integrar nuestra API REST v1.
 
-    <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-    You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+    <aside>Al desplazarte verás ejemplos de petición y respuesta en diferentes lenguajes en el panel lateral (o integrados en el contenido en pantallas móviles).
+    Puedes alternar entre los ejemplos disponibles con las pestañas superiores.</aside>
 

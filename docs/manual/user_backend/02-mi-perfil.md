@@ -1,6 +1,6 @@
 # Manual del Panel de Usuario — Mi Perfil
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -63,3 +63,7 @@ Usa la opción **«Olvidé mi contraseña»** en la pantalla de inicio de sesió
 
 **¿Los cambios se aplican inmediatamente?**
 Sí, los cambios en tu perfil se aplican de inmediato tras hacer clic en «Guardar».
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

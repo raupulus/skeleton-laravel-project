@@ -1,6 +1,6 @@
 # Manual del Usuario — Cambio de Idioma
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -63,3 +63,7 @@ Si un artículo, página o sección no tiene traducción al idioma seleccionado,
 - Algunos campos podrían aparecer vacíos si no se completó la traducción.
 
 > **Recomendación:** Si detectas contenido sin traducir en tu idioma preferido, puedes informar al equipo a través del [formulario de contacto](04-contacto.md).
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

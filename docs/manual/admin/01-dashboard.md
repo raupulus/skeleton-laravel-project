@@ -1,6 +1,6 @@
 # Manual del Administrador — Dashboard
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -74,3 +74,7 @@ Las estadísticas se calculan cada vez que cargas o recargas el Dashboard. No se
 
 **¿Puedo personalizar los widgets del Dashboard?**
 Los widgets mostrados están predefinidos por el sistema. Si necesitas widgets adicionales, contacta con el equipo de desarrollo.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

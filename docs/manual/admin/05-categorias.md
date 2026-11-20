@@ -1,6 +1,6 @@
 # Manual del Administrador — Gestión de Categorías
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -111,3 +111,7 @@ Sí, las categorías son compartidas entre ambos tipos de contenido.
 
 **¿La eliminación de categorías es permanente?**
 No, se utiliza borrado lógico (soft delete). La categoría se marca como eliminada pero se puede recuperar.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

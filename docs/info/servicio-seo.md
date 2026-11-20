@@ -1,6 +1,6 @@
 # Módulo: SeoService
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Servicio para la gestión dinámica de meta tags SEO (title, description, OG, Twitter Cards, JSON-LD) con soporte para carga automática desde modelos.
 
@@ -42,7 +42,9 @@ Todos los setters retornan `static` para encadenar:
 | `setImage(string)` | URL imagen para OG y Twitter Cards |
 | `setRobots(string)` | Directiva meta robots (ej: `noindex,follow`) |
 | `fromModel(object)` | Carga SEO de un modelo con trait `HasSeo`: llama a `getSeoTitleText()`, `getSeoDescriptionText()`, `getSeoKeywordsText()` y resuelve la imagen del modelo (`$model->image_url` o `media_url($model->image)`) |
-| `toArray()` | Devuelve array con todos los valores SEO para la vista |
+| `setBreadcrumbs(array)` / `getBreadcrumbs()` | Define y devuelve las migas de pan usadas tanto por `<x-breadcrumbs>` como por Schema.org `BreadcrumbList` |
+| `toArray()` | Devuelve título, descripción, `hreflangUrls`, canonical, tipo, imagen (con ancho/alto si es la imagen por defecto) y robots |
+| `toJsonLd()` | Genera el grafo Schema.org (`Organization`, `WebSite`/`WebPage`, `BlogPosting` con autor `Person` o `Organization`, `BreadcrumbList`) |
 
 ---
 
@@ -55,10 +57,10 @@ Cuando un campo SEO no se establece explícitamente, se usan estos fallbacks:
 | title | `setting('site_title')` → `config('app.name')` |
 | description | `setting('site_description')` → `''` |
 | keywords | `setting('default_meta_keywords')` → `''` |
-| url | `url()->current()` |
+| url | `request()->fullUrlWithoutQuery(['lang'])` / `url()->current()` |
 | type | `website` |
-| image | `asset('images/redes-sociales/social-network-1200x1200.webp')` |
-| robots | `index,follow` |
+| image | `asset('images/redes-sociales/og-preview-1200x630.webp')` (`1200×630`) |
+| robots | `index,follow` (`noindex,follow` en Auth, legales y errores; `noindex,nofollow` en vistas de error) |
 
 ---
 
@@ -79,8 +81,11 @@ public function show(string $slug, SeoService $seo): View
 
 La vista `resources/views/layouts/head.blade.php` recibe `$seo->toArray()` y genera:
 - Meta tags básicos (charset, viewport, csrf, title, description, keywords, robots)
-- Canonical URL y hreflang diferenciados por idioma (`?lang=es`, `?lang=en` y `x-default` hacia la URL canónica limpia)
-- Open Graph completo (locale, title, site_name, type, description, image, url)
-- Twitter Cards (`summary_large_image`)
-- JSON-LD structured data (`WebSite` / `Article`)
-- Favicons y Web Manifest
+- Canonical URL y `hreflang` generados mediante `parse_url` + `http_build_query` (compatible con paginación y filtros, p. ej. `?page=2&lang=es`) y `x-default`
+- Open Graph (`og:locale` desde `config/locales.php`, `og:image:width`/`og:image:height`) y Twitter Cards (`@handle` validado)
+- JSON-LD structured data (`WebSite` / `BlogPosting` / `Organization` / `BreadcrumbList`)
+- Archivo `/robots.txt` dinámico servido por `App\Http\Controllers\Web\RobotsController` con `Sitemap:` basado en `APP_URL`
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

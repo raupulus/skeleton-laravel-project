@@ -1,6 +1,6 @@
 # Manual del Panel de Usuario — Dashboard
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -39,3 +39,7 @@ El número de tokens activos y el mensaje de bienvenida se actualizan cada vez q
 
 **¿Puedo personalizar el Dashboard?**
 No, el Dashboard tiene un diseño fijo. Si necesitas funcionalidades adicionales, contacta al administrador del sistema.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

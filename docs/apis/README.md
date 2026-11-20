@@ -1,6 +1,6 @@
 # 📡 Documentación de APIs Externas
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > [!IMPORTANT]
 > **Consulta este directorio SOLO cuando necesites referencia de una API externa de terceros.**
@@ -104,3 +104,7 @@ que tenga que leerse todo.
 | 🟡 **Inferido** | Deducción nuestra a partir de fuentes oficiales. Se explica el razonamiento. |
 | 🔴 **Sin verificar** | Pendiente de comprobar. **No implementar sobre esto sin verificar antes.** |
 | ⚠️ **Errata** | La fuente oficial es incorrecta o engañosa. Detalle en `ERRATAS.md`. |
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

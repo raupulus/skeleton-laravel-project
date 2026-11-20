@@ -1,6 +1,6 @@
 # Manual del Usuario — Sobre Nosotros
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -38,3 +38,7 @@ El contenido se muestra automáticamente en el idioma seleccionado (español o i
 ## Acceder a la página
 
 - Haz clic en **Sobre nosotros** en la barra de navegación superior.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

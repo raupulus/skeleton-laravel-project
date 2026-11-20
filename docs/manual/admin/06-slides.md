@@ -1,6 +1,6 @@
 # Manual del Administrador — Gestión de Slides
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -143,3 +143,7 @@ Las imágenes deben estar en formato **WebP** para mejor rendimiento. Al subir l
 
 **¿Qué pasa si desactivo todos los slides de una zona?**
 El carrusel de esa zona simplemente no se mostrará en el frontend (el espacio quedará vacío o se ocultará automáticamente).
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

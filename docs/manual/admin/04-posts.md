@@ -1,6 +1,6 @@
 # Manual del Administrador — Gestión de Posts (Blog)
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -152,3 +152,7 @@ Sí, se usa borrado lógico (soft delete). Los posts eliminados se pueden recupe
 
 **¿Qué diferencia hay entre «Activo» y «Estado»?**
 El **Estado** controla si el contenido está en borrador o publicado. **Activo** es un interruptor adicional que puede desactivar la visibilidad incluso de un post publicado. Para que un post sea visible, debe estar **Publicado** Y **Activo**.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Módulo: Páginas
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Páginas de contenido estático/dinámico traducibles (es/en) con campos SEO, categorías opcionales y estados de publicación.
 
@@ -12,7 +12,7 @@ El módulo de páginas permite crear contenido más permanente y estructural que
 
 Las páginas comparten la misma arquitectura técnica que los posts (traducciones bilingües, campos SEO, categorías opcionales, estados de publicación, slug automático y asignación de autor), pero se muestran en rutas independientes (`/pages/{slug}`) y están pensadas para contenido que no cambia con frecuencia. Esto permite que el administrador cree y edite páginas completas desde el panel de administración sin necesidad de tocar código ni vistas Blade.
 
-Las páginas legales (`politica-privacidad`, `politica-cookies`) se crean automáticamente mediante el seeder en `/pages/politica-privacidad` y `/pages/politica-cookies`, coexistiendo además con las rutas estáticas dedicadas `/privacy` (`privacy`) y `/cookies` (`cookies`) gestionadas por `StaticPageController`. También se exponen endpoints API públicos para consumo externo.
+Las páginas legales (`privacy`, `cookies`, `terms`) se consolidan en `PageSeeder` con sus slugs canónicos en inglés y son gestionadas por `StaticPageController` (`/privacy`, `/cookies`, `/terms`) con respaldo automático desde `Section` o textos por defecto. Las páginas dinámicas marcadas como `featured = true` (como `services` o `portfolio`) se muestran automáticamente en el bloque de enlaces destacados del footer. También se exponen endpoints API públicos para consumo externo.
 
 ---
 
@@ -67,8 +67,10 @@ Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsTo
 | Método | URI | Nombre | Descripción |
 |--------|-----|--------|-------------|
 | GET | `/pages/{slug}` | `pages.show` | Detalle de una página dinámica |
-| GET | `/privacy` | `privacy` | Vista estática dedicada (`StaticPageController@privacy`) |
-| GET | `/cookies` | `cookies` | Vista estática dedicada (`StaticPageController@cookies`) |
+| GET | `/about` | `about` | Sobre nosotros (`StaticPageController@about`) |
+| GET | `/privacy` | `privacy` | Política de privacidad (`StaticPageController@privacy`) |
+| GET | `/cookies` | `cookies` | Política de cookies (`StaticPageController@cookies`) |
+| GET | `/terms` | `terms` | Términos y condiciones (`StaticPageController@terms`) |
 
 ### API
 
@@ -92,6 +94,8 @@ Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsTo
 
 ## Datos de ejemplo (Seeder)
 
-El `PageSeeder` crea 12 páginas con traducciones es/en (10 publicadas, 2 borradores). Es idempotente.
+El `PageSeeder` crea páginas bilingües de ejemplo (sin duplicar `about-us`) e inserta siempre los slugs legales canónicos `privacy`, `cookies` y `terms` con directiva `noindex,follow`. Las vistas dedicadas (`/privacy`, `/cookies`, `/terms`, `/about`) cargan primero el registro `Page` publicado y usan `Section` o el texto localizado de respaldo cuando aún no exista página publicada.
 
-Las páginas **`politica-privacidad`** y **`politica-cookies`** se crean siempre en el seeder como páginas dinámicas editables desde Filament Admin (`/pages/politica-privacidad`, `/pages/politica-cookies`), además de existir las vistas Blade estáticas (`resources/views/static/privacy.blade.php` y `resources/views/static/cookies.blade.php`) en `/privacy` y `/cookies`.
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

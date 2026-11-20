@@ -1,6 +1,6 @@
 # Módulo: Secciones
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Bloques de contenido dinámico del frontend, agrupados por zona, con título, descripción y contenido enriquecido traducibles (es/en). Editables desde el backend sin tocar código.
 
@@ -89,3 +89,7 @@ Las secciones se cargan en los controladores (ej: `HomeController` carga las de 
 ## Datos de ejemplo (Seeder)
 
 El `SectionSeeder` crea 7 secciones en 3 zonas (home, about, contact). Es idempotente.
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

@@ -1,14 +1,14 @@
 # Módulo: Enums
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
-> Enumeraciones PHP backed que definen los valores constantes del sistema: roles de usuario, estados de contenido y estados de email.
+> Enumeraciones PHP 8.5 backed que definen constantes del sistema: roles de usuario, estados de contenido, estados de email, tipos de configuración y alcances Sanctum.
 
 ---
 
 ## Resumen
 
-La plataforma usa tres enums PHP 8.5 (`string`-backed) para tipado fuerte y consistencia. Cada enum incluye un método `label(): string` traducible mediante `__('filament.*')` (con claves en `lang/es/filament.php` y `lang/en/filament.php`) y métodos adicionales según su propósito.
+La plataforma usa cinco enums PHP 8.5 (`string`-backed) para tipado estricto y consistencia. Los enums mostrados en UI incorporan `label(): string` traducible vía `lang/{es,en}/filament.php`.
 
 ---
 
@@ -16,19 +16,13 @@ La plataforma usa tres enums PHP 8.5 (`string`-backed) para tipado fuerte y cons
 
 **Archivo**: `app/Enums/Role.php`
 
-Define los roles de usuario de la plataforma.
+| Case | Value | `label()` (ES / EN) | `isAdmin()` |
+|------|-------|---------------------|:-----------:|
+| `SuperAdmin` | `superadmin` | Super Administrador / Super Administrator | ✅ |
+| `Admin` | `admin` | Administrador / Administrator | ✅ |
+| `User` | `user` | Usuario / User | ❌ |
 
-| Case | Value | Clave de traducción (`label()`) | ES / EN | `isAdmin()` |
-|------|-------|---------------------------------|---------|:-----------:|
-| `SuperAdmin` | `superadmin` | `filament.role_superadmin` | Super Administrador / Super Administrator | ✅ |
-| `Admin` | `admin` | `filament.role_admin` | Administrador / Administrator | ✅ |
-| `User` | `user` | `filament.role_user` | Usuario / User | ❌ |
-
-**Métodos**:
-- `label(): string` — Devuelve la etiqueta traducida según el locale activo
-- `isAdmin(): bool` — `true` para `SuperAdmin` y `Admin`
-
-**Cast en User**: `'role' => Role::class`
+**Cast en `User`**: `'role' => Role::class`
 
 ---
 
@@ -36,18 +30,10 @@ Define los roles de usuario de la plataforma.
 
 **Archivo**: `app/Enums/ContentStatus.php`
 
-Define los estados posibles de posts y páginas.
-
-| Case | Value | Clave de traducción (`label()`) | ES / EN | Color Filament |
-|------|-------|---------------------------------|---------|----------------|
-| `Draft` | `draft` | `filament.status_draft` | Borrador / Draft | `warning` (amarillo) |
-| `Published` | `published` | `filament.status_published` | Publicado / Published | `success` (verde) |
-
-**Métodos**:
-- `label(): string` — Etiqueta traducida
-- `color(): string` — Color para badges en Filament
-
-**Cast en Post/Page**: `'status' => ContentStatus::class`
+| Case | Value | `label()` (ES / EN) | Color Filament |
+|------|-------|---------------------|----------------|
+| `Draft` | `draft` | Borrador / Draft | `warning` |
+| `Published` | `published` | Publicado / Published | `success` |
 
 ---
 
@@ -55,15 +41,42 @@ Define los estados posibles de posts y páginas.
 
 **Archivo**: `app/Enums/EmailStatus.php`
 
-Define los estados de los emails enviados.
+| Case | Value | `label()` (ES / EN) | Color Filament |
+|------|-------|---------------------|----------------|
+| `Sent` | `sent` | Enviado / Sent | `success` |
+| `Failed` | `failed` | Fallido / Failed | `danger` |
 
-| Case | Value | Clave de traducción (`label()`) | ES / EN | Color Filament |
-|------|-------|---------------------------------|---------|----------------|
-| `Sent` | `sent` | `filament.email_status_sent` | Enviado / Sent | `success` (verde) |
-| `Failed` | `failed` | `filament.email_status_failed` | Fallido / Failed | `danger` (rojo) |
+---
 
-**Métodos**:
-- `label(): string` — Etiqueta traducida
-- `color(): string` — Color para badges en Filament
+## SettingType
 
-**Cast en SentEmail**: `'status' => EmailStatus::class`
+**Archivo**: `app/Enums/SettingType.php`
+
+Define los tipos de campo soportados por el recurso `SettingResource` para renderizar dinámicamente el control de edición y limpiar imágenes obsoletas:
+
+- `Text` (`text`)
+- `Textarea` (`textarea`)
+- `Image` (`image`)
+- `Number` (`number`)
+- `Boolean` (`boolean`)
+- `Json` (`json`)
+
+**Cast en `Setting`**: `'type' => SettingType::class`
+
+---
+
+## TokenAbility
+
+**Archivo**: `app/Enums/TokenAbility.php`
+
+Define los alcances (abilities) autorizados para tokens personales Sanctum bajo el principio de mínimo privilegio:
+
+| Case | Value | Descripción | Seleccionable por usuario |
+|------|-------|-------------|:-------------------------:|
+| `Session` | `session` | Token de sesión (`login`/`register`); permite administrar otros tokens | ❌ (solo sesión) |
+| `ContentRead` | `content:read` | Lectura de contenido público | ✅ (`personalTokenValues()`) |
+| `ProfileRead` | `profile:read` | Lectura del perfil propio (`/api/v1/auth/user`) | ✅ (`personalTokenValues()`) |
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Módulo: Autenticación y Autorización
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Autenticación web con sesiones, autenticación API con Laravel Sanctum, protección Google reCAPTCHA v3 y rate limiting, policies de autorización por modelo, middlewares globales (`SetLocale`, `SecurityHeaders`) y guards de Filament.
 
@@ -136,3 +136,7 @@ Middleware global que inyecta cabeceras de seguridad en todas las respuestas HTT
 - `Api/V1/Auth/ForgotPasswordRequest.php` — Solicitud de reset API.
 - `Api/V1/Auth/ResetPasswordRequest.php` — Restablecimiento de contraseña API.
 - `Api/V1/TokenCreateRequest.php` — Creación de token personal Sanctum.
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

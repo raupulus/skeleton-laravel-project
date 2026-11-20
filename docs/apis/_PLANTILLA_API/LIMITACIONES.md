@@ -1,6 +1,6 @@
 # 🚧 Limitaciones y condiciones de <NOMBRE DE LA API>
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > [!CAUTION]
 > **Lectura obligatoria antes de diseñar cualquier automatismo** (comando programado, job, cron,
@@ -89,3 +89,7 @@ Si hay archivo dedicado, resume y enlaza.>
 3. Añade siempre **la consecuencia para el diseño**. Una limitación sin consecuencia práctica es un
    dato inútil.
 4. Actualiza la fecha de verificación de la cabecera.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

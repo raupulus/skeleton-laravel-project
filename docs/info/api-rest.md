@@ -1,6 +1,6 @@
 # Módulo: API REST
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > API RESTful versionada en `/api/v1` con endpoints públicos para contenido, autenticación vía Sanctum, gestión de tokens y documentación automática con Scribe.
 
@@ -39,7 +39,10 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | Page Controller | `app/Http/Controllers/Api/V1/PageApiController.php` |
 | Category Controller | `app/Http/Controllers/Api/V1/CategoryApiController.php` |
 | FormRequests | `app/Http/Requests/Api/V1/Auth/` |
-| Config Scribe | `config/scribe.php` |
+| Config Scribe | `config/scribe.php` (`throttle:60,1`, textos ES) |
+| Respuestas y Envelope | `app/Support/ApiResponse.php`, `app/Http/Controllers/Api/BaseApiController.php` |
+| Abilities Sanctum | `app/Enums/TokenAbility.php` |
+| Acciones atómicas | `app/Actions/CreateUserTokenAction.php` |
 
 ---
 
@@ -79,9 +82,13 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 
 ## Autenticación
 
-Mediante la cabecera `Authorization: Bearer {token}`. Los tokens se generan con Sanctum al hacer login/registro o desde el panel de usuario.
+Mediante la cabecera `Authorization: Bearer {token}` con alcances mínimos (`App\Enums\TokenAbility`):
 
-Las respuestas de usuario se filtran mediante `UserResource` para no exponer datos sensibles (role, deleted_at, etc.).
+- **Tokens de sesión (`session`)**: emitidos por `login` y `register`; permiten consultar el perfil y crear/listar/revocar tokens personales (`/api/v1/user/tokens`).
+- **Tokens personales (`content:read`, `profile:read`)**: alcances acotados creados por el usuario; nunca pueden escalar para gestionar otros tokens (`403 Forbidden`).
+- **Cuota y limpieza atómica**: máximo 20 tokens activos por usuario con bloqueo `lockForUpdate` y poda previa de expirados en `CreateUserTokenAction`.
+- **Ocultación de campos internos**: los Resources (`UserResource`, `PostResource`, `PageResource`, `CategoryResource`) omiten `user_id`/`deleted_at`/`role` y exponen `image_url` / `avatar_url`.
+- **Cuentas inactivas**: `AuthController::login()` devuelve `auth.failed` genérico en tiempo constante para evitar oráculos de contraseña.
 
 ---
 
@@ -98,26 +105,24 @@ Los endpoints de autenticación tienen rate limiting para prevenir ataques de fu
 
 ---
 
-## Formato de respuesta
+## Formato de respuesta (Envelope JSON uniforme)
 
-Todas las respuestas son JSON. Ejemplo exitoso:
-
-```json
-{
-    "message": "Inicio de sesión exitoso.",
-    "user": { "id": 1, "name": "Juan", "email": "juan@example.com" },
-    "token": "1|abc123..."
-}
-```
-
-Ejemplo de error de validación (HTTP 422):
+Todas las respuestas JSON siguen la estructura estandarizada por `App\Support\ApiResponse`:
 
 ```json
 {
-    "message": "Los datos proporcionados no son válidos.",
-    "errors": { "email": ["El campo email es obligatorio."] }
+    "success": true,
+    "message": "Sesión iniciada correctamente.",
+    "data": {
+        "user": { "id": 1, "name": "Juan", "email": "juan@example.com", "avatar_url": null },
+        "token": "1|abc123..."
+    },
+    "meta": null
 }
 ```
+
+- En `DELETE /api/v1/user/tokens/{tokenId}`, la respuesta exitosa es HTTP `204 No Content`.
+- Ante errores `401`, `403`, `404`, `405`, `422` y `429` bajo `/api/*`, el manejador global devuelve JSON uniforme en español (`"success": false`) sin filtrar rutas ni namespaces de modelos (`App\Models\*`), preservando cabeceras HTTP estándar como `Allow` o `Retry-After`.
 
 ---
 
@@ -125,5 +130,9 @@ Ejemplo de error de validación (HTTP 422):
 
 ```bash
 php artisan scribe:generate
-# Accesible en: /docs
+# Accesible en: /docs (throttle:60,1, sin fuentes externas)
 ```
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

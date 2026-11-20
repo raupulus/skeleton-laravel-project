@@ -1,6 +1,6 @@
 # Módulo: SitemapService
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Generación automática del sitemap XML con todas las URLs públicas del sitio (estáticas, posts y páginas), con soporte de alternates hreflang para multi-idioma (es/en).
 
@@ -68,7 +68,7 @@ Cada post publicado y activo se añade con:
 
 ### Páginas
 
-Cada página publicada y activa se añade con:
+Cada página publicada y activa se añade con (excluyendo rutas canónicas dedicadas o `noindex` como `about`, `privacy`, `cookies`, `terms`):
 - **URL**: `route('pages.show', $page->slug)`
 - **lastmod**: `$page->updated_at`
 - **Frecuencia**: monthly
@@ -108,3 +108,7 @@ Cada URL en el sitemap incluye alternates `<xhtml:link rel="alternate">` para lo
 ```
 
 Los idiomas se leen dinámicamente desde `config('locales.available', ['es', 'en'])`.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Módulo: Frontend público
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Layout principal, barra de navegación, pie de página, componentes Blade reutilizables y páginas públicas del sitio web con Tailwind CSS y Alpine.js.
 
@@ -84,3 +84,7 @@ El frontend público incluye el layout HTML5 con Tailwind CSS v4, la barra de na
 | **Alpine.js 3** | Interactividad ligera (menú hamburguesa, carrusel, flash messages, modales) |
 | **Vue 3** | Preparado (componentes en `resources/js/components/`), no usado en producción todavía |
 | **Vite 8 + pnpm** | Bundler de assets (CSS + JS) gestionado con `pnpm` |
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Módulo: Traducciones (i18n)
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Sistema de internacionalización bilingüe (español/inglés) para textos de la interfaz y contenido de modelos, con cambio de idioma persistido en sesión.
 
@@ -130,3 +130,7 @@ Tabs::make('Traducciones')->tabs([
     ]),
 ]);
 ```
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

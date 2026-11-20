@@ -1,6 +1,6 @@
 # Módulo: Slides
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Carruseles de imágenes agrupados por zona, con texto traducible (es/en), editor de recorte integrado y soporte para imágenes horizontales (16:9) y verticales (8:12).
 
@@ -103,3 +103,7 @@ El `SlideSeeder` crea 10 slides en 3 zonas (home, about, services). Es idempoten
 Las imágenes del seeder apuntan a rutas de storage (`slides/slide-home-1.webp`, etc.) en formato WebP.
 Las imágenes de muestra se almacenan en `public/images/default/slides/` y el comando `project:install`
 las copia automáticamente en `storage/app/public/slides/` para que el carrusel funcione desde el primer despliegue.
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Plantilla Oficial de Documentación de Módulos
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > Esta plantilla es el estándar oficial obligatorio para documentar cualquier módulo nuevo o existente en `docs/info/[nombre-modulo].md`.
 > Mantén la estructura de 7 puntos, usando descripciones concisas y tablas limpias para optimizar la comprensión humana y el consumo de tokens por agentes de IA.
@@ -126,3 +126,7 @@
 | **Multimedia** | Imagen principal, Imagen vertical | No | Se renderiza optimizada con ratio específico |
 | **Publicación** | Estado (`draft`/`published`), Activo, Fecha | No | Los borradores devuelven HTTP 404 en la web pública |
 | **SEO** | Meta title, Meta description, Keywords | Sí (`es`, `en`) | Inyectadas dinámicamente en el `<head>` HTML |
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

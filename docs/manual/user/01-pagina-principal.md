@@ -1,6 +1,6 @@
 # Manual del Usuario — Página Principal
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -100,3 +100,7 @@ Si acabas de realizar una acción (ej: enviar un formulario de contacto, cambiar
 | **Información** | Azul  | «Tu idioma ha sido actualizado.»                 |
 
 Estos mensajes desaparecen automáticamente después de unos segundos.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

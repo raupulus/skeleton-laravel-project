@@ -13,19 +13,12 @@ Este sitio ofrece contenido público informativo, artículos de blog y documenta
 
 ## Páginas de contenido
 
-- [Portfolio](http://localhost:8000/pages/portfolio): Proyectos y soluciones tecnológicas desarrolladas.
 - [Servicios](http://localhost:8000/pages/services): Servicios de desarrollo web, APIs y arquitectura cloud.
-- [Sobre Nosotros](http://localhost:8000/pages/about-us): Conoce nuestro equipo, misión y valores corporativos.
-- [Condiciones de los intercambios](http://localhost:8000/pages/exchange_terms): Condiciones de los intercambios
-- [Condiciones de venta](http://localhost:8000/pages/sales_terms): Condiciones de venta
-- [Política de cookies](http://localhost:8000/pages/cookies_policy): Política de cookies
-- [Política de privacidad](http://localhost:8000/pages/privacy_policy): Política de privacidad
-- [Condiciones generales de uso](http://localhost:8000/pages/terms_of_service): Condiciones generales de uso
-- [Aviso legal](http://localhost:8000/pages/legal_notice): Aviso legal
-- [Testimonios](http://localhost:8000/pages/testimonials): Opiniones y experiencias reales de nuestros usuarios.
-- [Clientes](http://localhost:8000/pages/clients): Organizaciones que confían en nuestra tecnología.
-- [Preguntas Frecuentes](http://localhost:8000/pages/faq): Resuelve tus dudas frecuentes sobre instalación y uso.
+- [Portfolio](http://localhost:8000/pages/portfolio): Proyectos y soluciones tecnológicas desarrolladas.
 - [Equipo](http://localhost:8000/pages/team): Ingenieros y especialistas en desarrollo web full-stack.
+- [Preguntas Frecuentes](http://localhost:8000/pages/faq): Resuelve tus dudas frecuentes sobre instalación y uso.
+- [Clientes](http://localhost:8000/pages/clients): Organizaciones que confían en nuestra tecnología.
+- [Testimonios](http://localhost:8000/pages/testimonials): Opiniones y experiencias reales de nuestros usuarios.
 
 ## Artículos recientes del blog
 
@@ -49,3 +42,4 @@ Este sitio ofrece contenido público informativo, artículos de blog y documenta
 
 - [Política de privacidad](http://localhost:8000/privacy): Información sobre el tratamiento y protección de datos personales.
 - [Política de cookies](http://localhost:8000/cookies): Detalle sobre el uso de cookies en la plataforma.
+- [Términos y condiciones](http://localhost:8000/terms): Condiciones generales de uso de la plataforma.

@@ -1,6 +1,6 @@
 # Módulo: Panel Usuario (Filament)
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Panel de usuario en `/panel` con edición de perfil personal y gestión de tokens API propios.
 
@@ -50,7 +50,8 @@ El panel de usuario es un área privada accesible para cualquier usuario activo 
 | `name` | TextInput | ✅ | Nombre del usuario |
 | `email` | TextInput (email) | ❌ (disabled) | Email, solo lectura |
 | `avatar` | `ImageCropField::make4x3('avatar', 'avatars')` | ✅ | Foto de perfil con recorte 4:3, directorio `avatars` |
-| `password` | TextInput (password) | ✅ | Nueva contraseña (min 8). Solo se actualiza si se rellena |
+| `$selectedAbilities` | `TokenAbility` | ✅ | Alcances acotados del token (`content:read`, `profile:read`) |
+| `password` | TextInput (password) | ✅ | Nueva contraseña (min 8, max 128). Al cambiarla revoca todos los tokens activos en `DB::transaction()` |
 
 Al guardar, se muestra notificación: «Perfil actualizado correctamente.»
 
@@ -77,11 +78,11 @@ Al guardar, se muestra notificación: «Perfil actualizado correctamente.»
 ### Notas de implementación
 
 - El método `tokens()` usa el atributo `#[Computed]` de Livewire v3.
-- La validación muestra un mensaje de error bajo el campo de nombre si está vacío.
-- El botón "Crear" queda deshabilitado mientras se procesa la petición (`wire:loading.attr`).
-- El botón "Eliminar" pide confirmación nativa mediante `wire:confirm`.
+- La validación exige alcances válidos (`TokenAbility::personalTokenValues()`) y aplica cuota atómica de 20 tokens activos (`CreateUserTokenAction`).
+- El botón "Crear" queda deshabilitado mientras se procesa la petición (`wire:loading.attr`) y usa áreas táctiles `≥ 44×44px` con tarjetas adaptadas a móvil (`md:hidden`).
+- La confirmación de revocación se gestiona mediante modal nativo Filament (`<x-filament::modal id="confirm-delete-token">`), eliminando el `confirm()` nativo del navegador.
 - Al pulsar Enter en el campo de nombre también se dispara la creación (`wire:keydown.enter`).
-- La columna «Último uso» muestra la fecha de `last_used_at` o «—» si el token no se ha usado aún.
+- La columna «Último uso» muestra la fecha de `last_used_at` o «Nunca» si el token no se ha usado aún.
 
 ---
 
@@ -104,3 +105,7 @@ return $this->is_active;
 ```
 
 Cualquier usuario (superadmin, admin, user) con `is_active = true` puede acceder.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

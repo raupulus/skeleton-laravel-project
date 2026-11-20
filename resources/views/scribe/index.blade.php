@@ -1,12 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8">
     <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <title>Skeleton Laravel Project API Documentation</title>
-
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
+    <title>Documentación API — Skeleton Laravel Project</title>
 
     <link rel="stylesheet" href="{{ asset("/vendor/scribe/css/theme-default.style.css") }}" media="screen">
     <link rel="stylesheet" href="{{ asset("/vendor/scribe/css/theme-default.print.css") }}" media="print">
@@ -30,9 +28,9 @@
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
-    <script src="{{ asset("/vendor/scribe/js/tryitout-5.9.0.js") }}"></script>
+    <script src="{{ asset("/vendor/scribe/js/tryitout-5.11.0.js") }}"></script>
 
-    <script src="{{ asset("/vendor/scribe/js/theme-default-5.9.0.js") }}"></script>
+    <script src="{{ asset("/vendor/scribe/js/theme-default-5.11.0.js") }}"></script>
 
 </head>
 
@@ -75,7 +73,7 @@
                                 <a href="#autenticacion-POSTapi-v1-auth-register">Registra un nuevo usuario en la plataforma y devuelve su token de acceso.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="autenticacion-POSTapi-v1-auth-login">
-                                <a href="#autenticacion-POSTapi-v1-auth-login">Autentica al usuario con sus credenciales y devuelve un token de acceso.</a>
+                                <a href="#autenticacion-POSTapi-v1-auth-login">Autentica al usuario con sus credenciales y devuelve un token de sesión.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="autenticacion-POSTapi-v1-auth-forgot-password">
                                 <a href="#autenticacion-POSTapi-v1-auth-forgot-password">Envía un enlace de restablecimiento de contraseña al email especificado.</a>
@@ -97,7 +95,7 @@
                 </li>
                                     <ul id="tocify-subheader-categorias" class="tocify-subheader">
                                                     <li class="tocify-item level-2" data-unique="categorias-GETapi-v1-categories">
-                                <a href="#categorias-GETapi-v1-categories">Devuelve el listado completo de categorías activas ordenadas por orden.</a>
+                                <a href="#categorias-GETapi-v1-categories">Devuelve un listado paginado, acotado y cacheado de categorías activas ordenadas.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="categorias-GETapi-v1-categories--slug-">
                                 <a href="#categorias-GETapi-v1-categories--slug-">Devuelve el detalle de una categoría específica identificada por su slug.</a>
@@ -139,7 +137,7 @@
                                 <a href="#tokens-de-api-GETapi-v1-user-tokens">Lista todos los tokens de API del usuario autenticado.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="tokens-de-api-POSTapi-v1-user-tokens">
-                                <a href="#tokens-de-api-POSTapi-v1-user-tokens">Crea un nuevo token de API para el usuario autenticado.</a>
+                                <a href="#tokens-de-api-POSTapi-v1-user-tokens">Crea un nuevo token de API con alcances acotados para el usuario autenticado.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="tokens-de-api-DELETEapi-v1-user-tokens--tokenId-">
                                 <a href="#tokens-de-api-DELETEapi-v1-user-tokens--tokenId-">Elimina un token de API específico del usuario autenticado.</a>
@@ -155,7 +153,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: May 12, 2026</li>
+        <li>Última actualización: 20/11/2026</li>
     </ul>
 </div>
 
@@ -163,16 +161,19 @@
     <div class="dark-box"></div>
     <div class="content">
         <h1 id="introduction">Introduction</h1>
+<p>Documentación oficial de la API REST v1 autenticada mediante Laravel Sanctum.</p>
 <aside>
     <strong>Base URL</strong>: <code>http://localhost:8000</code>
 </aside>
-<pre><code>This documentation aims to provide all the information you need to work with our API.
+<pre><code>Esta documentación reúne toda la referencia de endpoints, esquemas y ejemplos necesarios para integrar nuestra API REST v1.
 
-&lt;aside&gt;As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).&lt;/aside&gt;</code></pre>
+&lt;aside&gt;Al desplazarte verás ejemplos de petición y respuesta en diferentes lenguajes en el panel lateral (o integrados en el contenido en pantallas móviles).
+Puedes alternar entre los ejemplos disponibles con las pestañas superiores.&lt;/aside&gt;</code></pre>
 
         <h1 id="authenticating-requests">Authenticating requests</h1>
-<p>This API is not authenticated.</p>
+<p>To authenticate requests, include an <strong><code>Authorization</code></strong> header with the value <strong><code>"Bearer {YOUR_AUTH_KEY}"</code></strong>.</p>
+<p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
+<p>Puedes obtener un token de acceso iniciando sesión en la API o creando un token personal desde el panel de usuario.</p>
 
         <h1 id="autenticacion">Autenticación</h1>
 
@@ -310,7 +311,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="b"
                data-component="body">
     <br>
-<p>Must not be greater than 255 characters. Example: <code>b</code></p>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -322,7 +323,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="zbailey@example.net"
                data-component="body">
     <br>
-<p>Must be a valid email address. Must not be greater than 255 characters. Example: <code>zbailey@example.net</code></p>
+<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>zbailey@example.net</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -334,16 +335,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="-0pBNvYgxw"
                data-component="body">
     <br>
-<p>Must be at least 8 characters. Example: <code>-0pBNvYgxw</code></p>
+<p>El campo value no debe tener más de 128 caracteres. Example: <code>-0pBNvYgxw</code></p>
         </div>
         </form>
 
-                    <h2 id="autenticacion-POSTapi-v1-auth-login">Autentica al usuario con sus credenciales y devuelve un token de acceso.</h2>
+                    <h2 id="autenticacion-POSTapi-v1-auth-login">Autentica al usuario con sus credenciales y devuelve un token de sesión.</h2>
 
 <p>
 </p>
 
-<p>Verifica también que el usuario esté activo en la plataforma.</p>
+<p>Evita revelar si la cuenta existe o está desactivada devolviendo el mismo error genérico.</p>
 
 <span id="example-requests-POSTapi-v1-auth-login">
 <blockquote>Example request:</blockquote>
@@ -356,7 +357,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --data "{
     \"email\": \"gbailey@example.net\",
-    \"password\": \"|]|{+-\"
+    \"password\": \"+-0pBNvYgxwmi\\/#iw\"
 }"
 </code></pre></div>
 
@@ -373,7 +374,7 @@ const headers = {
 
 let body = {
     "email": "gbailey@example.net",
-    "password": "|]|{+-"
+    "password": "+-0pBNvYgxwmi\/#iw"
 };
 
 fetch(url, {
@@ -468,7 +469,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="gbailey@example.net"
                data-component="body">
     <br>
-<p>Must be a valid email address. Example: <code>gbailey@example.net</code></p>
+<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>gbailey@example.net</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -477,10 +478,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-auth-login"
-               value="|]|{+-"
+               value="+-0pBNvYgxwmi/#iw"
                data-component="body">
     <br>
-<p>Example: <code>|]|{+-</code></p>
+<p>El campo value no debe tener más de 128 caracteres. Example: <code>+-0pBNvYgxwmi/#iw</code></p>
         </div>
         </form>
 
@@ -489,7 +490,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-
+<p>Devuelve siempre una respuesta genérica 200 para evitar enumeración de usuarios (OWASP).</p>
 
 <span id="example-requests-POSTapi-v1-auth-forgot-password">
 <blockquote>Example request:</blockquote>
@@ -612,7 +613,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="gbailey@example.net"
                data-component="body">
     <br>
-<p>Must be a valid email address. The <code>email</code> of an existing record in the users table. Example: <code>gbailey@example.net</code></p>
+<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>gbailey@example.net</code></p>
         </div>
         </form>
 
@@ -760,7 +761,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="zbailey@example.net"
                data-component="body">
     <br>
-<p>Must be a valid email address. Example: <code>zbailey@example.net</code></p>
+<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>zbailey@example.net</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -772,7 +773,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="-0pBNvYgxw"
                data-component="body">
     <br>
-<p>Must be at least 8 characters. Example: <code>-0pBNvYgxw</code></p>
+<p>El campo value no debe tener más de 128 caracteres. Example: <code>-0pBNvYgxw</code></p>
         </div>
         </form>
 
@@ -791,6 +792,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "http://localhost:8000/api/v1/auth/logout" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -801,6 +803,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -863,6 +866,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-auth-logout"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
  &nbsp;
@@ -903,6 +918,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "http://localhost:8000/api/v1/auth/user" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -913,6 +929,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -937,14 +954,19 @@ fetch(url, {
 content-type: application/json
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Unauthenticated.&quot;
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Autenticaci&oacute;n requerida.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
 }</code>
  </pre>
     </span>
@@ -996,6 +1018,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-auth-user"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
  &nbsp;
@@ -1025,12 +1059,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
     
 
-                                <h2 id="categorias-GETapi-v1-categories">Devuelve el listado completo de categorías activas ordenadas por orden.</h2>
+                                <h2 id="categorias-GETapi-v1-categories">Devuelve un listado paginado, acotado y cacheado de categorías activas ordenadas.</h2>
 
 <p>
 </p>
 
-<p>Las categorías no se paginan ya que su número suele ser reducido.</p>
+
 
 <span id="example-requests-GETapi-v1-categories">
 <blockquote>Example request:</blockquote>
@@ -1072,123 +1106,74 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 49
+x-ratelimit-remaining: 55
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
-<code class="language-json" style="max-height: 300px;">[
-    {
-        &quot;id&quot;: 6,
-        &quot;slug&quot;: &quot;oooooo&quot;,
-        &quot;name&quot;: {
-            &quot;es&quot;: &quot;oooo&quot;
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 1,
+            &quot;slug&quot;: &quot;documentacion&quot;,
+            &quot;name&quot;: &quot;Documentaci&oacute;n&quot;,
+            &quot;description&quot;: &quot;Gu&iacute;as y documentaci&oacute;n del proyecto skeleton.&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
+            &quot;order&quot;: 1
         },
-        &quot;description&quot;: {
-            &quot;es&quot;: &quot;oooo&quot;
+        {
+            &quot;id&quot;: 2,
+            &quot;slug&quot;: &quot;desarrollo&quot;,
+            &quot;name&quot;: &quot;Desarrollo&quot;,
+            &quot;description&quot;: &quot;Art&iacute;culos sobre desarrollo con el stack del proyecto.&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
+            &quot;order&quot;: 2
         },
-        &quot;image&quot;: null,
-        &quot;is_active&quot;: true,
-        &quot;order&quot;: 0,
-        &quot;created_at&quot;: &quot;2026-05-12T10:54:45.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2026-05-12T10:54:45.000000Z&quot;,
-        &quot;deleted_at&quot;: null
-    },
-    {
-        &quot;id&quot;: 1,
-        &quot;slug&quot;: &quot;documentacion&quot;,
-        &quot;name&quot;: {
-            &quot;en&quot;: &quot;Documentation&quot;,
-            &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
+        {
+            &quot;id&quot;: 3,
+            &quot;slug&quot;: &quot;despliegue&quot;,
+            &quot;name&quot;: &quot;Despliegue&quot;,
+            &quot;description&quot;: &quot;Gu&iacute;as de despliegue en Docker y producci&oacute;n.&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
+            &quot;order&quot;: 3
         },
-        &quot;description&quot;: {
-            &quot;en&quot;: &quot;Guides and project skeleton documentation.&quot;,
-            &quot;es&quot;: &quot;Gu&iacute;as y documentaci&oacute;n del proyecto skeleton.&quot;
+        {
+            &quot;id&quot;: 4,
+            &quot;slug&quot;: &quot;tecnologia&quot;,
+            &quot;name&quot;: &quot;Tecnolog&iacute;a&quot;,
+            &quot;description&quot;: &quot;Art&iacute;culos sobre tecnolog&iacute;a.&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
+            &quot;order&quot;: 4
         },
-        &quot;image&quot;: &quot;categories/01KRDYRY6GWJVRE3BAEAC1EV4Z.png&quot;,
-        &quot;is_active&quot;: true,
-        &quot;order&quot;: 1,
-        &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2026-05-12T11:22:22.000000Z&quot;,
-        &quot;deleted_at&quot;: null
-    },
-    {
-        &quot;id&quot;: 2,
-        &quot;slug&quot;: &quot;desarrollo&quot;,
-        &quot;name&quot;: {
-            &quot;en&quot;: &quot;Development&quot;,
-            &quot;es&quot;: &quot;Desarrollo&quot;
-        },
-        &quot;description&quot;: {
-            &quot;en&quot;: &quot;Articles about development with the project stack.&quot;,
-            &quot;es&quot;: &quot;Art&iacute;culos sobre desarrollo con el stack del proyecto.&quot;
-        },
-        &quot;image&quot;: null,
-        &quot;is_active&quot;: true,
-        &quot;order&quot;: 2,
-        &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;deleted_at&quot;: null
-    },
-    {
-        &quot;id&quot;: 3,
-        &quot;slug&quot;: &quot;despliegue&quot;,
-        &quot;name&quot;: {
-            &quot;en&quot;: &quot;Deployment&quot;,
-            &quot;es&quot;: &quot;Despliegue&quot;
-        },
-        &quot;description&quot;: {
-            &quot;en&quot;: &quot;Docker and production deployment guides.&quot;,
-            &quot;es&quot;: &quot;Gu&iacute;as de despliegue en Docker y producci&oacute;n.&quot;
-        },
-        &quot;image&quot;: null,
-        &quot;is_active&quot;: true,
-        &quot;order&quot;: 3,
-        &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;deleted_at&quot;: null
-    },
-    {
-        &quot;id&quot;: 4,
-        &quot;slug&quot;: &quot;tecnologia&quot;,
-        &quot;name&quot;: {
-            &quot;en&quot;: &quot;Technology&quot;,
-            &quot;es&quot;: &quot;Tecnolog&iacute;a&quot;
-        },
-        &quot;description&quot;: {
-            &quot;en&quot;: &quot;Technology articles.&quot;,
-            &quot;es&quot;: &quot;Art&iacute;culos sobre tecnolog&iacute;a.&quot;
-        },
-        &quot;image&quot;: null,
-        &quot;is_active&quot;: true,
-        &quot;order&quot;: 4,
-        &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;deleted_at&quot;: null
-    },
-    {
-        &quot;id&quot;: 5,
-        &quot;slug&quot;: &quot;tutoriales&quot;,
-        &quot;name&quot;: {
-            &quot;en&quot;: &quot;Tutorials&quot;,
-            &quot;es&quot;: &quot;Tutoriales&quot;
-        },
-        &quot;description&quot;: {
-            &quot;en&quot;: &quot;Guides and tutorials.&quot;,
-            &quot;es&quot;: &quot;Gu&iacute;as y tutoriales.&quot;
-        },
-        &quot;image&quot;: null,
-        &quot;is_active&quot;: true,
-        &quot;order&quot;: 5,
-        &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-        &quot;deleted_at&quot;: null
+        {
+            &quot;id&quot;: 5,
+            &quot;slug&quot;: &quot;tutoriales&quot;,
+            &quot;name&quot;: &quot;Tutoriales&quot;,
+            &quot;description&quot;: &quot;Gu&iacute;as y tutoriales.&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
+            &quot;order&quot;: 5
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 50,
+        &quot;total&quot;: 5,
+        &quot;last_page&quot;: 1
     }
-]</code>
+}</code>
  </pre>
     </span>
 <span id="execution-results-GETapi-v1-categories" hidden>
@@ -1311,17 +1296,22 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 48
+x-ratelimit-remaining: 54
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;No query results for model [App\\Models\\Category].&quot;
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
 }</code>
  </pre>
     </span>
@@ -1420,7 +1410,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Soporta paginación con parámetro per_page (máximo 50 por página).</p>
+<p>Soporta paginación con parámetro per_page (entre 1 y 50 por página).</p>
 
 <span id="example-requests-GETapi-v1-posts">
 <blockquote>Example request:</blockquote>
@@ -1462,579 +1452,278 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 53
+x-ratelimit-remaining: 59
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;current_page&quot;: 1,
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
     &quot;data&quot;: [
         {
             &quot;id&quot;: 10,
             &quot;slug&quot;: &quot;vue3-alpinejs-frontend&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Vue 3 and Alpine.js in the frontend&quot;,
-                &quot;es&quot;: &quot;Vue 3 y Alpine.js en el frontend&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;Vue 3: ready but not active by default&lt;/h2&gt;&lt;p&gt;Integrated via Vite. Mount point: &lt;code&gt;&amp;lt;div id=\&quot;vue-app\&quot;&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;Alpine.js for light interactivity&lt;/h2&gt;&lt;p&gt;Already loaded. Recommended for simple toggles, dropdowns and animations.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Vue 3: preparado, no activo por defecto&lt;/h2&gt;&lt;p&gt;Vue 3 est&aacute; integrado v&iacute;a Vite pero no se usa en producci&oacute;n a&uacute;n. El punto de montaje en el home es &lt;code&gt;&amp;lt;div id=\&quot;vue-app\&quot;&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;A&ntilde;adir un componente Vue&lt;/h2&gt;&lt;p&gt;1. Crea &lt;code&gt;resources/js/components/MiComponente.vue&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;template&amp;gt;\\n  &amp;lt;div&amp;gt;&amp;lt;button @click=\&quot;count++\&quot;&amp;gt;&amp;#123;&amp;#123; count &amp;#125;&amp;#125;&amp;lt;/button&amp;gt;&amp;lt;/div&amp;gt;\\n&amp;lt;/template&amp;gt;\\n&amp;lt;script setup&amp;gt;\\nimport { ref } from &#039;vue&#039;\\nconst count = ref(0)\\n&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;2. Reg&iacute;stralo en &lt;code&gt;resources/js/app.js&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;import MiComponente from &#039;./components/MiComponente.vue&#039;\\napp.component(&#039;mi-componente&#039;, MiComponente)&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;3. &Uacute;salo en Blade dentro de &lt;code&gt;#vue-app&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;div id=\&quot;vue-app\&quot;&amp;gt;&amp;lt;mi-componente /&amp;gt;&amp;lt;/div&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Alpine.js para interactividad ligera&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;!-- Toggle --&amp;gt;\\n&amp;lt;div x-data=\&quot;{ open: false }\&quot;&amp;gt;\\n  &amp;lt;button @click=\&quot;open = !open\&quot;&amp;gt;Toggle&amp;lt;/button&amp;gt;\\n  &amp;lt;div x-show=\&quot;open\&quot;&amp;gt;Contenido&amp;lt;/div&amp;gt;\\n&amp;lt;/div&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;&iquest;Cu&aacute;ndo usar cada uno?&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Caso de uso&lt;/th&gt;&lt;th&gt;Recomendaci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Toggle, dropdown, modals simples&lt;/td&gt;&lt;td&gt;Alpine.js&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Formularios reactivos complejos&lt;/td&gt;&lt;td&gt;Vue 3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Componentes con estado complejo&lt;/td&gt;&lt;td&gt;Vue 3&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How to add Vue 3 components to the Blade frontend and when to use Alpine.js for light interactivity.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo a&ntilde;adir componentes Vue 3 al frontend Blade y cu&aacute;ndo usar Alpine.js para interactividad ligera.&quot;
-            },
+            &quot;title&quot;: &quot;Vue 3 y Alpine.js en el frontend&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo a&ntilde;adir componentes Vue 3 al frontend Blade y cu&aacute;ndo usar Alpine.js para interactividad ligera.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Vue 3: preparado, no activo por defecto&lt;/h2&gt;&lt;p&gt;Vue 3 est&aacute; integrado v&iacute;a Vite pero no se usa en producci&oacute;n a&uacute;n. El punto de montaje en el home es &lt;code&gt;&amp;lt;div id&amp;#61;&amp;#34;vue-app&amp;#34;&amp;gt;&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;A&ntilde;adir un componente Vue&lt;/h2&gt;&lt;p&gt;1. Crea &lt;code&gt;resources/js/components/MiComponente.vue&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;template&amp;gt;\\n  &amp;lt;div&amp;gt;&amp;lt;button &amp;#64;click&amp;#61;&amp;#34;count&amp;#43;&amp;#43;&amp;#34;&amp;gt;{{ count }}&amp;lt;/button&amp;gt;&amp;lt;/div&amp;gt;\\n&amp;lt;/template&amp;gt;\\n&amp;lt;script setup&amp;gt;\\nimport { ref } from &amp;#039;vue&amp;#039;\\nconst count &amp;#61; ref(0)\\n&amp;lt;/script&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;2. Reg&iacute;stralo en &lt;code&gt;resources/js/app.js&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;import MiComponente from &amp;#039;./components/MiComponente.vue&amp;#039;\\napp.component(&amp;#039;mi-componente&amp;#039;, MiComponente)&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;3. &Uacute;salo en Blade dentro de &lt;code&gt;#vue-app&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;div id&amp;#61;&amp;#34;vue-app&amp;#34;&amp;gt;&amp;lt;mi-componente /&amp;gt;&amp;lt;/div&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Alpine.js para interactividad ligera&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;&amp;lt;!-- Toggle --&amp;gt;\\n&amp;lt;div x-data&amp;#61;&amp;#34;{ open: false }&amp;#34;&amp;gt;\\n  &amp;lt;button &amp;#64;click&amp;#61;&amp;#34;open &amp;#61; !open&amp;#34;&amp;gt;Toggle&amp;lt;/button&amp;gt;\\n  &amp;lt;div x-show&amp;#61;&amp;#34;open&amp;#34;&amp;gt;Contenido&amp;lt;/div&amp;gt;\\n&amp;lt;/div&amp;gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;&iquest;Cu&aacute;ndo usar cada uno?&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Caso de uso&lt;/th&gt;&lt;th&gt;Recomendaci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;Toggle, dropdown, modals simples&lt;/td&gt;&lt;td&gt;Alpine.js&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Formularios reactivos complejos&lt;/td&gt;&lt;td&gt;Vue 3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Componentes con estado complejo&lt;/td&gt;&lt;td&gt;Vue 3&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Vue 3 and Alpine.js in the Laravel frontend&quot;,
-                &quot;es&quot;: &quot;Vue 3 y Alpine.js en el frontend Laravel&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;How to use Vue 3 and Alpine.js in the project: when to use each, adding components and mount points.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo usar Vue 3 y Alpine.js en el proyecto: cu&aacute;ndo usar cada uno, a&ntilde;adir componentes y puntos de montaje.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-11-10T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Vue 3 y Alpine.js en el frontend Laravel&quot;,
+            &quot;seo_description&quot;: &quot;C&oacute;mo usar Vue 3 y Alpine.js en el proyecto: cu&aacute;ndo usar cada uno, a&ntilde;adir componentes y puntos de montaje.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-01T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-12T18:21:26.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 2,
                     &quot;slug&quot;: &quot;desarrollo&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Development&quot;,
-                        &quot;es&quot;: &quot;Desarrollo&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 10,
-                        &quot;category_id&quot;: 2
-                    }
+                    &quot;name&quot;: &quot;Desarrollo&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 9,
             &quot;slug&quot;: &quot;sistema-autenticacion-web-api&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Authentication system: Web and API&quot;,
-                &quot;es&quot;: &quot;Sistema de autenticaci&oacute;n: Web y API&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;Roles (PHP 8.5 Backed Enum)&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;enum Role: string { case SuperAdmin = &#039;superadmin&#039;; case Admin = &#039;admin&#039;; case User = &#039;user&#039;; }&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Panel access&lt;/h2&gt;&lt;p&gt;User model implements &lt;code&gt;canAccessPanel(Panel $panel)&lt;/code&gt; to control access to each panel.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Autenticaci&oacute;n web (Laravel Breeze)&lt;/h2&gt;&lt;p&gt;Rutas en &lt;code&gt;routes/auth.php&lt;/code&gt;: login, register, logout, forgot-password, reset-password, verify-email.&lt;/p&gt;&lt;h2&gt;Roles de usuario (Enum PHP 8.5)&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;enum Role: string\\n{\\n    case SuperAdmin = &#039;superadmin&#039;;\\n    case Admin      = &#039;admin&#039;;\\n    case User       = &#039;user&#039;;\\n}\\n\\n// Comprobaci&oacute;n\\nif ($user-&gt;role === Role::Admin) { ... }&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Acceso a paneles Filament&lt;/h2&gt;&lt;p&gt;El modelo &lt;code&gt;User&lt;/code&gt; implementa &lt;code&gt;canAccessPanel(Panel $panel)&lt;/code&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Panel Admin&lt;/strong&gt;: solo &lt;code&gt;superadmin&lt;/code&gt; y &lt;code&gt;admin&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Panel Usuario&lt;/strong&gt;: cualquier usuario con &lt;code&gt;is_active = true&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Pol&iacute;ticas de autorizaci&oacute;n&lt;/h2&gt;&lt;p&gt;Cada modelo tiene su Policy en &lt;code&gt;app/Policies/&lt;/code&gt;. Patr&oacute;n: solo admins pueden crear/editar/eliminar:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;public function create(User $user): bool\\n{\\n    return in_array($user-&gt;role, [Role::Admin, Role::SuperAdmin]);\\n}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Autenticaci&oacute;n API con Sanctum&lt;/h2&gt;&lt;p&gt;Ver el post &lt;em&gt;API REST con Laravel Sanctum&lt;/em&gt; para el flujo completo de obtenci&oacute;n y uso de tokens.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How authentication works in the project: Laravel Breeze for web, Sanctum for API, user roles and access policies.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo funciona la autenticaci&oacute;n en el proyecto: Laravel Breeze para web, Sanctum para API, roles de usuario y pol&iacute;ticas de acceso.&quot;
-            },
+            &quot;title&quot;: &quot;Sistema de autenticaci&oacute;n: Web y API&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo funciona la autenticaci&oacute;n en el proyecto: Laravel Breeze para web, Sanctum para API, roles de usuario y pol&iacute;ticas de acceso.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Autenticaci&oacute;n web (Laravel Breeze)&lt;/h2&gt;&lt;p&gt;Rutas en &lt;code&gt;routes/auth.php&lt;/code&gt;: login, register, logout, forgot-password, reset-password, verify-email.&lt;/p&gt;&lt;h2&gt;Roles de usuario (Enum PHP 8.5)&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;enum Role: string\\n{\\n    case SuperAdmin &amp;#61; &amp;#039;superadmin&amp;#039;;\\n    case Admin      &amp;#61; &amp;#039;admin&amp;#039;;\\n    case User       &amp;#61; &amp;#039;user&amp;#039;;\\n}\\n\\n// Comprobaci&oacute;n\\nif ($user-&amp;gt;role &amp;#61;&amp;#61;&amp;#61; Role::Admin) { ... }&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Acceso a paneles Filament&lt;/h2&gt;&lt;p&gt;El modelo &lt;code&gt;User&lt;/code&gt; implementa &lt;code&gt;canAccessPanel(Panel $panel)&lt;/code&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Panel Admin&lt;/strong&gt;: solo &lt;code&gt;superadmin&lt;/code&gt; y &lt;code&gt;admin&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Panel Usuario&lt;/strong&gt;: cualquier usuario con &lt;code&gt;is_active &amp;#61; true&lt;/code&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Pol&iacute;ticas de autorizaci&oacute;n&lt;/h2&gt;&lt;p&gt;Cada modelo tiene su Policy en &lt;code&gt;app/Policies/&lt;/code&gt;. Patr&oacute;n: solo admins pueden crear/editar/eliminar:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;public function create(User $user): bool\\n{\\n    return in_array($user-&amp;gt;role, [Role::Admin, Role::SuperAdmin]);\\n}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Autenticaci&oacute;n API con Sanctum&lt;/h2&gt;&lt;p&gt;Ver el post &lt;em&gt;API REST con Laravel Sanctum&lt;/em&gt; para el flujo completo de obtenci&oacute;n y uso de tokens.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Web and API authentication with Sanctum&quot;,
-                &quot;es&quot;: &quot;Autenticaci&oacute;n web y API con Sanctum&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Project authentication system: Breeze, Sanctum, PHP enum roles and access policies.&quot;,
-                &quot;es&quot;: &quot;Sistema de autenticaci&oacute;n del proyecto: Breeze, Sanctum, roles PHP enum y pol&iacute;ticas de acceso.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-11-08T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Autenticaci&oacute;n web y API con Sanctum&quot;,
+            &quot;seo_description&quot;: &quot;Sistema de autenticaci&oacute;n del proyecto: Breeze, Sanctum, roles PHP enum y pol&iacute;ticas de acceso.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-29T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 2,
                     &quot;slug&quot;: &quot;desarrollo&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Development&quot;,
-                        &quot;es&quot;: &quot;Desarrollo&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 9,
-                        &quot;category_id&quot;: 2
-                    }
+                    &quot;name&quot;: &quot;Desarrollo&quot;
                 },
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 9,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 8,
             &quot;slug&quot;: &quot;comandos-artisan-personalizados&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Custom Artisan commands&quot;,
-                &quot;es&quot;: &quot;Comandos Artisan personalizados del proyecto&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;project:install&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan project:install --force&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;project:clear&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan project:clear&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;sitemap:generate&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan sitemap:generate&lt;/code&gt;&lt;/pre&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;project:install&lt;/h2&gt;&lt;p&gt;Instala y configura el proyecto desde cero con confirmaciones interactivas.&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan project:install\\n# O sin confirmaciones (CI/CD o Docker):\\nphp artisan project:install --force&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Ejecuta: key:generate &rarr; storage:link &rarr; migrate &rarr; db:seed &rarr; cache:clear &rarr; pnpm run build (opcional).&lt;/p&gt;&lt;h2&gt;project:clear&lt;/h2&gt;&lt;p&gt;Limpia toda la cach&eacute;. &Uacute;til tras subir cambios al servidor.&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan project:clear&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Limpia: config, rutas, vistas compiladas, cach&eacute; de aplicaci&oacute;n y eventos.&lt;/p&gt;&lt;h2&gt;sitemap:generate&lt;/h2&gt;&lt;p&gt;Genera &lt;code&gt;public/sitemap.xml&lt;/code&gt; con todas las URLs p&uacute;blicas.&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan sitemap:generate&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Se puede programar en &lt;code&gt;routes/console.php&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;Schedule::command(&#039;sitemap:generate&#039;)-&gt;daily();&lt;/code&gt;&lt;/pre&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;The three project artisan commands: project:install, project:clear and sitemap:generate. When to use them and what they do exactly.&quot;,
-                &quot;es&quot;: &quot;Los tres comandos artisan del proyecto: project:install, project:clear y sitemap:generate. Cu&aacute;ndo usarlos y qu&eacute; hacen exactamente.&quot;
-            },
+            &quot;title&quot;: &quot;Comandos Artisan personalizados del proyecto&quot;,
+            &quot;excerpt&quot;: &quot;Los tres comandos artisan del proyecto: project:install, project:clear y sitemap:generate. Cu&aacute;ndo usarlos y qu&eacute; hacen exactamente.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;project:install&lt;/h2&gt;&lt;p&gt;Instala y configura el proyecto desde cero con confirmaciones interactivas.&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan project:install\\n# O sin confirmaciones (CI/CD o Docker):\\nphp artisan project:install --force&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Ejecuta: key:generate &rarr; storage:link &rarr; migrate &rarr; db:seed &rarr; cache:clear &rarr; pnpm run build (opcional).&lt;/p&gt;&lt;h2&gt;project:clear&lt;/h2&gt;&lt;p&gt;Limpia toda la cach&eacute;. &Uacute;til tras subir cambios al servidor.&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan project:clear&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Limpia: config, rutas, vistas compiladas, cach&eacute; de aplicaci&oacute;n y eventos.&lt;/p&gt;&lt;h2&gt;sitemap:generate&lt;/h2&gt;&lt;p&gt;Genera &lt;code&gt;public/sitemap.xml&lt;/code&gt; con todas las URLs p&uacute;blicas.&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan sitemap:generate&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Se puede programar en &lt;code&gt;routes/console.php&lt;/code&gt;:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;Schedule::command(&amp;#039;sitemap:generate&amp;#039;)-&amp;gt;daily();&lt;/code&gt;&lt;/pre&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Project Artisan commands: install, clear, sitemap&quot;,
-                &quot;es&quot;: &quot;Comandos Artisan del proyecto: install, clear, sitemap&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Project artisan commands reference: what they do, when to use them and how to schedule them.&quot;,
-                &quot;es&quot;: &quot;Referencia de los comandos artisan del proyecto: qu&eacute; hacen, cu&aacute;ndo usarlos y c&oacute;mo programarlos.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-11-06T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Comandos Artisan del proyecto: install, clear, sitemap&quot;,
+            &quot;seo_description&quot;: &quot;Referencia de los comandos artisan del proyecto: qu&eacute; hacen, cu&aacute;ndo usarlos y c&oacute;mo programarlos.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-27T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 2,
                     &quot;slug&quot;: &quot;desarrollo&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Development&quot;,
-                        &quot;es&quot;: &quot;Desarrollo&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 8,
-                        &quot;category_id&quot;: 2
-                    }
+                    &quot;name&quot;: &quot;Desarrollo&quot;
                 },
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 8,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 7,
             &quot;slug&quot;: &quot;settings-dinamicos-helper-global&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Dynamic settings and global helper setting()&quot;,
-                &quot;es&quot;: &quot;Settings din&aacute;micos y helper global setting()&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;What are Settings?&lt;/h2&gt;&lt;p&gt;Key-value pairs in the &lt;code&gt;settings&lt;/code&gt; table for configuring the site without touching code.&lt;/p&gt;&lt;h2&gt;Global helper&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;setting(&#039;site_title&#039;, &#039;My Site&#039;);\\n// In Blade:\\n&amp;#123;&amp;#123; setting(&#039;contact_email&#039;) &amp;#125;&amp;#125;&lt;/code&gt;&lt;/pre&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;&iquest;Qu&eacute; son los Settings?&lt;/h2&gt;&lt;p&gt;Son pares key-value en la tabla &lt;code&gt;settings&lt;/code&gt; para configurar el sitio sin tocar c&oacute;digo: t&iacute;tulo, redes sociales, email de contacto, Google Analytics ID...&lt;/p&gt;&lt;h2&gt;Helper global&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;// En un controlador, servicio o vista Blade\\n$title = setting(&#039;site_title&#039;, &#039;Mi Sitio Web&#039;);\\n// En Blade:\\n&amp;#123;&amp;#123; setting(&#039;contact_email&#039;, &#039;&#039;) &amp;#125;&amp;#125;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Settings disponibles por defecto&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Key&lt;/th&gt;&lt;th&gt;Grupo&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;site_title&lt;/td&gt;&lt;td&gt;general&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;site_description&lt;/td&gt;&lt;td&gt;general&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;contact_email&lt;/td&gt;&lt;td&gt;contact&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;facebook_url&lt;/td&gt;&lt;td&gt;social&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;google_analytics_id&lt;/td&gt;&lt;td&gt;seo&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Cach&eacute; autom&aacute;tica&lt;/h2&gt;&lt;p&gt;El &lt;code&gt;SettingService&lt;/code&gt; cachea los settings 1 hora. Invalida la cach&eacute; manualmente con:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan cache:clear&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;A&ntilde;adir un nuevo setting en el seeder&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;Setting::firstOrCreate(\\n    [&#039;key&#039; =&gt; &#039;whatsapp_url&#039;],\\n    [&#039;display_name&#039; =&gt; &#039;WhatsApp URL&#039;, &#039;value&#039; =&gt; &#039;&#039;, &#039;type&#039; =&gt; &#039;text&#039;, &#039;group&#039; =&gt; &#039;social&#039;]\\n);&lt;/code&gt;&lt;/pre&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How to use the dynamic configuration system: the setting() helper, automatic caching and how to add new keys from Filament.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo usar el sistema de configuraci&oacute;n din&aacute;mica: el helper setting(), la cach&eacute; autom&aacute;tica y c&oacute;mo a&ntilde;adir nuevas keys desde Filament.&quot;
-            },
+            &quot;title&quot;: &quot;Settings din&aacute;micos y helper global setting()&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo usar el sistema de configuraci&oacute;n din&aacute;mica: el helper setting(), la cach&eacute; autom&aacute;tica y c&oacute;mo a&ntilde;adir nuevas keys desde Filament.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;&iquest;Qu&eacute; son los Settings?&lt;/h2&gt;&lt;p&gt;Son pares key-value en la tabla &lt;code&gt;settings&lt;/code&gt; para configurar el sitio sin tocar c&oacute;digo: t&iacute;tulo, redes sociales, email de contacto, Google Analytics ID...&lt;/p&gt;&lt;h2&gt;Helper global&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;// En un controlador, servicio o vista Blade\\n$title &amp;#61; setting(&amp;#039;site_title&amp;#039;, &amp;#039;Mi Sitio Web&amp;#039;);\\n// En Blade:\\n{{ setting(&amp;#039;contact_email&amp;#039;, &amp;#039;&amp;#039;) }}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Settings disponibles por defecto&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Key&lt;/th&gt;&lt;th&gt;Grupo&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;site_title&lt;/td&gt;&lt;td&gt;general&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;site_description&lt;/td&gt;&lt;td&gt;general&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;contact_email&lt;/td&gt;&lt;td&gt;contact&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;facebook_url&lt;/td&gt;&lt;td&gt;social&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;google_analytics_id&lt;/td&gt;&lt;td&gt;seo&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Cach&eacute; autom&aacute;tica&lt;/h2&gt;&lt;p&gt;El &lt;code&gt;SettingService&lt;/code&gt; cachea los settings 1 hora. Invalida la cach&eacute; manualmente con:&lt;/p&gt;&lt;pre&gt;&lt;code&gt;php artisan cache:clear&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;A&ntilde;adir un nuevo setting en el seeder&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;Setting::firstOrCreate(\\n    [&amp;#039;key&amp;#039; &amp;#61;&amp;gt; &amp;#039;whatsapp_url&amp;#039;],\\n    [&amp;#039;display_name&amp;#039; &amp;#61;&amp;gt; &amp;#039;WhatsApp URL&amp;#039;, &amp;#039;value&amp;#039; &amp;#61;&amp;gt; &amp;#039;&amp;#039;, &amp;#039;type&amp;#039; &amp;#61;&amp;gt; &amp;#039;text&amp;#039;, &amp;#039;group&amp;#039; &amp;#61;&amp;gt; &amp;#039;social&amp;#039;]\\n);&lt;/code&gt;&lt;/pre&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Dynamic settings system and setting() helper&quot;,
-                &quot;es&quot;: &quot;Sistema de settings din&aacute;micos y helper setting()&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Settings system guide: global helper, caching, available keys and how to add new configurations.&quot;,
-                &quot;es&quot;: &quot;Gu&iacute;a del sistema de settings: helper global, cach&eacute;, keys disponibles y c&oacute;mo a&ntilde;adir nuevas configuraciones.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-11-04T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Sistema de settings din&aacute;micos y helper setting()&quot;,
+            &quot;seo_description&quot;: &quot;Gu&iacute;a del sistema de settings: helper global, cach&eacute;, keys disponibles y c&oacute;mo a&ntilde;adir nuevas configuraciones.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-25T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-12T18:21:26.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 7,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 6,
             &quot;slug&quot;: &quot;despliegue-produccion-nginx&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Production deployment with Nginx&quot;,
-                &quot;es&quot;: &quot;Despliegue en producci&oacute;n con Nginx&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;Server requirements&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Ubuntu 22.04, PHP 8.5, PostgreSQL 16, Nginx, Certbot&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Deployment&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;git pull origin main\\ncomposer install --no-dev --optimize-autoloader\\npnpm install --frozen-lockfile &amp;amp;&amp;amp; pnpm run build\\nphp artisan migrate --force\\nphp artisan optimize&lt;/code&gt;&lt;/pre&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Requisitos del servidor&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Ubuntu 22.04 / Debian 12&lt;/li&gt;&lt;li&gt;PHP 8.5 con extensiones: pdo_pgsql, mbstring, xml, curl, zip, gd&lt;/li&gt;&lt;li&gt;PostgreSQL 16, Nginx, Certbot (SSL)&lt;/li&gt;&lt;li&gt;Composer 2, Node.js 20, pnpm&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Configuraci&oacute;n Nginx&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;sudo cp docs/deploys/nginx.conf /etc/nginx/sites-available/mi-proyecto\\nsudo ln -s /etc/nginx/sites-available/mi-proyecto /etc/nginx/sites-enabled/\\nsudo nginx -t &amp;amp;&amp;amp; sudo systemctl reload nginx&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Variables de entorno para producci&oacute;n&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;APP_ENV=production\\nAPP_DEBUG=false\\nAPP_URL=https://tudominio.com\\nCACHE_STORE=redis\\nQUEUE_CONNECTION=redis\\nSESSION_DRIVER=redis&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Proceso de despliegue&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;git pull origin main\\ncomposer install --no-dev --optimize-autoloader\\npnpm install --frozen-lockfile &amp;amp;&amp;amp; pnpm run build\\nphp artisan migrate --force\\nphp artisan project:clear\\nphp artisan optimize\\nphp artisan sitemap:generate\\nsudo systemctl restart php8.5-fpm&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Script automatizado&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;bash docs/deploys/deploy.sh&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Cola de trabajos en producci&oacute;n&lt;/h2&gt;&lt;p&gt;Se recomienda Redis como driver de cola. Configura un servicio systemd para el worker que se reinicie autom&aacute;ticamente.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;Guide to deploy on a VPS with Nginx, configure SSL, optimize Laravel for production and automate deployment.&quot;,
-                &quot;es&quot;: &quot;Gu&iacute;a para desplegar en un VPS con Nginx, configurar SSL, optimizar Laravel para producci&oacute;n y automatizar el deploy.&quot;
-            },
+            &quot;title&quot;: &quot;Despliegue en producci&oacute;n con Nginx&quot;,
+            &quot;excerpt&quot;: &quot;Gu&iacute;a para desplegar en un VPS con Nginx, configurar SSL, optimizar Laravel para producci&oacute;n y automatizar el deploy.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Requisitos del servidor&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Ubuntu 22.04 / Debian 12&lt;/li&gt;&lt;li&gt;PHP 8.5 con extensiones: pdo_pgsql, mbstring, xml, curl, zip, gd&lt;/li&gt;&lt;li&gt;PostgreSQL 16, Nginx, Certbot (SSL)&lt;/li&gt;&lt;li&gt;Composer 2, Node.js 20, pnpm&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Configuraci&oacute;n Nginx&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;sudo cp docs/deploys/nginx.conf /etc/nginx/sites-available/mi-proyecto\\nsudo ln -s /etc/nginx/sites-available/mi-proyecto /etc/nginx/sites-enabled/\\nsudo nginx -t &amp;amp;&amp;amp; sudo systemctl reload nginx&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Variables de entorno para producci&oacute;n&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;APP_ENV&amp;#61;production\\nAPP_DEBUG&amp;#61;false\\nAPP_URL&amp;#61;https://tudominio.com\\nCACHE_STORE&amp;#61;redis\\nQUEUE_CONNECTION&amp;#61;redis\\nSESSION_DRIVER&amp;#61;redis&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Proceso de despliegue&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;git pull origin main\\ncomposer install --no-dev --optimize-autoloader\\npnpm install --frozen-lockfile &amp;amp;&amp;amp; pnpm run build\\nphp artisan migrate --force\\nphp artisan project:clear\\nphp artisan optimize\\nphp artisan sitemap:generate\\nsudo systemctl restart php8.5-fpm&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Script automatizado&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;bash docs/deploys/deploy.sh&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Cola de trabajos en producci&oacute;n&lt;/h2&gt;&lt;p&gt;Se recomienda Redis como driver de cola. Configura un servicio systemd para el worker que se reinicie autom&aacute;ticamente.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Production deployment with Nginx and PHP 8.5&quot;,
-                &quot;es&quot;: &quot;Despliegue en producci&oacute;n con Nginx y PHP 8.5&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Complete production deployment guide: Nginx, environment variables, Laravel optimization and deploy scripts.&quot;,
-                &quot;es&quot;: &quot;Gu&iacute;a completa para desplegar en producci&oacute;n: Nginx, variables de entorno, optimizaci&oacute;n Laravel y scripts de deploy.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-11-02T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Despliegue en producci&oacute;n con Nginx y PHP 8.5&quot;,
+            &quot;seo_description&quot;: &quot;Gu&iacute;a completa para desplegar en producci&oacute;n: Nginx, variables de entorno, optimizaci&oacute;n Laravel y scripts de deploy.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-23T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 3,
                     &quot;slug&quot;: &quot;despliegue&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Deployment&quot;,
-                        &quot;es&quot;: &quot;Despliegue&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 6,
-                        &quot;category_id&quot;: 3
-                    }
+                    &quot;name&quot;: &quot;Despliegue&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 5,
             &quot;slug&quot;: &quot;despliegue-docker-laravel&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Docker deployment&quot;,
-                &quot;es&quot;: &quot;Despliegue con Docker&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;Services&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;app&lt;/strong&gt;: PHP 8.5 FPM&lt;/li&gt;&lt;li&gt;&lt;strong&gt;nginx&lt;/strong&gt;: Web server&lt;/li&gt;&lt;li&gt;&lt;strong&gt;db&lt;/strong&gt;: PostgreSQL with persistent volume&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Start in development&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;docker compose up -d\\ndocker compose exec app php artisan project:install --force&lt;/code&gt;&lt;/pre&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Servicios incluidos&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;app&lt;/strong&gt;: PHP 8.5 FPM con todas las extensiones necesarias&lt;/li&gt;&lt;li&gt;&lt;strong&gt;nginx&lt;/strong&gt;: Servidor web, configuraci&oacute;n en &lt;code&gt;docker/nginx/&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;db&lt;/strong&gt;: PostgreSQL con volumen persistente&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Iniciar en desarrollo&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;cp .env.example .env\\n# Editar .env: DB_HOST=db\\ndocker compose up -d\\ndocker compose exec app php artisan project:install --force&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Variables de entorno para Docker&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;APP_URL=http://localhost:8080\\nDB_CONNECTION=pgsql\\nDB_HOST=db\\nDB_PORT=5432\\nDB_DATABASE=laravel\\nDB_USERNAME=laravel\\nDB_PASSWORD=secret&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Comandos artisan en Docker&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;docker compose exec app php artisan migrate\\ndocker compose exec app php artisan db:seed\\ndocker compose exec app php artisan queue:work&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Storage persistente&lt;/h2&gt;&lt;p&gt;El directorio &lt;code&gt;storage/app/&lt;/code&gt; est&aacute; montado como volumen para que los archivos subidos persistan entre reinicios del contenedor.&lt;/p&gt;&lt;h2&gt;Reconstruir contenedores&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;docker compose build --no-cache app\\ndocker compose down\\n# Eliminar tambi&eacute;n vol&uacute;menes (&iexcl;borra datos de BD!)\\ndocker compose down -v&lt;/code&gt;&lt;/pre&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How to run the project with Docker in development and prepare it for production using docker-compose.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo levantar el proyecto con Docker en desarrollo y prepararlo para producci&oacute;n usando docker-compose.&quot;
-            },
+            &quot;title&quot;: &quot;Despliegue con Docker&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo levantar el proyecto con Docker en desarrollo y prepararlo para producci&oacute;n usando docker-compose.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Servicios incluidos&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;app&lt;/strong&gt;: PHP 8.5 FPM con todas las extensiones necesarias&lt;/li&gt;&lt;li&gt;&lt;strong&gt;nginx&lt;/strong&gt;: Servidor web, configuraci&oacute;n en &lt;code&gt;docker/nginx/&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;db&lt;/strong&gt;: PostgreSQL con volumen persistente&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Iniciar en desarrollo&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;cp .env.example .env\\n# Editar .env: DB_HOST&amp;#61;db\\ndocker compose up -d\\ndocker compose exec app php artisan project:install --force&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Variables de entorno para Docker&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;APP_URL&amp;#61;http://localhost:8080\\nDB_CONNECTION&amp;#61;pgsql\\nDB_HOST&amp;#61;db\\nDB_PORT&amp;#61;5432\\nDB_DATABASE&amp;#61;laravel\\nDB_USERNAME&amp;#61;laravel\\nDB_PASSWORD&amp;#61;secret&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Comandos artisan en Docker&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;docker compose exec app php artisan migrate\\ndocker compose exec app php artisan db:seed\\ndocker compose exec app php artisan queue:work&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Storage persistente&lt;/h2&gt;&lt;p&gt;El directorio &lt;code&gt;storage/app/&lt;/code&gt; est&aacute; montado como volumen para que los archivos subidos persistan entre reinicios del contenedor.&lt;/p&gt;&lt;h2&gt;Reconstruir contenedores&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;docker compose build --no-cache app\\ndocker compose down\\n# Eliminar tambi&eacute;n vol&uacute;menes (&iexcl;borra datos de BD!)\\ndocker compose down -v&lt;/code&gt;&lt;/pre&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Docker Deployment &mdash; Step by step guide&quot;,
-                &quot;es&quot;: &quot;Despliegue con Docker &mdash; Gu&iacute;a paso a paso&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;How to dockerize the Laravel project: services, environment variables, persistent storage and useful commands.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo dockerizar el proyecto Laravel: servicios, variables de entorno, storage persistente y comandos &uacute;tiles.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-10-31T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Despliegue con Docker &mdash; Gu&iacute;a paso a paso&quot;,
+            &quot;seo_description&quot;: &quot;C&oacute;mo dockerizar el proyecto Laravel: servicios, variables de entorno, storage persistente y comandos &uacute;tiles.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-21T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 3,
                     &quot;slug&quot;: &quot;despliegue&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Deployment&quot;,
-                        &quot;es&quot;: &quot;Despliegue&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 5,
-                        &quot;category_id&quot;: 3
-                    }
+                    &quot;name&quot;: &quot;Despliegue&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 4,
             &quot;slug&quot;: &quot;sistema-traducciones-spatie-translatable&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Translation system with Spatie Translatable&quot;,
-                &quot;es&quot;: &quot;Sistema de traducciones con Spatie Translatable&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;Two translation levels&lt;/h2&gt;&lt;ol&gt;&lt;li&gt;&lt;strong&gt;Laravel language files&lt;/strong&gt;: Static UI texts.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;spatie/laravel-translatable&lt;/strong&gt;: Dynamic model content stored as JSON.&lt;/li&gt;&lt;/ol&gt;&lt;h2&gt;Usage&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;$post-&gt;getTranslation(&#039;title&#039;, app()-&gt;getLocale());&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Change language by visiting &lt;code&gt;/lang/es&lt;/code&gt; or &lt;code&gt;/lang/en&lt;/code&gt;.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Dos niveles de traducci&oacute;n&lt;/h2&gt;&lt;ol&gt;&lt;li&gt;&lt;strong&gt;Archivos de idioma Laravel&lt;/strong&gt; (&lt;code&gt;lang/es/&lt;/code&gt;, &lt;code&gt;lang/en/&lt;/code&gt;): Para textos est&aacute;ticos de la UI.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;spatie/laravel-translatable&lt;/strong&gt;: Para contenido din&aacute;mico en modelos (t&iacute;tulos, contenido de Posts, Pages, Sections, Slides, Categories).&lt;/li&gt;&lt;/ol&gt;&lt;h2&gt;Campos almacenados como JSON en la BD&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;// Columna title (tipo JSON) en la tabla posts:\\n{\&quot;es\&quot;: \&quot;Mi art&iacute;culo\&quot;, \&quot;en\&quot;: \&quot;My article\&quot;}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Usar traducciones en c&oacute;digo&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;// Obtener traducci&oacute;n del locale actual\\n$post-&gt;getTranslation(&#039;title&#039;, app()-&gt;getLocale());\\n\\n// Guardar con traducci&oacute;n\\n$post-&gt;setTranslation(&#039;title&#039;, &#039;es&#039;, &#039;Mi t&iacute;tulo&#039;);\\n$post-&gt;setTranslation(&#039;title&#039;, &#039;en&#039;, &#039;My title&#039;);\\n$post-&gt;save();&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Usar traducciones en Blade&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;@{{-- Texto de interfaz (archivos lang/) --}}\\n@{{ __(&#039;messages.read_more&#039;) }}\\n\\n@{{-- Contenido de modelo traducible --}}\\n@{{ $post-&gt;getTranslation(&#039;title&#039;, app()-&gt;getLocale()) }}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Cambiar idioma&lt;/h2&gt;&lt;p&gt;El usuario cambia el idioma visitando &lt;code&gt;/lang/es&lt;/code&gt; o &lt;code&gt;/lang/en&lt;/code&gt;. El middleware &lt;code&gt;SetLocale&lt;/code&gt; lo persiste en sesi&oacute;n.&lt;/p&gt;&lt;h2&gt;A&ntilde;adir campo traducible a un modelo&lt;/h2&gt;&lt;ol&gt;&lt;li&gt;En la migraci&oacute;n, usar &lt;code&gt;-&gt;json(&#039;campo&#039;)&lt;/code&gt;&lt;/li&gt;&lt;li&gt;En el modelo, a&ntilde;adir el campo al array &lt;code&gt;$translatable&lt;/code&gt;&lt;/li&gt;&lt;li&gt;En el Resource de Filament, usar tabs por idioma&lt;/li&gt;&lt;/ol&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How translations work in Eloquent models, how to switch language in the frontend and how to manage language files.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo funcionan las traducciones en los modelos Eloquent, c&oacute;mo cambiar el idioma en el frontend y c&oacute;mo gestionar los ficheros de idioma.&quot;
-            },
+            &quot;title&quot;: &quot;Sistema de traducciones con Spatie Translatable&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo funcionan las traducciones en los modelos Eloquent, c&oacute;mo cambiar el idioma en el frontend y c&oacute;mo gestionar los ficheros de idioma.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Dos niveles de traducci&oacute;n&lt;/h2&gt;&lt;ol&gt;&lt;li&gt;&lt;strong&gt;Archivos de idioma Laravel&lt;/strong&gt; (&lt;code&gt;lang/es/&lt;/code&gt;, &lt;code&gt;lang/en/&lt;/code&gt;): Para textos est&aacute;ticos de la UI.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;spatie/laravel-translatable&lt;/strong&gt;: Para contenido din&aacute;mico en modelos (t&iacute;tulos, contenido de Posts, Pages, Sections, Slides, Categories).&lt;/li&gt;&lt;/ol&gt;&lt;h2&gt;Campos almacenados como JSON en la BD&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;// Columna title (tipo JSON) en la tabla posts:\\n{&amp;#34;es&amp;#34;: &amp;#34;Mi art&iacute;culo&amp;#34;, &amp;#34;en&amp;#34;: &amp;#34;My article&amp;#34;}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Usar traducciones en c&oacute;digo&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;// Obtener traducci&oacute;n del locale actual\\n$post-&amp;gt;getTranslation(&amp;#039;title&amp;#039;, app()-&amp;gt;getLocale());\\n\\n// Guardar con traducci&oacute;n\\n$post-&amp;gt;setTranslation(&amp;#039;title&amp;#039;, &amp;#039;es&amp;#039;, &amp;#039;Mi t&iacute;tulo&amp;#039;);\\n$post-&amp;gt;setTranslation(&amp;#039;title&amp;#039;, &amp;#039;en&amp;#039;, &amp;#039;My title&amp;#039;);\\n$post-&amp;gt;save();&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Usar traducciones en Blade&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;&amp;#64;{{-- Texto de interfaz (archivos lang/) --}}\\n&amp;#64;{{ __(&amp;#039;messages.read_more&amp;#039;) }}\\n\\n&amp;#64;{{-- Contenido de modelo traducible --}}\\n&amp;#64;{{ $post-&amp;gt;getTranslation(&amp;#039;title&amp;#039;, app()-&amp;gt;getLocale()) }}&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Cambiar idioma&lt;/h2&gt;&lt;p&gt;El usuario cambia el idioma visitando &lt;code&gt;/lang/es&lt;/code&gt; o &lt;code&gt;/lang/en&lt;/code&gt;. El middleware &lt;code&gt;SetLocale&lt;/code&gt; lo persiste en sesi&oacute;n.&lt;/p&gt;&lt;h2&gt;A&ntilde;adir campo traducible a un modelo&lt;/h2&gt;&lt;ol&gt;&lt;li&gt;En la migraci&oacute;n, usar &lt;code&gt;-&amp;gt;json(&amp;#039;campo&amp;#039;)&lt;/code&gt;&lt;/li&gt;&lt;li&gt;En el modelo, a&ntilde;adir el campo al array &lt;code&gt;$translatable&lt;/code&gt;&lt;/li&gt;&lt;li&gt;En el Resource de Filament, usar tabs por idioma&lt;/li&gt;&lt;/ol&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;ES/EN Translations with Spatie Translatable&quot;,
-                &quot;es&quot;: &quot;Traducciones ES/EN con Spatie Translatable&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Complete translation system guide: language files, translatable models and language switching.&quot;,
-                &quot;es&quot;: &quot;Gu&iacute;a completa del sistema de traducciones: archivos de idioma, modelos traducibles y cambio de idioma.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-10-29T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Traducciones ES/EN con Spatie Translatable&quot;,
+            &quot;seo_description&quot;: &quot;Gu&iacute;a completa del sistema de traducciones: archivos de idioma, modelos traducibles y cambio de idioma.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-19T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-12T17:54:40.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 4,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 3,
             &quot;slug&quot;: &quot;api-rest-sanctum-documentacion&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;REST API with Laravel Sanctum&quot;,
-                &quot;es&quot;: &quot;API REST con Laravel Sanctum&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;API Structure&lt;/h2&gt;&lt;p&gt;The API is versioned under &lt;code&gt;/api/v1&lt;/code&gt;. All controllers are in &lt;code&gt;app/Http/Controllers/Api/V1/&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;Authentication&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;curl -X POST /api/v1/auth/login \\\\n  -d &#039;{\&quot;email\&quot;:\&quot;admin@example.com\&quot;,\&quot;password\&quot;:\&quot;password\&quot;}&#039;&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Generate docs: &lt;code&gt;php artisan scribe:generate&lt;/code&gt; &rarr; available at &lt;code&gt;/docs&lt;/code&gt;&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Estructura de la API&lt;/h2&gt;&lt;p&gt;La API est&aacute; versionada bajo el prefijo &lt;code&gt;/api/v1&lt;/code&gt;. Todos los controladores est&aacute;n en &lt;code&gt;app/Http/Controllers/Api/V1/&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;Endpoints p&uacute;blicos (sin autenticaci&oacute;n)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;M&eacute;todo&lt;/th&gt;&lt;th&gt;Endpoint&lt;/th&gt;&lt;th&gt;Descripci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/posts&lt;/td&gt;&lt;td&gt;Listado paginado de posts publicados&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/posts/{slug}&lt;/td&gt;&lt;td&gt;Detalle de un post&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/pages&lt;/td&gt;&lt;td&gt;Listado paginado de p&aacute;ginas&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/pages/{slug}&lt;/td&gt;&lt;td&gt;Detalle de una p&aacute;gina&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/categories&lt;/td&gt;&lt;td&gt;Listado de categor&iacute;as&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/auth/register&lt;/td&gt;&lt;td&gt;Registro de nuevo usuario&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/auth/login&lt;/td&gt;&lt;td&gt;Login &mdash; devuelve Bearer token&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Endpoints autenticados (Bearer token requerido)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;M&eacute;todo&lt;/th&gt;&lt;th&gt;Endpoint&lt;/th&gt;&lt;th&gt;Descripci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/auth/user&lt;/td&gt;&lt;td&gt;Datos del usuario autenticado&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/auth/logout&lt;/td&gt;&lt;td&gt;Revoca el token actual&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/user/tokens&lt;/td&gt;&lt;td&gt;Lista de tokens propios&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/user/tokens&lt;/td&gt;&lt;td&gt;Crear nuevo token&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;/api/v1/user/tokens/{id}&lt;/td&gt;&lt;td&gt;Eliminar un token&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Autenticaci&oacute;n &mdash; Flujo completo&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;# 1. Obtener token\\ncurl -X POST /api/v1/auth/login \\\\n  -H \&quot;Content-Type: application/json\&quot; \\\\n  -d &#039;{\&quot;email\&quot;:\&quot;admin@example.com\&quot;,\&quot;password\&quot;:\&quot;password\&quot;}&#039;\\n\\n# Respuesta: {\&quot;token\&quot;: \&quot;1|abc123...\&quot;}\\n\\n# 2. Usar token en peticiones autenticadas\\ncurl -X GET /api/v1/auth/user \\\\n  -H \&quot;Authorization: Bearer 1|abc123...\&quot;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Documentaci&oacute;n con Scribe&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan scribe:generate&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Disponible en &lt;code&gt;/docs&lt;/code&gt;.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How to use the project REST API: available endpoints, authentication with Sanctum tokens and how to generate documentation with Scribe.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo usar la API REST del proyecto: endpoints disponibles, autenticaci&oacute;n con tokens Sanctum y c&oacute;mo generar la documentaci&oacute;n con Scribe.&quot;
-            },
+            &quot;title&quot;: &quot;API REST con Laravel Sanctum&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo usar la API REST del proyecto: endpoints disponibles, autenticaci&oacute;n con tokens Sanctum y c&oacute;mo generar la documentaci&oacute;n con Scribe.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Estructura de la API&lt;/h2&gt;&lt;p&gt;La API est&aacute; versionada bajo el prefijo &lt;code&gt;/api/v1&lt;/code&gt;. Todos los controladores est&aacute;n en &lt;code&gt;app/Http/Controllers/Api/V1/&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;Endpoints p&uacute;blicos (sin autenticaci&oacute;n)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;M&eacute;todo&lt;/th&gt;&lt;th&gt;Endpoint&lt;/th&gt;&lt;th&gt;Descripci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/posts&lt;/td&gt;&lt;td&gt;Listado paginado de posts publicados&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/posts/{slug}&lt;/td&gt;&lt;td&gt;Detalle de un post&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/pages&lt;/td&gt;&lt;td&gt;Listado paginado de p&aacute;ginas&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/pages/{slug}&lt;/td&gt;&lt;td&gt;Detalle de una p&aacute;gina&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/categories&lt;/td&gt;&lt;td&gt;Listado de categor&iacute;as&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/auth/register&lt;/td&gt;&lt;td&gt;Registro de nuevo usuario&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/auth/login&lt;/td&gt;&lt;td&gt;Login &mdash; devuelve Bearer token&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Endpoints autenticados (Bearer token requerido)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;M&eacute;todo&lt;/th&gt;&lt;th&gt;Endpoint&lt;/th&gt;&lt;th&gt;Descripci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/auth/user&lt;/td&gt;&lt;td&gt;Datos del usuario autenticado&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/auth/logout&lt;/td&gt;&lt;td&gt;Revoca el token actual&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;GET&lt;/td&gt;&lt;td&gt;/api/v1/user/tokens&lt;/td&gt;&lt;td&gt;Lista de tokens propios&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;POST&lt;/td&gt;&lt;td&gt;/api/v1/user/tokens&lt;/td&gt;&lt;td&gt;Crear nuevo token&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;DELETE&lt;/td&gt;&lt;td&gt;/api/v1/user/tokens/{id}&lt;/td&gt;&lt;td&gt;Eliminar un token&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Autenticaci&oacute;n &mdash; Flujo completo&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;# 1. Obtener token\\ncurl -X POST /api/v1/auth/login \\\\n  -H &amp;#34;Content-Type: application/json&amp;#34; \\\\n  -d &amp;#039;{&amp;#34;email&amp;#34;:&amp;#34;admin&amp;#64;example.com&amp;#34;,&amp;#34;password&amp;#34;:&amp;#34;password&amp;#34;}&amp;#039;\\n\\n# Respuesta: {&amp;#34;token&amp;#34;: &amp;#34;1|abc123...&amp;#34;}\\n\\n# 2. Usar token en peticiones autenticadas\\ncurl -X GET /api/v1/auth/user \\\\n  -H &amp;#34;Authorization: Bearer 1|abc123...&amp;#34;&lt;/code&gt;&lt;/pre&gt;&lt;h2&gt;Documentaci&oacute;n con Scribe&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan scribe:generate&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Disponible en &lt;code&gt;/docs&lt;/code&gt;.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;REST API with Sanctum &mdash; Endpoints and authentication&quot;,
-                &quot;es&quot;: &quot;API REST con Sanctum &mdash; Endpoints y autenticaci&oacute;n&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Complete REST API reference: public and authenticated endpoints, Sanctum tokens and Scribe documentation.&quot;,
-                &quot;es&quot;: &quot;Referencia completa de la API REST: endpoints p&uacute;blicos y autenticados, tokens Sanctum y documentaci&oacute;n Scribe.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-10-26T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;API REST con Sanctum &mdash; Endpoints y autenticaci&oacute;n&quot;,
+            &quot;seo_description&quot;: &quot;Referencia completa de la API REST: endpoints p&uacute;blicos y autenticados, tokens Sanctum y documentaci&oacute;n Scribe.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-16T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 2,
                     &quot;slug&quot;: &quot;desarrollo&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Development&quot;,
-                        &quot;es&quot;: &quot;Desarrollo&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 3,
-                        &quot;category_id&quot;: 2
-                    }
+                    &quot;name&quot;: &quot;Desarrollo&quot;
                 },
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 3,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 2,
             &quot;slug&quot;: &quot;panel-administracion-filament&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Admin panel with Filament 5&quot;,
-                &quot;es&quot;: &quot;Panel de administraci&oacute;n con Filament 5&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;Two separate panels&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Admin Panel &lt;code&gt;/admin&lt;/code&gt;&lt;/strong&gt;: Only for superadmin/admin roles.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;User Panel &lt;code&gt;/panel&lt;/code&gt;&lt;/strong&gt;: Any active user. Profile and API token management only.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Add a new Resource&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan make:filament-resource ModelName --generate&lt;/code&gt;&lt;/pre&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;Dos paneles separados&lt;/h2&gt;&lt;p&gt;El proyecto incluye dos paneles Filament con acceso independiente:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Panel Admin &lt;code&gt;/admin&lt;/code&gt;&lt;/strong&gt;: Solo para usuarios con rol &lt;code&gt;superadmin&lt;/code&gt; o &lt;code&gt;admin&lt;/code&gt; y &lt;code&gt;is_active = true&lt;/code&gt;. Gesti&oacute;n completa del sistema.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Panel Usuario &lt;code&gt;/panel&lt;/code&gt;&lt;/strong&gt;: Para cualquier usuario con &lt;code&gt;is_active = true&lt;/code&gt;. Solo puede editar su perfil y gestionar sus tokens API.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Recursos del Panel Admin&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Resource&lt;/th&gt;&lt;th&gt;Navigation Group&lt;/th&gt;&lt;th&gt;Descripci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;UserResource&lt;/td&gt;&lt;td&gt;Sistema&lt;/td&gt;&lt;td&gt;CRUD de usuarios con filtros por rol&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;PostResource&lt;/td&gt;&lt;td&gt;Contenido&lt;/td&gt;&lt;td&gt;Blog/art&iacute;culos con traducciones tabs&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;PageResource&lt;/td&gt;&lt;td&gt;Contenido&lt;/td&gt;&lt;td&gt;P&aacute;ginas est&aacute;ticas con traducciones&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;CategoryResource&lt;/td&gt;&lt;td&gt;Contenido&lt;/td&gt;&lt;td&gt;Categor&iacute;as compartidas&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SlideResource&lt;/td&gt;&lt;td&gt;Media&lt;/td&gt;&lt;td&gt;Carruseles agrupados por zona&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SectionResource&lt;/td&gt;&lt;td&gt;Frontend&lt;/td&gt;&lt;td&gt;Secciones din&aacute;micas por zona&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SettingResource&lt;/td&gt;&lt;td&gt;Sistema&lt;/td&gt;&lt;td&gt;Configuraci&oacute;n key-value&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SentEmailResource&lt;/td&gt;&lt;td&gt;Sistema&lt;/td&gt;&lt;td&gt;Historial de emails enviados (solo lectura)&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;C&oacute;mo a&ntilde;adir un nuevo Resource&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan make:filament-resource NombreModelo --generate&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;El resource se crea en &lt;code&gt;app/Filament/Admin/Resources/&lt;/code&gt;. Edita el Navigation Group en el m&eacute;todo &lt;code&gt;getNavigationGroup()&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;Campos traducibles en Filament&lt;/h2&gt;&lt;p&gt;Los modelos con &lt;code&gt;HasTranslations&lt;/code&gt; tienen tabs por idioma en sus formularios usando el componente &lt;code&gt;Tabs&lt;/code&gt; de Filament.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;How the admin panel is structured, what resources it includes, how to access it and how to extend it with new resources.&quot;,
-                &quot;es&quot;: &quot;C&oacute;mo est&aacute; estructurado el panel admin, qu&eacute; recursos incluye, c&oacute;mo acceder y c&oacute;mo extenderlo con nuevos recursos.&quot;
-            },
+            &quot;title&quot;: &quot;Panel de administraci&oacute;n con Filament 5&quot;,
+            &quot;excerpt&quot;: &quot;C&oacute;mo est&aacute; estructurado el panel admin, qu&eacute; recursos incluye, c&oacute;mo acceder y c&oacute;mo extenderlo con nuevos recursos.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;Dos paneles separados&lt;/h2&gt;&lt;p&gt;El proyecto incluye dos paneles Filament con acceso independiente:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Panel Admin &lt;code&gt;/admin&lt;/code&gt;&lt;/strong&gt;: Solo para usuarios con rol &lt;code&gt;superadmin&lt;/code&gt; o &lt;code&gt;admin&lt;/code&gt; y &lt;code&gt;is_active &amp;#61; true&lt;/code&gt;. Gesti&oacute;n completa del sistema.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Panel Usuario &lt;code&gt;/panel&lt;/code&gt;&lt;/strong&gt;: Para cualquier usuario con &lt;code&gt;is_active &amp;#61; true&lt;/code&gt;. Solo puede editar su perfil y gestionar sus tokens API.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Recursos del Panel Admin&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Resource&lt;/th&gt;&lt;th&gt;Navigation Group&lt;/th&gt;&lt;th&gt;Descripci&oacute;n&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;UserResource&lt;/td&gt;&lt;td&gt;Sistema&lt;/td&gt;&lt;td&gt;CRUD de usuarios con filtros por rol&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;PostResource&lt;/td&gt;&lt;td&gt;Contenido&lt;/td&gt;&lt;td&gt;Blog/art&iacute;culos con traducciones tabs&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;PageResource&lt;/td&gt;&lt;td&gt;Contenido&lt;/td&gt;&lt;td&gt;P&aacute;ginas est&aacute;ticas con traducciones&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;CategoryResource&lt;/td&gt;&lt;td&gt;Contenido&lt;/td&gt;&lt;td&gt;Categor&iacute;as compartidas&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SlideResource&lt;/td&gt;&lt;td&gt;Media&lt;/td&gt;&lt;td&gt;Carruseles agrupados por zona&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SectionResource&lt;/td&gt;&lt;td&gt;Frontend&lt;/td&gt;&lt;td&gt;Secciones din&aacute;micas por zona&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SettingResource&lt;/td&gt;&lt;td&gt;Sistema&lt;/td&gt;&lt;td&gt;Configuraci&oacute;n key-value&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;SentEmailResource&lt;/td&gt;&lt;td&gt;Sistema&lt;/td&gt;&lt;td&gt;Historial de emails enviados (solo lectura)&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;C&oacute;mo a&ntilde;adir un nuevo Resource&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;php artisan make:filament-resource NombreModelo --generate&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;El resource se crea en &lt;code&gt;app/Filament/Admin/Resources/&lt;/code&gt;. Edita el Navigation Group en el m&eacute;todo &lt;code&gt;getNavigationGroup()&lt;/code&gt;.&lt;/p&gt;&lt;h2&gt;Campos traducibles en Filament&lt;/h2&gt;&lt;p&gt;Los modelos con &lt;code&gt;HasTranslations&lt;/code&gt; tienen tabs por idioma en sus formularios usando el componente &lt;code&gt;Tabs&lt;/code&gt; de Filament.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Filament 5 Admin Panel &mdash; Complete Guide&quot;,
-                &quot;es&quot;: &quot;Panel de administraci&oacute;n Filament 5 &mdash; Gu&iacute;a completa&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Admin panel usage guide: available resources, access, navigation groups and how to extend it.&quot;,
-                &quot;es&quot;: &quot;Gu&iacute;a de uso del panel admin: recursos disponibles, acceso, grupos de navegaci&oacute;n y c&oacute;mo extenderlo.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-10-23T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Panel de administraci&oacute;n Filament 5 &mdash; Gu&iacute;a completa&quot;,
+            &quot;seo_description&quot;: &quot;Gu&iacute;a de uso del panel admin: recursos disponibles, acceso, grupos de navegaci&oacute;n y c&oacute;mo extenderlo.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-04-13T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 2,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 1,
             &quot;slug&quot;: &quot;introduccion-skeleton-laravel-project&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Introduction to Skeleton Laravel Project&quot;,
-                &quot;es&quot;: &quot;Introducci&oacute;n al Skeleton Laravel Project&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;h2&gt;What is Skeleton Laravel Project?&lt;/h2&gt;&lt;p&gt;It is a base template for Laravel projects that already has all common features implemented: web and API authentication, admin panel, content system, translations, SEO, Docker and more.&lt;/p&gt;&lt;h2&gt;Default credentials (seeders)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Password&lt;/th&gt;&lt;th&gt;Role&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;admin@example.com&lt;/td&gt;&lt;td&gt;password&lt;/td&gt;&lt;td&gt;superadmin&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Quick start&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;cp .env.example .env\\nphp artisan project:install&lt;/code&gt;&lt;/pre&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;h2&gt;&iquest;Qu&eacute; es el Skeleton Laravel Project?&lt;/h2&gt;&lt;p&gt;Es una plantilla base para proyectos Laravel que ya tiene implementadas todas las funcionalidades comunes: autenticaci&oacute;n web y API, panel de administraci&oacute;n, sistema de contenido, traducciones, SEO, Docker y m&aacute;s. El objetivo es que puedas empezar un nuevo proyecto sin dedicar semanas a configuraci&oacute;n y boilerplate.&lt;/p&gt;&lt;h2&gt;&iquest;Qu&eacute; incluye?&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;PHP 8.5 + Laravel 13&lt;/strong&gt;: El stack m&aacute;s moderno, con typed properties, enums backed y return types en todos los m&eacute;todos.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Filament 5&lt;/strong&gt;: Dos paneles separados. &lt;code&gt;/admin&lt;/code&gt; para superadmin/admin y &lt;code&gt;/panel&lt;/code&gt; para usuarios registrados.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Autenticaci&oacute;n completa&lt;/strong&gt;: Web con Laravel Breeze y API con Sanctum. Roles: superadmin, admin, user.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Sistema de contenido&lt;/strong&gt;: Posts, Pages, Categor&iacute;as, Slides y Sections, todos traducibles ES/EN.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;API REST v1&lt;/strong&gt;: Endpoints p&uacute;blicos y autenticados, documentados con Scribe.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;SEO&lt;/strong&gt;: Meta tags, Open Graph, Twitter Cards, JSON-LD, sitemap XML y hreflang.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Docker&lt;/strong&gt;: Configuraci&oacute;n lista para desarrollo y producci&oacute;n.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Tests&lt;/strong&gt;: Feature tests para autenticaci&oacute;n, API y rutas web.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Credenciales por defecto (seeders)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Password&lt;/th&gt;&lt;th&gt;Rol&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;admin@example.com&lt;/td&gt;&lt;td&gt;password&lt;/td&gt;&lt;td&gt;superadmin&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;editor@example.com&lt;/td&gt;&lt;td&gt;password&lt;/td&gt;&lt;td&gt;admin&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Inicio r&aacute;pido&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;cp .env.example .env\\ncomposer install &amp;amp;&amp;amp; pnpm install\\nphp artisan project:install\\nphp artisan serve\\npnpm run dev&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;El comando &lt;code&gt;project:install&lt;/code&gt; genera la clave, crea el enlace de storage, ejecuta migraciones y seeders, todo con confirmaciones paso a paso.&lt;/p&gt;&lt;h2&gt;Estructura de directorios clave&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;app/\\n├── Enums/          # Role, ContentStatus, EmailStatus\\n├── Filament/       # Admin/ y Panel/ (Filament resources)\\n├── Http/\\n│   ├── Controllers/Api/V1/   # Controladores REST\\n│   ├── Controllers/Web/      # Controladores frontend\\n│   └── Requests/             # FormRequests validados\\n├── Models/         # User, Post, Page, Category, Slide, Section, Setting, SentEmail\\n├── Services/       # EmailService, SeoService, SettingService, SitemapService\\n└── Traits/         # HasSlug, HasStatus, HasSeo, BelongsToUser&lt;/code&gt;&lt;/pre&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;Everything you need to know to understand this skeleton, what it includes and how to get the most out of it from day one.&quot;,
-                &quot;es&quot;: &quot;Todo lo que necesitas saber para entender qu&eacute; es este skeleton, qu&eacute; incluye y c&oacute;mo sacarle partido desde el primer d&iacute;a.&quot;
-            },
-            &quot;image&quot;: &quot;posts/01KRDYR0S6VEGNRW0SF0E5Y8YV.png&quot;,
+            &quot;title&quot;: &quot;Introducci&oacute;n al Skeleton Laravel Project&quot;,
+            &quot;excerpt&quot;: &quot;Todo lo que necesitas saber para entender qu&eacute; es este skeleton, qu&eacute; incluye y c&oacute;mo sacarle partido desde el primer d&iacute;a.&quot;,
+            &quot;content&quot;: &quot;&lt;h2&gt;&iquest;Qu&eacute; es el Skeleton Laravel Project?&lt;/h2&gt;&lt;p&gt;Es una plantilla base para proyectos Laravel que ya tiene implementadas todas las funcionalidades comunes: autenticaci&oacute;n web y API, panel de administraci&oacute;n, sistema de contenido, traducciones, SEO, Docker y m&aacute;s. El objetivo es que puedas empezar un nuevo proyecto sin dedicar semanas a configuraci&oacute;n y boilerplate.&lt;/p&gt;&lt;h2&gt;&iquest;Qu&eacute; incluye?&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;PHP 8.5 &amp;#43; Laravel 13&lt;/strong&gt;: El stack m&aacute;s moderno, con typed properties, enums backed y return types en todos los m&eacute;todos.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Filament 5&lt;/strong&gt;: Dos paneles separados. &lt;code&gt;/admin&lt;/code&gt; para superadmin/admin y &lt;code&gt;/panel&lt;/code&gt; para usuarios registrados.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Autenticaci&oacute;n completa&lt;/strong&gt;: Web con Laravel Breeze y API con Sanctum. Roles: superadmin, admin, user.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Sistema de contenido&lt;/strong&gt;: Posts, Pages, Categor&iacute;as, Slides y Sections, todos traducibles ES/EN.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;API REST v1&lt;/strong&gt;: Endpoints p&uacute;blicos y autenticados, documentados con Scribe.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;SEO&lt;/strong&gt;: Meta tags, Open Graph, Twitter Cards, JSON-LD, sitemap XML y hreflang.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Docker&lt;/strong&gt;: Configuraci&oacute;n lista para desarrollo y producci&oacute;n.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Tests&lt;/strong&gt;: Feature tests para autenticaci&oacute;n, API y rutas web.&lt;/li&gt;&lt;/ul&gt;&lt;h2&gt;Credenciales por defecto (seeders)&lt;/h2&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Password&lt;/th&gt;&lt;th&gt;Rol&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;admin&amp;#64;example.com&lt;/td&gt;&lt;td&gt;password&lt;/td&gt;&lt;td&gt;superadmin&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;editor&amp;#64;example.com&lt;/td&gt;&lt;td&gt;password&lt;/td&gt;&lt;td&gt;admin&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;h2&gt;Inicio r&aacute;pido&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;cp .env.example .env\\ncomposer install &amp;amp;&amp;amp; pnpm install\\nphp artisan project:install\\nphp artisan serve\\npnpm run dev&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;El comando &lt;code&gt;project:install&lt;/code&gt; genera la clave, crea el enlace de storage, ejecuta migraciones y seeders, todo con confirmaciones paso a paso.&lt;/p&gt;&lt;h2&gt;Estructura de directorios clave&lt;/h2&gt;&lt;pre&gt;&lt;code&gt;app/\\n├── Enums/          # Role, ContentStatus, EmailStatus\\n├── Filament/       # Admin/ y Panel/ (Filament resources)\\n├── Http/\\n│   ├── Controllers/Api/V1/   # Controladores REST\\n│   ├── Controllers/Web/      # Controladores frontend\\n│   └── Requests/             # FormRequests validados\\n├── Models/         # User, Post, Page, Category, Slide, Section, Setting, SentEmail\\n├── Services/       # EmailService, SeoService, SettingService, SitemapService\\n└── Traits/         # HasSlug, HasStatus, HasSeo, BelongsToUser&lt;/code&gt;&lt;/pre&gt;&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Introduction to Skeleton Laravel Project&quot;,
-                &quot;es&quot;: &quot;Introducci&oacute;n al Skeleton Laravel Project&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Getting started guide: what it includes, structure, credentials and how to start the project.&quot;,
-                &quot;es&quot;: &quot;Gu&iacute;a de inicio al skeleton: qu&eacute; incluye, estructura, credenciales y c&oacute;mo arrancar el proyecto.&quot;
-            },
-            &quot;seo_keywords&quot;: {
-                &quot;en&quot;: null
-            },
-            &quot;published_at&quot;: &quot;2026-04-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-12T18:20:09.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
+            &quot;published_at&quot;: &quot;2026-10-21T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Introducci&oacute;n al Skeleton Laravel Project&quot;,
+            &quot;seo_description&quot;: &quot;Gu&iacute;a de inicio al skeleton: qu&eacute; incluye, estructura, credenciales y c&oacute;mo arrancar el proyecto.&quot;,
+            &quot;seo_keywords&quot;: null,
             &quot;categories&quot;: [
                 {
                     &quot;id&quot;: 2,
                     &quot;slug&quot;: &quot;desarrollo&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Development&quot;,
-                        &quot;es&quot;: &quot;Desarrollo&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 1,
-                        &quot;category_id&quot;: 2
-                    }
+                    &quot;name&quot;: &quot;Desarrollo&quot;
                 },
                 {
                     &quot;id&quot;: 1,
                     &quot;slug&quot;: &quot;documentacion&quot;,
-                    &quot;name&quot;: {
-                        &quot;en&quot;: &quot;Documentation&quot;,
-                        &quot;es&quot;: &quot;Documentaci&oacute;n&quot;
-                    },
-                    &quot;pivot&quot;: {
-                        &quot;post_id&quot;: 1,
-                        &quot;category_id&quot;: 1
-                    }
+                    &quot;name&quot;: &quot;Documentaci&oacute;n&quot;
                 }
-            ]
+            ],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         }
     ],
-    &quot;first_page_url&quot;: &quot;http://localhost:8000/api/v1/posts?page=1&quot;,
-    &quot;from&quot;: 1,
-    &quot;last_page&quot;: 1,
-    &quot;last_page_url&quot;: &quot;http://localhost:8000/api/v1/posts?page=1&quot;,
-    &quot;links&quot;: [
-        {
-            &quot;url&quot;: null,
-            &quot;label&quot;: &quot;&amp;laquo; Anterior&quot;,
-            &quot;page&quot;: null,
-            &quot;active&quot;: false
-        },
-        {
-            &quot;url&quot;: &quot;http://localhost:8000/api/v1/posts?page=1&quot;,
-            &quot;label&quot;: &quot;1&quot;,
-            &quot;page&quot;: 1,
-            &quot;active&quot;: true
-        },
-        {
-            &quot;url&quot;: null,
-            &quot;label&quot;: &quot;Siguiente &amp;raquo;&quot;,
-            &quot;page&quot;: null,
-            &quot;active&quot;: false
-        }
-    ],
-    &quot;next_page_url&quot;: null,
-    &quot;path&quot;: &quot;http://localhost:8000/api/v1/posts&quot;,
-    &quot;per_page&quot;: 12,
-    &quot;prev_page_url&quot;: null,
-    &quot;to&quot;: 10,
-    &quot;total&quot;: 10
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 12,
+        &quot;total&quot;: 10,
+        &quot;last_page&quot;: 1
+    }
 }</code>
  </pre>
     </span>
@@ -2124,14 +1813,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/v1/posts/2" \
+    --get "http://localhost:8000/api/v1/posts/3" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/posts/2"
+    "http://localhost:8000/api/v1/posts/3"
 );
 
 const headers = {
@@ -2158,17 +1847,22 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 52
+x-ratelimit-remaining: 58
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;No query results for model [App\\Models\\Post].&quot;
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
 }</code>
  </pre>
     </span>
@@ -2251,10 +1945,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="slug"                data-endpoint="GETapi-v1-posts--slug-"
-               value="2"
+               value="3"
                data-component="url">
     <br>
-<p>The slug of the post. Example: <code>2</code></p>
+<p>The slug of the post. Example: <code>3</code></p>
             </div>
                     </form>
 
@@ -2309,336 +2003,181 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 51
+x-ratelimit-remaining: 57
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;current_page&quot;: 1,
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
     &quot;data&quot;: [
         {
             &quot;id&quot;: 1,
-            &quot;slug&quot;: &quot;sobre-nosotros&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;About Us&quot;,
-                &quot;es&quot;: &quot;Sobre Nosotros&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;We are a passionate team.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Somos un equipo apasionado.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;Meet our team.&quot;,
-                &quot;es&quot;: &quot;Conoce nuestro equipo.&quot;
-            },
-            &quot;image&quot;: &quot;pages/01KRDYQ637RZ8E1XWPBZPV0MNT.png&quot;,
+            &quot;slug&quot;: &quot;services&quot;,
+            &quot;title&quot;: &quot;Servicios&quot;,
+            &quot;excerpt&quot;: &quot;Servicios de desarrollo web, APIs y arquitectura cloud.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Nuestros servicios de desarrollo web y consultor&iacute;a tecnol&oacute;gica.&lt;/p&gt;&quot;,
+            &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: null
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: null
-            },
-            &quot;seo_keywords&quot;: {
-                &quot;en&quot;: null
-            },
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-12T11:21:25.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: null,
+            &quot;seo_description&quot;: &quot;Descubre nuestros servicios profesionales de desarrollo con Laravel, arquitecturas escalables y consultor&iacute;a t&eacute;cnica.&quot;,
+            &quot;seo_keywords&quot;: null,
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 2,
-            &quot;slug&quot;: &quot;servicios&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Services&quot;,
-                &quot;es&quot;: &quot;Servicios&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Our services.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Nuestros servicios.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;slug&quot;: &quot;team&quot;,
+            &quot;title&quot;: &quot;Equipo&quot;,
+            &quot;excerpt&quot;: &quot;Ingenieros y especialistas en desarrollo web full-stack.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Nuestro equipo de ingenier&iacute;a y dise&ntilde;o.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
             &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;seo_description&quot;: &quot;Equipo multidisciplinar de especialistas en ingenier&iacute;a de software, UX y despliegue continuo.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 3,
-            &quot;slug&quot;: &quot;equipo&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Team&quot;,
-                &quot;es&quot;: &quot;Equipo&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Our team.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Nuestro equipo.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;slug&quot;: &quot;faq&quot;,
+            &quot;title&quot;: &quot;Preguntas Frecuentes&quot;,
+            &quot;excerpt&quot;: &quot;Resuelve tus dudas frecuentes sobre instalaci&oacute;n y uso.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Respuestas a las preguntas m&aacute;s frecuentes sobre la plataforma.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
             &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;seo_description&quot;: &quot;Preguntas frecuentes y respuestas detalladas sobre la configuraci&oacute;n, despliegue y uso de Skeleton Laravel Project.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 4,
-            &quot;slug&quot;: &quot;faq&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;FAQ&quot;,
-                &quot;es&quot;: &quot;Preguntas Frecuentes&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;FAQ.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Preguntas frecuentes.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;slug&quot;: &quot;portfolio&quot;,
+            &quot;title&quot;: &quot;Portfolio&quot;,
+            &quot;excerpt&quot;: &quot;Proyectos y soluciones tecnol&oacute;gicas desarrolladas.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Nuestros proyectos y casos de &eacute;xito destacados.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
             &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;seo_description&quot;: &quot;Explora nuestro portfolio de proyectos web, intranets empresariales y plataformas SaaS construidas con Laravel.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 5,
-            &quot;slug&quot;: &quot;portfolio&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Portfolio&quot;,
-                &quot;es&quot;: &quot;Portfolio&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Our work.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Nuestros trabajos.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;slug&quot;: &quot;clients&quot;,
+            &quot;title&quot;: &quot;Clientes&quot;,
+            &quot;excerpt&quot;: &quot;Organizaciones que conf&iacute;an en nuestra tecnolog&iacute;a.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Empresas y organizaciones que conf&iacute;an en nuestras soluciones.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: true,
-            &quot;user_id&quot;: 1,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
             &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;seo_description&quot;: &quot;Conoce las empresas y clientes que utilizan nuestras soluciones basadas en Laravel en entornos de producci&oacute;n.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 6,
-            &quot;slug&quot;: &quot;clientes&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Clients&quot;,
-                &quot;es&quot;: &quot;Clientes&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Our clients.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Nuestros clientes.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;slug&quot;: &quot;testimonials&quot;,
+            &quot;title&quot;: &quot;Testimonios&quot;,
+            &quot;excerpt&quot;: &quot;Opiniones y experiencias reales de nuestros usuarios.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Lo que opinan nuestros clientes y usuarios sobre el proyecto.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
             &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;seo_description&quot;: &quot;Lee los testimonios y valoraciones de equipos de desarrollo que han adoptado Skeleton Laravel Project.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
-            &quot;id&quot;: 7,
-            &quot;slug&quot;: &quot;testimonios&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Testimonials&quot;,
-                &quot;es&quot;: &quot;Testimonios&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;What they say.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Lo que dicen de nosotros.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;id&quot;: 9,
+            &quot;slug&quot;: &quot;terms&quot;,
+            &quot;title&quot;: &quot;T&eacute;rminos y Condiciones&quot;,
+            &quot;excerpt&quot;: &quot;Condiciones generales de uso del sitio web.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;T&eacute;rminos legales y condiciones de uso de la plataforma.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
             &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;seo_description&quot;: &quot;Consulta los t&eacute;rminos y condiciones legales de uso de los servicios y contenidos de Skeleton Laravel Project.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 10,
-            &quot;slug&quot;: &quot;terminos&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Terms&quot;,
-                &quot;es&quot;: &quot;T&eacute;rminos&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Legal terms.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;T&eacute;rminos legales.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: null,
+            &quot;slug&quot;: &quot;privacy&quot;,
+            &quot;title&quot;: &quot;Pol&iacute;tica de Privacidad&quot;,
+            &quot;excerpt&quot;: &quot;Pol&iacute;tica de privacidad y protecci&oacute;n de datos personales del sitio.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Aqu&iacute; se detalla la pol&iacute;tica de privacidad del sitio. Ed&iacute;tala desde el panel de administraci&oacute;n.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: null,
-            &quot;seo_description&quot;: null,
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Pol&iacute;tica de Privacidad&quot;,
+            &quot;seo_description&quot;: &quot;Consulta nuestra pol&iacute;tica de privacidad, tratamiento de datos personales y derechos RGPD en Skeleton Laravel Project.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         },
         {
             &quot;id&quot;: 11,
-            &quot;slug&quot;: &quot;politica-privacidad&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Privacy Policy&quot;,
-                &quot;es&quot;: &quot;Pol&iacute;tica de Privacidad&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Here you will find the privacy policy of this site. Edit it from the administration panel.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Aqu&iacute; se detalla la pol&iacute;tica de privacidad del sitio. Ed&iacute;tala desde el panel de administraci&oacute;n.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;Site privacy policy.&quot;,
-                &quot;es&quot;: &quot;Pol&iacute;tica de privacidad del sitio.&quot;
-            },
+            &quot;slug&quot;: &quot;cookies&quot;,
+            &quot;title&quot;: &quot;Pol&iacute;tica de Cookies&quot;,
+            &quot;excerpt&quot;: &quot;Informaci&oacute;n sobre el uso de cookies t&eacute;cnicas y anal&iacute;ticas en el sitio.&quot;,
+            &quot;content&quot;: &quot;&lt;p&gt;Aqu&iacute; se detalla la pol&iacute;tica de cookies del sitio. Ed&iacute;tala desde el panel de administraci&oacute;n.&lt;/p&gt;&quot;,
             &quot;image&quot;: null,
+            &quot;image_url&quot;: null,
             &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Privacy Policy&quot;,
-                &quot;es&quot;: &quot;Pol&iacute;tica de Privacidad&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Read our privacy policy.&quot;,
-                &quot;es&quot;: &quot;Consulta nuestra pol&iacute;tica de privacidad.&quot;
-            },
+            &quot;published_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;seo_title&quot;: &quot;Pol&iacute;tica de Cookies&quot;,
+            &quot;seo_description&quot;: &quot;Consulta nuestra pol&iacute;tica de cookies para conocer qu&eacute; cookies t&eacute;cnicas y de sesi&oacute;n utilizamos en el sitio web.&quot;,
             &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
-        },
-        {
-            &quot;id&quot;: 12,
-            &quot;slug&quot;: &quot;politica-cookies&quot;,
-            &quot;title&quot;: {
-                &quot;en&quot;: &quot;Cookies Policy&quot;,
-                &quot;es&quot;: &quot;Pol&iacute;tica de Cookies&quot;
-            },
-            &quot;content&quot;: {
-                &quot;en&quot;: &quot;&lt;p&gt;Here you will find the cookies policy of this site. Edit it from the administration panel.&lt;/p&gt;&quot;,
-                &quot;es&quot;: &quot;&lt;p&gt;Aqu&iacute; se detalla la pol&iacute;tica de cookies del sitio. Ed&iacute;tala desde el panel de administraci&oacute;n.&lt;/p&gt;&quot;
-            },
-            &quot;excerpt&quot;: {
-                &quot;en&quot;: &quot;Site cookies policy.&quot;,
-                &quot;es&quot;: &quot;Pol&iacute;tica de cookies del sitio.&quot;
-            },
-            &quot;image&quot;: null,
-            &quot;status&quot;: &quot;published&quot;,
-            &quot;is_active&quot;: true,
-            &quot;featured&quot;: false,
-            &quot;user_id&quot;: 1,
-            &quot;seo_title&quot;: {
-                &quot;en&quot;: &quot;Cookies Policy&quot;,
-                &quot;es&quot;: &quot;Pol&iacute;tica de Cookies&quot;
-            },
-            &quot;seo_description&quot;: {
-                &quot;en&quot;: &quot;Read our cookies policy.&quot;,
-                &quot;es&quot;: &quot;Consulta nuestra pol&iacute;tica de cookies.&quot;
-            },
-            &quot;seo_keywords&quot;: null,
-            &quot;published_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;created_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;updated_at&quot;: &quot;2026-05-11T21:42:53.000000Z&quot;,
-            &quot;deleted_at&quot;: null,
-            &quot;categories&quot;: []
+            &quot;categories&quot;: [],
+            &quot;created_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-20T18:06:36.000000Z&quot;
         }
     ],
-    &quot;first_page_url&quot;: &quot;http://localhost:8000/api/v1/pages?page=1&quot;,
-    &quot;from&quot;: 1,
-    &quot;last_page&quot;: 1,
-    &quot;last_page_url&quot;: &quot;http://localhost:8000/api/v1/pages?page=1&quot;,
-    &quot;links&quot;: [
-        {
-            &quot;url&quot;: null,
-            &quot;label&quot;: &quot;&amp;laquo; Anterior&quot;,
-            &quot;page&quot;: null,
-            &quot;active&quot;: false
-        },
-        {
-            &quot;url&quot;: &quot;http://localhost:8000/api/v1/pages?page=1&quot;,
-            &quot;label&quot;: &quot;1&quot;,
-            &quot;page&quot;: 1,
-            &quot;active&quot;: true
-        },
-        {
-            &quot;url&quot;: null,
-            &quot;label&quot;: &quot;Siguiente &amp;raquo;&quot;,
-            &quot;page&quot;: null,
-            &quot;active&quot;: false
-        }
-    ],
-    &quot;next_page_url&quot;: null,
-    &quot;path&quot;: &quot;http://localhost:8000/api/v1/pages&quot;,
-    &quot;per_page&quot;: 12,
-    &quot;prev_page_url&quot;: null,
-    &quot;to&quot;: 10,
-    &quot;total&quot;: 10
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 12,
+        &quot;total&quot;: 9,
+        &quot;last_page&quot;: 1
+    }
 }</code>
  </pre>
     </span>
@@ -2728,14 +2267,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/v1/pages/2" \
+    --get "http://localhost:8000/api/v1/pages/5" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/pages/2"
+    "http://localhost:8000/api/v1/pages/5"
 );
 
 const headers = {
@@ -2762,17 +2301,22 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 50
+x-ratelimit-remaining: 56
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;No query results for model [App\\Models\\Page].&quot;
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
 }</code>
  </pre>
     </span>
@@ -2855,10 +2399,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="slug"                data-endpoint="GETapi-v1-pages--slug-"
-               value="2"
+               value="5"
                data-component="url">
     <br>
-<p>The slug of the page. Example: <code>2</code></p>
+<p>The slug of the page. Example: <code>5</code></p>
             </div>
                     </form>
 
@@ -2881,6 +2425,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "http://localhost:8000/api/v1/user/tokens" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -2891,6 +2436,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -2915,14 +2461,19 @@ fetch(url, {
 content-type: application/json
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
-x-xss-protection: 1; mode=block
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=()
-access-control-allow-origin: *
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+content-security-policy-report-only: default-src &#039;self&#039;; base-uri &#039;self&#039;; object-src &#039;none&#039;; frame-ancestors &#039;self&#039;; img-src &#039;self&#039; data: blob:; font-src &#039;self&#039; data:; style-src &#039;self&#039; &#039;unsafe-inline&#039;; script-src &#039;self&#039; &#039;unsafe-inline&#039; &#039;unsafe-eval&#039;; frame-src &#039;self&#039;; connect-src &#039;self&#039;
+access-control-allow-origin: http://localhost:8000
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Unauthenticated.&quot;
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Autenticaci&oacute;n requerida.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
 }</code>
  </pre>
     </span>
@@ -2974,6 +2525,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-user-tokens"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
  &nbsp;
@@ -2999,7 +2562,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         </form>
 
-                    <h2 id="tokens-de-api-POSTapi-v1-user-tokens">Crea un nuevo token de API para el usuario autenticado.</h2>
+                    <h2 id="tokens-de-api-POSTapi-v1-user-tokens">Crea un nuevo token de API con alcances acotados para el usuario autenticado.</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -3014,10 +2577,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "http://localhost:8000/api/v1/user/tokens" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"name\": \"b\"
+    \"name\": \"b\",
+    \"abilities\": [
+        \"content:read\"
+    ]
 }"
 </code></pre></div>
 
@@ -3028,12 +2595,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
 
 let body = {
-    "name": "b"
+    "name": "b",
+    "abilities": [
+        "content:read"
+    ]
 };
 
 fetch(url, {
@@ -3094,6 +2665,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-user-tokens"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
  &nbsp;
@@ -3128,7 +2711,23 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="b"
                data-component="body">
     <br>
-<p>Must not be greater than 255 characters. Example: <code>b</code></p>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>abilities</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="abilities[0]"                data-endpoint="POSTapi-v1-user-tokens"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="abilities[1]"                data-endpoint="POSTapi-v1-user-tokens"
+               data-component="body">
+    <br>
+
+Must be one of:
+<ul style="list-style-type: square;"><li><code>content:read</code></li> <li><code>profile:read</code></li></ul>
         </div>
         </form>
 
@@ -3138,7 +2737,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Solo se puede eliminar un token propio, no de otros usuarios.</p>
+<p>Devuelve 204 No Content si se eliminó o 404 si no pertenece al usuario.</p>
 
 <span id="example-requests-DELETEapi-v1-user-tokens--tokenId-">
 <blockquote>Example request:</blockquote>
@@ -3146,17 +2745,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/v1/user/tokens/architecto" \
+    "http://localhost:8000/api/v1/user/tokens/564" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/user/tokens/architecto"
+    "http://localhost:8000/api/v1/user/tokens/564"
 );
 
 const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -3219,6 +2820,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEapi-v1-user-tokens--tokenId-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
  &nbsp;
@@ -3250,10 +2863,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="tokenId"                data-endpoint="DELETEapi-v1-user-tokens--tokenId-"
-               value="architecto"
+               value="564"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Example: <code>564</code></p>
             </div>
                     </form>
 

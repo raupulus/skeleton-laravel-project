@@ -1,6 +1,6 @@
 # 🧩 Cómo usar esta plantilla
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 Plantilla para documentar una **API externa de terceros** en `docs/apis/`. Nace de la experiencia
 documentando AEMET OpenData, donde se descubrió que **la especificación oficial no describía
@@ -145,3 +145,7 @@ de detectar que te has dejado alguno.
 | Inventar TTL de caché | Los metadatos de cada producto traen la periodicidad real. Úsala |
 | Suponer el caso de uso | Prioricé por un negocio que había deducido del repo, y era falso. Pregunta o cubre todo |
 | Fiarse de un campo `total` | El JSON de canales RSS declaraba `total: 800`; eran 41 |
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

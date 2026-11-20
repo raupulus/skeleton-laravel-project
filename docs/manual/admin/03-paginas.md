@@ -1,6 +1,6 @@
 # Manual del Administrador — Gestión de Páginas
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -150,3 +150,7 @@ La eliminación usa borrado lógico (soft delete). La página se oculta pero no 
 
 **¿Para qué sirve el campo «Destacado»?**
 Permite marcar páginas importantes que el frontend puede mostrar en posiciones privilegiadas, como carruseles o secciones especiales de la página principal.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

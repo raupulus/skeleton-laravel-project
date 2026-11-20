@@ -1,6 +1,6 @@
 # Manual del Usuario — Páginas de Contenido
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -56,3 +56,7 @@ Algunos ejemplos de páginas que puedes encontrar en la plataforma:
 - Información del producto
 - [Política de Privacidad](/pages/politica-privacidad)
 - [Política de Cookies](/pages/politica-cookies)
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

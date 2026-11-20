@@ -1,6 +1,6 @@
 # Manifiesto de fuentes originales — <NOMBRE DE LA API>
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > [!WARNING]
 > **Este es el ÚNICO archivo de `src/` escrito por nosotros.** Todo lo demás son documentos
@@ -40,3 +40,7 @@ Las fuentes son una **foto del `<fecha>`**. <Dónde anuncia el proveedor sus cam
 1. Vuelve a descargar los archivos afectados a la misma ruta.
 2. Actualiza la **fecha de captura** de la cabecera de este manifiesto.
 3. Revisa si la documentación derivada sigue siendo correcta y actualiza su fecha de verificación.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

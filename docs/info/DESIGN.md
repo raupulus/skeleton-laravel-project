@@ -1,26 +1,32 @@
 # Guía y Especificación de Diseño (DESIGN.md)
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
-> Especificación técnica sobre arquitectura visual, maquetación, tipografía y esquema de color basado en Tailwind CSS v4.
+> Especificación técnica sobre arquitectura visual, maquetación, tipografía autoalojada y esquema de color basado en Tailwind CSS v4.
 
 ---
 
 ## 1. Fundamentos y Filosofía Visual
 
-El proyecto implementa un diseño corporativo, minimalista, limpio y moderno. La interfaz pública prioriza la legibilidad, la velocidad de carga y la accesibilidad (WCAG 2.1 AA), evitando artificios visuales innecesarios.
+El proyecto implementa un diseño corporativo, minimalista, limpio y moderno. La interfaz pública prioriza la legibilidad, la velocidad de carga y la accesibilidad (**WCAG 2.2 AA**), evitando artificios visuales innecesarios.
 
-El diseño sigue una estrategia **mobile-first** estricta, asegurando que todos los componentes y plantillas se visualicen de manera óptima en pantallas pequeñas antes de escalar hacia resoluciones intermedias y de escritorio.
+El diseño sigue una estrategia **mobile-first** estricta, asegurando `0px` de desplazamiento horizontal desde `320px` (WCAG 1.4.10 Reflow) hasta escritorio (`1440px`), con altura completa `min-h-dvh`, contención de scroll en `<dialog:modal>` y estilos de impresión `@media print`.
 
 ---
 
 ## 2. Stack de Estilos: Tailwind CSS v4
 
-La aplicación utiliza la versión 4 de Tailwind CSS, configurada mediante la directiva `@theme` en `resources/css/app.css`:
+La aplicación utiliza la versión 4 de Tailwind CSS, configurada mediante `@import "tailwindcss" source(none)` en `resources/css/app.css` escaneando únicamente vistas públicas y `resources/js` (excluyendo vistas Filament y vendor para minimizar el bundle CSS y evitar reglas `dark:` huérfanas). Se declara `color-scheme: light`, foco de alto contraste (`:focus-visible`) y reglas `.prose` adaptadas a móvil (`max-width: min(65ch, 100%)`, `overflow-wrap: anywhere`, tablas y bloques `pre` desplazables horizontalmente).
 
 ```css
-@import "tailwindcss";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
+@import "tailwindcss" source(none);
+/* @source limitado a vistas públicas, paginación publicada y JS */
 @plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
 
 @theme {
     --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
@@ -28,7 +34,7 @@ La aplicación utiliza la versión 4 de Tailwind CSS, configurada mediante la di
     --color-primary-dark: #4338ca;
     --color-dark: #111827;
     --color-surface: #ffffff;
-    --color-muted: #6b7280;
+    --color-muted: #4b5563;
 }
 ```
 
@@ -57,7 +63,7 @@ La aplicación utiliza la versión 4 de Tailwind CSS, configurada mediante la di
 
 ## 4. Tipografía y Escalas de Texto
 
-La fuente oficial del proyecto es **Figtree**, optimizada para interfaces web mediante Bunny Fonts:
+La fuente oficial del proyecto es **Figtree** (pesos `400`, `500`, `600`, `700`), **autoalojada localmente** mediante `@fontsource/figtree` y empaquetada por Vite en `public/build/assets/` (`font-display: swap`, cero peticiones a CDN externos).
 
 - **H1 (Títulos de Página)**: `text-3xl md:text-5xl font-bold tracking-tight text-gray-900`
 - **H2 (Títulos de Sección)**: `text-2xl md:text-3xl font-bold text-gray-900`
@@ -72,8 +78,8 @@ La fuente oficial del proyecto es **Figtree**, optimizada para interfaces web me
 Las vistas públicas se estructuran bajo el layout `resources/views/layouts/app.blade.php`:
 
 1. **Header / Barra de navegación (`layouts/navbar.blade.php`)**:
-   - Altura estándar `h-16`, fijada con borde inferior sutil (`border-b border-gray-100 bg-white`).
-   - Logotipo a la izquierda, enlaces centrales, acciones de autenticación y selector de idioma a la derecha.
+   - Envuelta en `<header>` semántico, altura `h-16`, borde `border-b border-gray-200 bg-white` y conmutación escritorio/móvil en breakpoint `lg:` (`1024px`) para evitar rotura o desbordamiento entre `640px` y `960px`.
+   - Logotipo a la izquierda, enlaces centrales, enlace directo a `/admin` para administradores activos, acciones de autenticación y selector de idioma con objetivos táctiles `≥ 44×44px`.
 2. **Contenedor Principal (`main`)**:
    - `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` para vistas generales o `max-w-4xl mx-auto` para lectura de artículos y formularios.
    - Espaciado vertical estándar mediante `py-8` o `py-12`.
@@ -90,3 +96,7 @@ Las vistas públicas se estructuran bajo el layout `resources/views/layouts/app.
 - **Formularios**: Todo input debe contar con `rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500`.
 
 > ⚠️ **Prohibición de estilos manuales**: Consulte el catálogo de componentes en [COMPONENTS.md](COMPONENTS.md). Está expresamente prohibido maquetar botones, modales o inputs manuales con clases Tailwind si ya existe el componente Blade correspondiente (`<x-primary-button>`, `<x-secondary-button>`, `<x-text-input>`, etc.).
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

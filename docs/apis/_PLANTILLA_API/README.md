@@ -1,6 +1,6 @@
 # <ICONO> <NOMBRE DE LA API> — Referencia técnica
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 <Una frase: qué es esta API y de quién.>
 
@@ -94,3 +94,7 @@ Van en `.env` (`<NOMBRE_EN_ENV>`). En documentación se cita la variable, jamás
 
 <De 3 a 5 puntos. Lo que evitaría un fallo a quien vaya a integrar esto por primera vez.
 Si no hay nada verificado todavía, escribe eso y no rellenes con generalidades.>
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

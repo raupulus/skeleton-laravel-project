@@ -1,6 +1,6 @@
 # Módulo: Usuarios
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Gestión de cuentas de usuario con sistema de roles, autenticación web y API, y control de acceso a los paneles Filament.
 
@@ -134,3 +134,7 @@ El `UserSeeder` crea:
 - 10 usuarios adicionales con rol `user`
 
 Es idempotente (usa `firstOrCreate`).
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

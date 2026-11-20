@@ -1,6 +1,6 @@
 # Módulo: Posts (Blog)
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Sistema de blog con artículos traducibles (es/en), categorías, campos SEO, estados de publicación y asignación automática de autor.
 
@@ -117,3 +117,7 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 ## Datos de ejemplo (Seeder)
 
 El `PostSeeder` crea 10 posts con traducciones es/en (8 publicados, 2 borradores). Es idempotente.
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

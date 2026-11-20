@@ -1,6 +1,6 @@
 # Documentación técnica de módulos
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 Este directorio contiene la documentación técnica viva y detallada de cada módulo implementado en la plataforma. Cada archivo describe el objetivo, la arquitectura, los archivos involucrados, los campos, las relaciones, qué es editable desde el panel y el comportamiento de un módulo concreto.
 
@@ -46,11 +46,15 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 | [Panel Admin Filament](panel-admin.md) | `panel-admin.md` | Panel de administración con todos los Resources |
 | [Panel Usuario Filament](panel-usuario.md) | `panel-usuario.md` | Panel de usuario con perfil y tokens API |
 | [API REST](api-rest.md) | `api-rest.md` | Endpoints públicos y autenticados de la API v1 |
-| [Integración de APIs](apis/README.md) | `apis/README.md` | Arquitectura de consumo de APIs externas |
+| [Integración de APIs](apis/README.md) | `apis/README.md` | Arquitectura de consumo de APIs externas ([Google reCAPTCHA v3](apis/recaptcha.md)) |
 | [Frontend público](frontend.md) | `frontend.md` | Vistas Blade, layout, componentes y páginas públicas |
-| [Traits](traits.md) | `traits.md` | Traits reutilizables: HasSlug, HasStatus, HasSeo, BelongsToUser |
-| [Enums](enums.md) | `enums.md` | Enums PHP: Role, ContentStatus, EmailStatus |
-| [Comandos Artisan](commands.md) | `commands.md` | Comandos personalizados: project:install, project:clear, project:dummy, sitemap:generate, manual:generate-pdf |
-| [Acciones Admin](acciones-admin.md) | `acciones-admin.md` | Acciones del panel admin (Sitemap, Caché, Logs) |
+| [Traits](traits.md) | `traits.md` | Traits reutilizables: `HasSlug`, `HasStatus`, `HasSeo`, `BelongsToUser`, `CleansUpStorageFiles`, `InvalidatesAdminDashboardCache`, `SanitizesHtmlContent` |
+| [Enums](enums.md) | `enums.md` | Enums PHP: `Role`, `ContentStatus`, `EmailStatus`, `SettingType`, `TokenAbility` |
+| [Comandos Artisan](commands.md) | `commands.md` | Comandos personalizados: `project:install`, `project:clear`, `project:dummy`, `sitemap:generate`, `llms:generate`, `manual:generate-pdf` |
+| [Acciones Admin](acciones-admin.md) | `acciones-admin.md` | Acciones del panel admin (Sitemap, llms.txt, Caché, Logs) |
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20
 
 

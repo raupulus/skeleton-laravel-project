@@ -1,6 +1,6 @@
 # Manual del Usuario — Introducción
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Bienvenido a la plataforma
 
@@ -58,3 +58,7 @@ Puedes cambiar el idioma en cualquier momento utilizando el selector de idioma d
 7. [Cambio de idioma](07-cambio-idioma.md)
 8. [Páginas legales](08-paginas-legales.md)
 9. [API REST](09-api.md)
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

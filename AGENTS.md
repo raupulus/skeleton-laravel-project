@@ -200,6 +200,7 @@ La documentación de cada módulo se encuentra en `docs/info/`. **Es obligatorio
 | [DESIGN.md](docs/info/DESIGN.md) | Especificación de diseño, esquema Tailwind CSS v4 y layout |
 | [commands.md](docs/info/commands.md) | Especificación completa de comandos Artisan personalizados |
 | [apis/README.md](docs/info/apis/README.md) | Arquitectura y consumo de APIs externas en la aplicación |
+| [apis/recaptcha.md](docs/info/apis/recaptcha.md) | Integración servidor a servidor de Google reCAPTCHA v3 |
 | [usuarios.md](docs/info/usuarios.md) | Gestión de usuarios, roles y autenticación |
 | [posts.md](docs/info/posts.md) | Sistema de blog con artículos traducibles |
 | [paginas.md](docs/info/paginas.md) | Páginas de contenido estático/dinámico |
@@ -218,9 +219,9 @@ La documentación de cada módulo se encuentra en `docs/info/`. **Es obligatorio
 | [panel-usuario.md](docs/info/panel-usuario.md) | Panel de usuario con perfil y tokens API |
 | [api-rest.md](docs/info/api-rest.md) | Endpoints públicos y autenticados de la API v1 |
 | [frontend.md](docs/info/frontend.md) | Vistas Blade, layout, componentes y páginas |
-| [traits.md](docs/info/traits.md) | HasSlug, HasStatus, HasSeo, BelongsToUser |
-| [enums.md](docs/info/enums.md) | Role, ContentStatus, EmailStatus |
-| [acciones-admin.md](docs/info/acciones-admin.md) | Acciones del panel admin (Sitemap, Caché, Logs) |
+| [traits.md](docs/info/traits.md) | HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent |
+| [enums.md](docs/info/enums.md) | Role, ContentStatus, EmailStatus, SettingType, TokenAbility |
+| [acciones-admin.md](docs/info/acciones-admin.md) | Acciones del panel admin (Sitemap, llms.txt, Caché, Logs) |
 
 
 ---
@@ -233,35 +234,37 @@ La documentación de cada módulo se encuentra en `docs/info/`. **Es obligatorio
 skeleton-laravel-project/
 ├── .agents/                      # Configuración centralizada de agentes y automatizaciones
 ├── .claude -> .agents            # Enlace simbólico a .agents
-├── .github -> .agents            # Enlace simbólico a .agents
 ├── CLAUDE.md -> AGENTS.md        # Enlace simbólico a AGENTS.md
 ├── AGENTS.md                     # Directrices maestras del proyecto
 ├── README.md                     # Documentación de instalación y despliegue
 ├── app/
-│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateManualPdf
-│   ├── Enums/                    # Role (superadmin, admin, user), ContentStatus, EmailStatus
+│   ├── Actions/                  # CreateUserTokenAction, ResolveLogFileAction
+│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt, GenerateManualPdf
+│   ├── Enums/                    # Role, ContentStatus, EmailStatus, SettingType, TokenAbility
 │   ├── Filament/
 │   │   ├── Admin/                # Panel Admin (/admin): Resources, Pages, Widgets
-│   │   │   ├── Pages/            # ClearCache, RegenerateSitemap, ViewLogs
+│   │   │   ├── Pages/            # ClearCache, RegenerateSitemap, RegenerateLlmsTxt, ViewLogs
 │   │   │   ├── Resources/        # User, Post, Page, Category, Slide, Section, Setting, SentEmail
 │   │   │   └── Widgets/          # StatsOverviewWidget, PostsChartWidget, LatestEmailsWidget, LogDownloadWidget
-│   │   ├── Components/           # ImageCropField (helper de imágenes con croppers estándar)
+│   │   ├── Components/           # ImageCropField, ContentFormComponents
 │   │   └── Panel/                # Panel Usuario (/panel): EditProfile, ApiTokens, WelcomeWidget
-│   ├── Helpers/                  # helpers.php (setting, media_url, storage_image, format_date)
+│   ├── Helpers/                  # helpers.php (setting, media_url, media_thumb_url, storage_image, format_date)
 │   ├── Http/
-│   │   ├── Controllers/          # Controladores Web, Auth y API v1
+│   │   ├── Controllers/          # Controladores Web (incl. RobotsController), Auth y API v1
 │   │   ├── Middleware/           # SetLocale, SecurityHeaders
-│   │   └── Requests/             # FormRequests (ContactRequest, LoginRequest, Api/V1/Auth/*)
+│   │   └── Requests/             # FormRequests Web, Auth y Api/V1
+│   ├── Jobs/                     # SendTrackedEmailJob
 │   ├── Mail/                     # ContactMail, WelcomeMail, GenericMail
 │   ├── Models/                   # User, Post, Page, Category, Slide, Section, Setting, SentEmail
 │   ├── Policies/                 # Políticas de autorización por modelo
 │   ├── Providers/
 │   │   └── Filament/             # AdminPanelProvider (/admin), PanelUserProvider (/panel)
 │   ├── Rules/                    # Reglas de validación personalizadas (Recaptcha)
-│   ├── Services/                 # EmailService, SeoService, SettingService, SitemapService
-│   └── Traits/                   # HasSlug, HasStatus, HasSeo, BelongsToUser
+│   ├── Services/                 # EmailService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, ManualPdfService, SeoService, SettingService, SitemapService
+│   ├── Support/                  # ApiResponse
+│   └── Traits/                   # HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
 ├── bootstrap/                    # Arranque del framework y configuración de proveedores
-├── config/                       # Archivos de configuración (app, database, locales, services, scribe, etc.)
+├── config/                       # Archivos de configuración (app, database, locales, trustedproxy, services, scribe, etc.)
 ├── database/
 │   ├── factories/                # Factorías de modelos para tests
 │   ├── migrations/               # Migraciones comentadas de PostgreSQL
@@ -276,13 +279,13 @@ skeleton-laravel-project/
 │   └── planning/                 # Historial de planificación y dudas/ (gitignored)
 │       └── dudas/                # Registro de dudas y decisiones técnicas
 ├── lang/                         # Archivos de idioma es/, en/ y lang/es.json
-├── public/                       # Punto de entrada público index.php, imágenes, logos y storage/
+├── public/                       # Punto de entrada público index.php, imágenes, logos, llms.txt y storage/
 ├── resources/
-│   ├── css/                      # app.css con Tailwind CSS v4 (@theme)
+│   ├── css/                      # app.css (Tailwind CSS v4 + Figtree autoalojada) y filament/admin/theme.css
 │   ├── js/                       # app.js y componentes
-│   └── views/                    # Plantillas Blade (auth/, components/, layouts/, posts/, pages/, static/, etc.)
+│   └── views/                    # Plantillas Blade (auth/, components/, layouts/, posts/, pages/, errors/, etc.)
 ├── routes/                       # web.php, auth.php, api.php, console.php
-└── tests/                        # Tests Feature y Unit (Auth, Web, Admin, Api, Console, Services)
+└── tests/                        # Tests Feature y Unit sobre PostgreSQL 18 (Auth, Web, Admin, Panel, Api, Console, Unit)
 ```
 
 ---
@@ -291,7 +294,7 @@ skeleton-laravel-project/
 
 ### Rutas Web Públicas
 - `GET  /` (`home`): Portada principal del sitio con carrusel, secciones dinámicas y novedades.
-- `GET  /blog` (`blog.index`): Listado paginado de posts publicados con filtro de categorías.
+- `GET  /blog` (`blog.index`): Listado paginado de posts publicados con filtro por categoría (`?category=`) y búsqueda (`?q=`).
 - `GET  /blog/{slug}` (`blog.show`): Vista detallada de un artículo de blog.
 - `GET  /pages/{slug}` (`pages.show`): Vista de página de contenido dinámico o legal.
 - `GET  /contact` (`contact`): Formulario de contacto con rate limiting y reCAPTCHA v3.
@@ -299,6 +302,8 @@ skeleton-laravel-project/
 - `GET  /about` (`about`): Página institucional Sobre Nosotros.
 - `GET  /privacy` (`privacy`): Política de privacidad.
 - `GET  /cookies` (`cookies`): Política de cookies.
+- `GET  /terms` (`terms`): Términos y condiciones de uso.
+- `GET  /robots.txt` (`robots`): Directivas dinámicas de rastreo y URL del sitemap adaptadas a `APP_URL`.
 - `GET  /lang/{locale}` (`language.switch`): Cambio de idioma activo en sesión.
 - `GET  /admin/logs/download/{filename}` (`admin.logs.download`): Descarga segura de archivo de log (solo admin activo).
 - `GET  /up`: Health check nativo de Laravel.
@@ -336,6 +341,7 @@ skeleton-laravel-project/
 - Acciones de Sistema:
   - `/admin/clear-cache`: Limpieza de caché desde la intranet.
   - `/admin/regenerate-sitemap`: Regeneración manual de `sitemap.xml`.
+  - `/admin/regenerate-llms-txt`: Regeneración manual de `public/llms.txt`.
   - `/admin/view-logs`: Explorador y visor de logs del sistema.
 
 ### Rutas Panel Usuario Filament (`/panel`)
@@ -364,3 +370,7 @@ skeleton-laravel-project/
   - `DELETE /api/v1/user/tokens/{tokenId}` (`api.v1.tokens.destroy`): Eliminación de token.
 - **Documentación API**:
   - `GET  /docs`: Documentación interactiva de la API (Scribe).
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

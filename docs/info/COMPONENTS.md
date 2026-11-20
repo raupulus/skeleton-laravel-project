@@ -1,6 +1,6 @@
 # Catálogo de Componentes UI Reutilizables (COMPONENTS.md)
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > Catálogo completo de componentes Blade disponibles en `resources/views/components/`. Contiene la especificación de tags, propiedades, variantes visuales y ejemplos prácticos de uso.
 
@@ -47,24 +47,25 @@
 ## 1. Botones
 
 ### `x-primary-button`
-Botón de acción principal de la interfaz. Estilo sólido de alta jerarquía.
+Botón o enlace-botón CTA principal de la interfaz.
 
 - **Archivo**: `resources/views/components/primary-button.blade.php`
-- **Atributos aceptados**: Atributos HTML estándar (`type`, `class`, `disabled`, `wire:click`, `@click`).
-- **Variante visual**: Fondo oscuro (`bg-gray-800`), hover interactivo, texto blanco en mayúsculas pequeñas con tracking espaciado.
+- **Propiedades y atributos aceptados**:
+  - `href` (string|null): si se especifica, renderiza `<a href="...">` evitando anidar `<button>` dentro de `<a>`.
+  - `variant` (`'dark'` por defecto o `'indigo'`).
+  - Atributos HTML/Alpine estándar (`type`, `class`, `disabled`, `x-bind:disabled`, `wire:click`, `@click`).
 
 ```blade
-<x-primary-button>
+<x-primary-button variant="indigo">
     {{ __('messages.save') }}
 </x-primary-button>
 ```
 
 ### `x-secondary-button`
-Botón secundario para acciones alternativas o de cancelación.
+Botón secundario (o enlace con `:href`) para acciones alternativas o de cancelación.
 
 - **Archivo**: `resources/views/components/secondary-button.blade.php`
-- **Atributos aceptados**: Atributos HTML estándar (`type`, `class`, `disabled`, etc.).
-- **Variante visual**: Fondo blanco (`bg-white`), borde gris neutro (`border-gray-300`), texto gris oscuro (`text-gray-700`), hover suave.
+- **Propiedades y atributos aceptados**: `href` (string|null), `type`, `class`, `disabled`.
 
 ```blade
 <x-secondary-button wire:click="cancel">
@@ -215,7 +216,7 @@ Menú desplegable accesible controlado mediante Alpine.js.
 ```
 
 ### `x-modal`
-Diálogo modal accesible mediante eventos globales de Alpine.js (`open-modal`, `close-modal`).
+Diálogo modal accesible implementado con elemento nativo `<dialog>` (`showModal()`, `closedby="any"` y respaldo `pointerdown`/`pointerup`), manteniendo compatibilidad con eventos globales de Alpine.js (`open-modal`, `close-modal`).
 
 - **Archivo**: `resources/views/components/modal.blade.php`
 - **Propiedades**:
@@ -282,7 +283,7 @@ Carrusel interactivo autónomo basado en Alpine.js que carga las diapositivas de
 ```
 
 ### `x-pagination`
-Paginador accesible que utiliza el tema Tailwind del framework.
+Contenedor paginador (`<div>` evitando `<nav>` anidados) que delega en `resources/views/vendor/pagination/tailwind.blade.php` traducido íntegramente al español y con botones táctiles `≥ 44×44px`.
 
 - **Archivo**: `resources/views/components/pagination.blade.php`
 - **Propiedades**:
@@ -291,6 +292,14 @@ Paginador accesible que utiliza el tema Tailwind del framework.
 ```blade
 <x-pagination :paginator="$posts" />
 ```
+
+### `x-content-blocks`
+Renderizador unificado de contenido HTML o arrays de bloques modulares (`text`, `image`, `video` con `youtube-nocookie.com`, `cta`, `quote`) para `posts/show` y `pages/show`.
+
+- **Archivo**: `resources/views/components/content-blocks.blade.php`
+
+### `x-breadcrumbs`, `x-static-page-layout` y `x-error-page`
+Componentes estructurales para migas de pan accesibles (`aria-current="page"`), consolidación de vistas estáticas/legales (`Page` + respaldo `Section`) y vistas de error HTTP (`403`, `404`, `419`, `429`, `500`, `503`).
 
 ### `x-application-logo`
 Logotipo SVG corporativo vectorial escalable.
@@ -301,3 +310,7 @@ Logotipo SVG corporativo vectorial escalable.
 ```blade
 <x-application-logo class="w-10 h-10 text-indigo-600" />
 ```
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

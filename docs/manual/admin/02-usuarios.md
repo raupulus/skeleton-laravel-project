@@ -1,6 +1,6 @@
 # Manual del Administrador — Gestión de Usuarios
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -124,3 +124,7 @@ No. Solo los administradores desde el panel de administración pueden cambiar el
 
 **¿Qué pasa con los tokens API de un usuario eliminado?**
 Los tokens API asociados al usuario se invalidan automáticamente al eliminarse la cuenta.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

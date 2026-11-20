@@ -1,6 +1,6 @@
 # Acciones del sistema
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -99,3 +99,7 @@ Se cerrarán sus sesiones y deberán volver a iniciar sesión.
 
 **¿Los logs se borran al limpiar la caché?**
 No, los archivos de log no se ven afectados por la limpieza de caché.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Manual del Usuario — Contacto
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -84,3 +84,7 @@ El tiempo de respuesta depende de la empresa. El sistema envía tu mensaje inmed
 
 **¿Puedo enviar archivos adjuntos?**
 No, el formulario de contacto estándar no admite archivos adjuntos. Si necesitas enviar documentos, indícalo en el mensaje y te indicarán cómo hacerlo.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

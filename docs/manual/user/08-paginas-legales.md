@@ -1,6 +1,6 @@
 # Manual del Usuario — Páginas Legales
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -57,3 +57,6 @@ Las cookies técnicas son necesarias para el funcionamiento del sitio. Puedes de
 **¿Cómo se actualiza el contenido de estas páginas?**
 El contenido es editable desde el panel de administración en **Frontend → Secciones**. Las secciones con zona `privacy` se muestran en la página de Privacidad y las de zona `cookies` en la de Cookies.
 
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

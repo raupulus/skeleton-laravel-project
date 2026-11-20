@@ -1,6 +1,6 @@
 # Módulo: Emails Enviados
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > Registro automático de auditoría de todos los emails enviados por la plataforma, con estados y visualización completa desde el backend.
 
@@ -83,3 +83,7 @@ Cada email que la plataforma envía (bienvenida, contacto, genéricos) se regist
 ## Policy
 
 Solo administradores pueden verlos. No se permite crear, editar ni eliminar desde ningún rol.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

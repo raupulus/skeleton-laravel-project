@@ -1,6 +1,6 @@
 # Manual del Usuario — Registro e Inicio de Sesión
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -109,3 +109,7 @@ Una vez que hayas iniciado sesión, puedes acceder a las siguientes áreas segú
 - **Usa una contraseña segura** con letras, números y símbolos.
 - **Cierra sesión** cuando uses un ordenador compartido o público.
 - Si sospechas que alguien ha accedido a tu cuenta, **cambia tu contraseña** inmediatamente desde tu Panel de Usuario.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Manual del Panel de Usuario — Tokens API
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -134,3 +134,7 @@ No, los tokens no se pueden editar. Si necesitas cambiar el nombre, elimina el t
 
 **¿Un token me da acceso al panel de administración?**
 No. Los tokens API solo sirven para acceder a la API REST de la plataforma. El acceso al panel de administración o al panel de usuario se realiza mediante el inicio de sesión web con email y contraseña.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

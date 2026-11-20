@@ -1,6 +1,6 @@
 # Módulo: Panel Admin (Filament)
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Panel de administración completo en `/admin` con CRUD de todos los modelos, dashboard con widgets y navegación organizada por grupos.
 
@@ -28,10 +28,11 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Tipo | Ruta |
 |------|------|
-| Panel Provider | `app/Providers/Filament/AdminPanelProvider.php` |
+| Panel Provider | `app/Providers/Filament/AdminPanelProvider.php` (`viteTheme`, `sidebarCollapsibleOnDesktop`, `brandName`, `favicon`) |
 | Resources | `app/Filament/Admin/Resources/` |
 | Pages | `app/Filament/Admin/Pages/` |
 | Widgets | `app/Filament/Admin/Widgets/` |
+| Componentes de formulario | `app/Filament/Components/ContentFormComponents.php`, `ImageCropField.php` |
 
 ---
 
@@ -58,7 +59,7 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | **Media** | Slides |
 | **Frontend** | Secciones |
 | **Sistema** | Usuarios, Configuración, Emails Enviados |
-| **Acciones** | Regenerar Sitemap, Limpiar Caché, Ver Logs |
+| **Acciones** | Regenerar Sitemap, Regenerar `llms.txt`, Limpiar Caché, Ver Logs |
 
 **Orden en el menú**: Contenido → Media → Frontend → Sistema → Acciones
 
@@ -69,8 +70,9 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | Característica | Estado |
 |---------------|--------|
 | Alertas de cambios no guardados | ✅ Activado (`unsavedChangesAlerts`) |
-| Búsqueda global | ✅ Posts, Páginas, Usuarios, Categorías |
-| Soft Deletes (papelera) | ✅ Con filtro TrashedFilter y acciones restaurar/eliminar permanente |
+| Búsqueda global | ✅ Todos los Resources (`User`, `Post`, `Page`, `Category`, `Slide`, `Section`, `Setting`, `SentEmail`) |
+| Soft Deletes (papelera) | ✅ Con `TrashedFilter` y acciones restaurar/eliminar permanente con autorización individual en bulk |
+| Tema Vite y colapsado | ✅ Tema compilado `resources/css/filament/admin/theme.css`, sidebar colapsable y protección `SettingResource::PROTECTED_KEYS` |
 | Cambio de idioma | ✅ Selector ES/EN en menú de usuario |
 
 ---
@@ -371,7 +373,8 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 **Particularidades**:
 - Es un registro de auditoría: no se permite crear ni editar emails desde el panel
-- Los registros se crean automáticamente por `EmailService::send()`
+- Los registros se crean automáticamente por `EmailService::send()` o `EmailService::queue()`
+- En la vista detalle (`ViewSentEmail`), el cuerpo HTML se sanea mediante `HtmlSanitizerService` y se aísla dentro de `<iframe sandbox="" referrerpolicy="no-referrer" srcdoc="...">`
 
 ---
 
@@ -386,3 +389,7 @@ if ($panel->getId() === 'admin') {
 ```
 
 Solo `superadmin` y `admin` con cuenta activa pueden acceder.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

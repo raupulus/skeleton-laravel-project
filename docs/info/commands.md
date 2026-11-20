@@ -1,6 +1,6 @@
 # Módulo: Comandos Artisan
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Catálogo y especificación técnica exhaustiva de los comandos Artisan personalizados de la plataforma.
 
@@ -8,15 +8,16 @@
 
 ## Resumen
 
-La plataforma incluye 5 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML y la compilación de los manuales de usuario en PDF.
+La plataforma incluye 6 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML, la generación de `public/llms.txt` y la compilación de los manuales de usuario en PDF.
 
 | Comando | Firma | Archivo | Propósito |
 |---------|-------|---------|-----------|
-| **project:install** | `project:install {--force}` | `app/Console/Commands/ProjectInstall.php` | Instalación inicial guiada o desatendida del entorno, dependencias (`composer` + `pnpm`), migraciones, seeders y compilación de assets |
-| **project:clear** | `project:clear {--force}` | `app/Console/Commands/ProjectClear.php` | Limpieza integral de cachés y colas, rotación segura opcional de `APP_KEY` (preservando `APP_PREVIOUS_KEYS`) y `composer dump-autoload` |
+| **project:install** | `project:install {--force}` | `app/Console/Commands/ProjectInstall.php` | Instalación inicial guiada o desatendida preservando `APP_KEY` existente (bloqueado en producción sin confirmación) |
+| **project:clear** | `project:clear {--force} {--key}` | `app/Console/Commands/ProjectClear.php` | Limpieza integral de cachés y colas (omite `queue:clear` en producción), rotación segura opcional solo con `--key` (preservando `APP_PREVIOUS_KEYS`) y autoload |
 | **project:dummy** | `project:dummy {--fresh}` | `app/Console/Commands/ProjectDummy.php` | Población de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
-| **sitemap:generate** | `sitemap:generate` | `app/Console/Commands/GenerateSitemap.php` | Generación de `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
-| **manual:generate-pdf** | `manual:generate-pdf` | `app/Console/Commands/GenerateManualPdf.php` | Compilación de los manuales Markdown (`docs/manual/`) a PDFs corporativos con DomPDF |
+| **sitemap:generate** | `sitemap:generate` | `app/Console/Commands/GenerateSitemap.php` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para rutas públicas |
+| **llms:generate** | `llms:generate {--path=}` | `app/Console/Commands/GenerateLlmsTxt.php` | Generación atómica de `public/llms.txt` (o `--path` alternativo para tests) según `llmstxt.org` |
+| **manual:generate-pdf** | `manual:generate-pdf` | `app/Console/Commands/GenerateManualPdf.php` | Compilación de los manuales Markdown (`docs/manual/`) a PDFs corporativos mediante `ManualPdfService` |
 
 ---
 
@@ -51,23 +52,22 @@ php artisan project:install --force
 
 **Archivo**: `app/Console/Commands/ProjectClear.php`
 
-Realiza una limpieza profunda de la aplicación y recompone el mapa de clases de Composer. La rotación de `APP_KEY` **solo se ejecuta si el usuario lo confirma interactivamente o pasa `--force`**, evitando invalidar sesiones o datos cifrados por accidente.
+Realiza una limpieza profunda de la aplicación y recompone el mapa de clases de Composer. La rotación de `APP_KEY` **nunca se ejecuta con `--force` por sí solo**; requiere el flag explícito `--key` (y confirmación adicional si el entorno es `production`).
 
 ```bash
-# Limpieza de cachés, colas y autoload (pregunta si deseas rotar APP_KEY):
-php artisan project:clear
-
-# Limpieza completa incluyendo rotación automática de APP_KEY sin confirmación:
+# Limpieza segura sin rotar APP_KEY:
 php artisan project:clear --force
+
+# Limpieza + rotación segura de APP_KEY preservando APP_PREVIOUS_KEYS:
+php artisan project:clear --key
 ```
 
 ### Flujo de ejecución:
 1. **Cachés de Laravel (`clearCaches`)**: Ejecuta `config:clear`, `route:clear`, `view:clear`, `event:clear`, `cache:clear` y `optimize:clear`.
-2. **Colas (`clearQueues`)**: Ejecuta `queue:clear --force` (ignorando drivers que no lo soporten, como `sync`) y `queue:restart`.
-3. **Rotación segura de `APP_KEY` (`regenerateKeySecurely`)** *(solo con confirmación o `--force`)*:
+2. **Colas (`clearQueues`)**: Ejecuta `queue:restart` (y `queue:clear --force` únicamente fuera de `production`).
+3. **Rotación segura de `APP_KEY` (`regenerateKeySecurely`)** *(solo con `--key`)*:
    - Lee el archivo de entorno mediante `$this->laravel->environmentFilePath()`.
-   - Si ya existía una clave en `APP_KEY`, la antepone a la lista separada por comas de `APP_PREVIOUS_KEYS` para que Laravel pueda seguir descifrando valores antiguos.
-   - Genera y escribe una nueva clave `base64:...` de 32 bytes.
+   - Antepone la clave previa a `APP_PREVIOUS_KEYS` antes de escribir la nueva clave `base64:...`.
 4. **Autoload de Composer (`recomposeAutoload`)**: Ejecuta `composer dump-autoload` mediante `Symfony\Component\Process\Process`.
 
 > **Nota**: La página **Limpiar Caché** del panel Filament (`/admin/clear-cache`) no invoca `project:clear`; ejecuta únicamente `optimize:clear` y `cache:clear` para no rotar la clave ni lanzar procesos de consola desde peticiones web.
@@ -93,7 +93,7 @@ php artisan project:dummy --fresh
 1. **Usuarios (`UserSeeder`)**: `admin@example.com` (`superadmin`), `editor@example.com` (`admin`) y 10 usuarios con rol `user`.
 2. **Configuraciones (`SettingSeeder`)**: 12 settings globales en los grupos `general`, `contact`, `social` y `seo`.
 3. **Categorías (`CategorySeeder`)**: 5 categorías traducibles (ES/EN).
-4. **Páginas (`PageSeeder`)**: 12 páginas traducibles (incluyendo `politica-privacidad` y `politica-cookies`).
+4. **Páginas (`PageSeeder`)**: Páginas traducibles (incluyendo slugs canónicos `privacy`, `cookies`, `terms`).
 5. **Blog (`PostSeeder`)**: Artículos con extractos, categorías, imágenes y traducciones ES/EN.
 6. **Carruseles (`SlideSeeder`)**: 10 slides en zonas `home`, `about` y `services`.
 7. **Secciones (`SectionSeeder`)**: 7 bloques dinámicos en zonas `home`, `about` y `contact`.
@@ -147,3 +147,7 @@ Compila los manuales Markdown de `docs/manual/{admin,user_backend,user}/` y gene
 ```bash
 php artisan manual:generate-pdf
 ```
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

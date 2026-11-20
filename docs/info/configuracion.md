@@ -1,6 +1,6 @@
 # Módulo: Configuración (Settings)
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Ajustes globales de la plataforma en formato clave-valor, agrupados por categoría, cacheados durante 1 hora y accesibles mediante el helper global `setting()`.
 
@@ -110,3 +110,7 @@ Registrado en `composer.json` bajo `autoload.files` junto con `media_url()`, `st
 - **Formulario**: key, display_name, value (textarea), details, type (select), order, group
 - **Listado**: key, display_name, value (truncado 50 chars), group. Ordenado por grupo.
 - **Al guardar**: Se ejecuta `SettingService::clearCache()` para invalidar la caché inmediatamente
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

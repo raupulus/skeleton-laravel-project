@@ -1,6 +1,6 @@
 # Módulo: EmailService
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > Servicio centralizado para el envío de emails que registra automáticamente cada intento en la tabla `sent_emails` para auditoría.
 
@@ -79,3 +79,7 @@ $emailService->send(
 ## Layout de emails
 
 Todos los emails usan un layout base en `resources/views/mail/layouts/base.blade.php` con estilos inline, header con el nombre del sitio y footer con copyright.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

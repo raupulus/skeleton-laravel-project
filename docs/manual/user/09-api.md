@@ -1,6 +1,6 @@
 # Manual del Usuario — API REST
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -202,3 +202,7 @@ La API es accesible desde cualquier origen. Las peticiones desde aplicaciones we
 
 **¿Qué pasa si mi token es revocado?**
 Recibirás un error 401 (No autenticado) en todas las peticiones que requieran autenticación. Deberás iniciar sesión de nuevo o crear un nuevo token.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

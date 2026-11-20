@@ -1,6 +1,6 @@
 # Manual del Administrador — Gestión de Secciones
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -144,3 +144,7 @@ Sí, modificando el campo **Orden** de cada sección. Las secciones se renderiza
 
 **¿Puedo usar HTML personalizado en el contenido?**
 El editor enriquecido genera HTML automáticamente. No se recomienda insertar HTML manualmente a menos que tengas conocimientos técnicos, ya que podría afectar al diseño de la página.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

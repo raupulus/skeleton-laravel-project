@@ -1,6 +1,6 @@
 # Manual del Panel de Usuario — Introducción
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## ¿Qué es el Panel de Usuario?
 
@@ -50,3 +50,7 @@ Cada funcionalidad se explica en detalle en su propio archivo de este manual.
 1. [Dashboard](01-dashboard.md)
 2. [Mi Perfil](02-mi-perfil.md)
 3. [Tokens API](03-tokens-api.md)
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

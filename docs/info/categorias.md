@@ -1,6 +1,6 @@
 # Módulo: Categorías
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Taxonomía compartida entre posts y páginas, con nombres traducibles (es/en), slug único y ordenación personalizada.
 
@@ -109,3 +109,7 @@ Las categorías permiten organizar el contenido (posts y páginas) temáticament
 ## Datos de ejemplo (Seeder)
 
 El `CategorySeeder` crea 5 categorías con traducciones es/en. Es idempotente.
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

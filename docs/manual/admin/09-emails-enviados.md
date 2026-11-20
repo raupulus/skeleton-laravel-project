@@ -1,6 +1,6 @@
 # Manual del Administrador — Emails Enviados
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -97,3 +97,7 @@ No hay una función de exportación integrada. Si necesitas exportar los datos, 
 
 **¿Los emails de recuperación de contraseña aparecen aquí?**
 Solo si se envían a través del `EmailService` del sistema. Los emails de recuperación nativos de Laravel pueden no aparecer en este registro si se envían directamente sin pasar por el servicio.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

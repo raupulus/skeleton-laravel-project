@@ -1,6 +1,6 @@
 # Manual del Administrador — Introducción
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## ¿Qué es el Panel de Administración?
 
@@ -88,3 +88,7 @@ En los listados que lo permiten (por ejemplo, Usuarios), puedes seleccionar vari
 8. [Configuración](08-configuracion.md)
 9. [Emails Enviados](09-emails-enviados.md)
 10. [Acciones del sistema](10-acciones.md)
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

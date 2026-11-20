@@ -1,6 +1,6 @@
 # Módulo: SettingService y Helpers Globales
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Servicio para acceso cacheado a la configuración del sistema y funciones helper globales cargadas vía Composer (`setting()`, `media_url()`, `storage_image()`, `format_date()`).
 
@@ -81,3 +81,7 @@ El helper `setting()` se usa extensamente en:
 - `resources/views/mail/layouts/base.blade.php` — Cabecera de emails
 - `app/Services/SeoService.php` — Valores SEO por defecto
 - `app/Http/Controllers/Web/ContactController.php` — Email de destino del contacto
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

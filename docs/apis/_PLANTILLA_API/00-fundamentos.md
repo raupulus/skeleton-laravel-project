@@ -1,6 +1,6 @@
 # 🧱 Fundamentos de <NOMBRE DE LA API>
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > [!IMPORTANT]
 > **Lectura obligatoria antes de cualquier otro archivo.**
@@ -103,3 +103,7 @@ Regla general: la web nunca llama a la API de terceros en la petición del usuar
 
 <Un `curl` real con su respuesta real, de punta a punta. Con la credencial como variable.
 Sin esto, el archivo es teoría.>
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

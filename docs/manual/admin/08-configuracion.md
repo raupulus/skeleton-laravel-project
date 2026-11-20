@@ -1,6 +1,6 @@
 # Manual del Administrador — Configuración del Sistema
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Objetivo
 
@@ -139,3 +139,7 @@ Técnicamente sí, pero no es recomendable. Si cambias la clave, el frontend dej
 
 **¿Las configuraciones afectan al panel de administración?**
 No directamente. Las configuraciones afectan principalmente al frontend público y a los emails. El panel de administración tiene su propia configuración interna.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

@@ -1,6 +1,6 @@
 # Manual del Usuario — Blog
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 ## Descripción
 
@@ -73,3 +73,7 @@ El contenido del blog se muestra automáticamente en el idioma que tengas selecc
 - Si cambias a **inglés**, se mostrará la versión en inglés (si está disponible).
 
 > Si un artículo no tiene traducción al inglés, puede mostrarse el contenido en español como respaldo.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

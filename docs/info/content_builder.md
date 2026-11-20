@@ -1,6 +1,6 @@
 # Constructor Modular de Contenido (Content Builder)
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Especificación técnica sobre la arquitectura, almacenamiento JSON, catálogo de bloques y renderizado Blade del constructor modular de contenido para Páginas y Posts.
 
@@ -200,7 +200,7 @@ Block::make('video')
 #### JSON en `data`:
 ```json
 {
-  "url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+  "url": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
   "caption": "Demostración de la plataforma en vídeo"
 }
 ```
@@ -276,11 +276,9 @@ Block::make('cta')
         </p>
     @endif
     <div class="inline-flex justify-center">
-        <a href="{{ url($block['data']['button_url']) }}">
-            <x-primary-button>
-                {{ $block['data']['button_text'] }}
-            </x-primary-button>
-        </a>
+        <x-primary-button :href="url($block['data']['button_url'])" variant="indigo">
+            {{ $block['data']['button_text'] }}
+        </x-primary-button>
     </div>
 </section>
 ```
@@ -304,3 +302,7 @@ Para crear un nuevo bloque modular (por ejemplo, `faq` o `testimonial`):
    ```
 4. **Actualizar la Documentación**:
    Añade la especificación técnica del nuevo bloque en este documento (`docs/info/content_builder.md`).
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20

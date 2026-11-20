@@ -1,6 +1,6 @@
 # Integración de APIs en la Aplicación
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 > Este directorio documenta cómo nuestra aplicación utiliza e integra APIs de terceros y servicios externos.
 
@@ -16,6 +16,9 @@
 
 ## Índice de Integraciones
 
-*(Cuando se incorporen APIs externas, registrar aquí su archivo de especificación de integración).*
+- [Google reCAPTCHA v3](recaptcha.md) — Verificación invisible anti-bots (`App\Rules\Recaptcha` + `<x-recaptcha-script>`).
+- [Plantilla / Índice de documentación oficial](../../apis/README.md)
 
-- [Ejemplo de Integración / Plantilla](../../apis/README.md)
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-20

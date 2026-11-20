@@ -1,6 +1,6 @@
 # ⚠️ Erratas y trampas de <NOMBRE DE LA API>
 
-*Última actualización: 2026-08-26*
+*Última actualización: 2026-11-20*
 
 > [!CAUTION]
 > **Lectura obligatoria antes de implementar o modificar cualquier endpoint.**
@@ -58,3 +58,7 @@ documentados, cabeceras ausentes.>
 3. Incluye **la evidencia literal**: ruta, código HTTP, cabecera o fragmento de cuerpo.
 4. Marca la fiabilidad y **actualiza la fecha** de la cabecera.
 5. Si afecta a un endpoint concreto, añade un aviso en su módulo enlazando aquí.
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-20
