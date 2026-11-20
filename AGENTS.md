@@ -1,6 +1,6 @@
 # AGENTS.md — Guía completa del proyecto para agentes de IA
 
-*Última actualización: 2026-11-01*
+*Última actualización: 2026-11-20*
 
 Este archivo proporciona el contexto y las directrices obligatorias del proyecto para que los agentes de IA
 puedan trabajar de forma autónoma, consistente y precisa. Léelo completamente antes de realizar cualquier modificación.
@@ -49,9 +49,9 @@ Los siguientes directorios y archivos están estrictamente excluidos del reposit
 - **Código, tests y documentación juntos**: si un cambio funcional requiere actualizar tests o `docs/info/`, se incluyen en el mismo commit de esa funcionalidad.
 
 ### Enlaces simbólicos de configuración unificada
-- Los directorios `.claude` y `.github` deben ser enlaces simbólicos apuntando a `.agents`:
+- El directorio `.claude` debe ser un enlace simbólico apuntando a `.agents`:
   ```bash
-  ln -s .agents .claude && ln -s .agents .github
+  ln -s .agents .claude
   ```
 - El archivo `CLAUDE.md` debe ser un enlace simbólico directo apuntando a `AGENTS.md`:
   ```bash
@@ -66,9 +66,9 @@ La plataforma implementa tres roles definidos mediante el enum respaldado `App\E
 
 | Rol | Valor (`role`) | Acceso Panel Admin (`/admin`) | Acceso Panel Usuario (`/panel`) | API REST | Propósito |
 |-----|----------------|-------------------------------|---------------------------------|----------|-----------|
-| **SuperAdmin** | `superadmin` | Sí (Total) | Sí | Sí | Control total del sistema, configuración, logs, auditoría y gestión de cuentas `superadmin` |
-| **Admin** | `admin` | Sí (Gestión) | Sí | Sí | Gestión de contenidos y usuarios estándar (no puede asignar ni modificar cuentas `superadmin`) |
-| **User** | `user` | No | Sí (si `is_active = true`) | Sí | Usuario registrado general; gestiona su perfil y sus tokens de API |
+| **SuperAdmin** | `superadmin` | Sí (Total) | Sí | Sí | Acceso completo a todos los módulos y único rol autorizado para crear, editar, eliminar o restaurar cuentas `admin` y `superadmin` |
+| **Admin** | `admin` | Sí (Total salvo cuentas admin) | Sí | Sí | Acceso completo 100% a todos los módulos y gestión de usuarios estándar (`user`); nunca puede editar/eliminar a otro `admin` o `superadmin` |
+| **User** | `user` | No | Sí (si `is_active = true` y email verificado) | Sí | Usuario registrado general; gestiona su perfil y sus tokens de API |
 
 > El método `canAccessPanel(Panel $panel)` en `App\Models\User` restringe el acceso al panel admin únicamente a usuarios con rol `superadmin` o `admin` y estado `is_active = true`, mientras que `/panel` permite el acceso a cualquier usuario activo (`is_active = true`).
 
@@ -341,7 +341,6 @@ skeleton-laravel-project/
 - `GET  /panel/edit-profile` (`filament.panel.pages.edit-profile`): Edición de datos del perfil y contraseña propia.
 - `GET  /panel/api-tokens` (`filament.panel.pages.api-tokens`): Creación y revocación de tokens API personales Sanctum.
 - `GET  /panel/login`: Login de usuarios al panel.
-- `GET  /panel/register`: Registro directo desde el panel.
 
 ### Rutas API REST (`/api/v1`)
 - **Públicas**:
