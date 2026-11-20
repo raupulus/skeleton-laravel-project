@@ -99,8 +99,14 @@ class StaticPageController extends Controller
             ->publishedAndActive()
             ->first();
 
+        /** @var array<int, array<string, mixed>> $sectionRows */
+        $sectionRows = Cache::remember(
+            'sections_'.$slug,
+            3600,
+            static fn (): array => Section::forZone($slug)->toBase()->get()->map(static fn (object $row): array => (array) $row)->all()
+        );
         /** @var Collection<int, Section> $sections */
-        $sections = Cache::remember('sections_'.$slug, 3600, static fn () => Section::forZone($slug)->get());
+        $sections = Section::hydrate($sectionRows);
 
         $fallbackLabel = (string) __($titleKey);
         $siteTitle = (string) setting('site_title', config('app.name'));

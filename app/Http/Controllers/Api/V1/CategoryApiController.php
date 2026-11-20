@@ -29,19 +29,30 @@ class CategoryApiController extends BaseApiController
         $perPage = max(1, min($request->integer('per_page', 50), 100));
         $page = max(1, $request->integer('page', 1));
         $version = (int) Cache::get('categories_cache_version', 1);
+        $locale = app()->getLocale();
 
-        $paginator = Cache::remember(
-            "api_categories_v{$version}_p{$page}_pp{$perPage}",
+        $payload = Cache::remember(
+            "api_categories_v{$version}_{$locale}_p{$page}_pp{$perPage}",
             300,
-            static fn () => Category::active()->ordered()->paginate($perPage)
+            static function () use ($perPage, $request): array {
+                $paginator = Category::active()->ordered()->paginate($perPage);
+
+                return [
+                    'items' => $paginator->getCollection()
+                        ->map(static fn (Category $category): array => (new CategoryResource($category))->resolve($request))
+                        ->values()
+                        ->all(),
+                    'meta' => [
+                        'current_page' => $paginator->currentPage(),
+                        'per_page' => $paginator->perPage(),
+                        'total' => $paginator->total(),
+                        'last_page' => $paginator->lastPage(),
+                    ],
+                ];
+            }
         );
 
-        $items = $paginator->getCollection()
-            ->map(static fn (Category $category): array => (new CategoryResource($category))->resolve($request))
-            ->values()
-            ->all();
-
-        return $this->respondPaginated($paginator, $items);
+        return $this->respondOk($payload['items'], '', $payload['meta']);
     }
 
     /**
