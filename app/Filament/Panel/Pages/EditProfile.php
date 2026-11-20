@@ -44,7 +44,7 @@ class EditProfile extends Page
         $this->form->fill([
             'name' => $user->name,
             'email' => $user->email,
-            'avatar' => $user->avatar,
+            'avatar' => array_key_exists('avatar', $user->getAttributes()) ? $user->avatar : null,
         ]);
     }
 

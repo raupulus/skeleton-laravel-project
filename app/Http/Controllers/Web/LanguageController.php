@@ -38,25 +38,29 @@ class LanguageController extends Controller
      */
     private function resolveSafeRedirectTarget(): string
     {
-        $previous = url()->previous();
+        $referer = trim((string) request()->headers->get('referer', ''));
 
-        if ($previous === '' || str_contains($previous, '\\') || str_starts_with($previous, '//')) {
+        if ($referer === '' || str_contains($referer, '\\') || str_starts_with($referer, '//')) {
             return route('home');
         }
 
-        $parsed = parse_url($previous);
-        if (! is_array($parsed)) {
+        if (str_starts_with($referer, '/')) {
+            return $referer;
+        }
+
+        $parsed = parse_url($referer);
+        if (! is_array($parsed) || empty($parsed['scheme']) || empty($parsed['host'])) {
             return route('home');
         }
 
-        if (isset($parsed['scheme']) && ! in_array(strtolower($parsed['scheme']), ['http', 'https'], true)) {
+        if (! in_array(strtolower($parsed['scheme']), ['http', 'https'], true)) {
             return route('home');
         }
 
-        if (isset($parsed['host']) && strcasecmp($parsed['host'], request()->getHost()) !== 0) {
+        if (strcasecmp($parsed['host'], request()->getHost()) !== 0) {
             return route('home');
         }
 
-        return $previous;
+        return $referer;
     }
 }

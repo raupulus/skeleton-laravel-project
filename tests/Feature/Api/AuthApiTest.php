@@ -78,4 +78,67 @@ class AuthApiTest extends TestCase
             ->assertStatus(401)
             ->assertJsonPath('success', false);
     }
+
+    public function test_email_is_normalized_to_lowercase_on_register_and_login(): void
+    {
+        $registerResponse = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Upper User',
+            'email' => 'UPPER.User@Example.COM',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $registerResponse->assertCreated()->assertJsonPath('data.user.email', 'upper.user@example.com');
+        $this->assertDatabaseHas('users', ['email' => 'upper.user@example.com']);
+
+        $loginResponse = $this->postJson('/api/v1/auth/login', [
+            'email' => '  UPPER.USER@EXAMPLE.COM ',
+            'password' => 'password123',
+        ]);
+
+        $loginResponse->assertOk()->assertJsonPath('data.user.email', 'upper.user@example.com');
+    }
+
+    public function test_register_and_login_reject_passwords_longer_than_128_characters(): void
+    {
+        $tooLongPassword = str_repeat('a', 129);
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Long Pass User',
+            'email' => 'longpass@example.com',
+            'password' => $tooLongPassword,
+            'password_confirmation' => $tooLongPassword,
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonValidationErrors('password');
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'longpass@example.com',
+            'password' => $tooLongPassword,
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonValidationErrors('password');
+    }
+
+    public function test_inactive_user_gets_identical_error_message_to_wrong_password(): void
+    {
+        $inactive = User::factory()->inactive()->create(['password' => bcrypt('password')]);
+        $active = User::factory()->create(['password' => bcrypt('password')]);
+
+        $inactiveResponse = $this->postJson('/api/v1/auth/login', [
+            'email' => $inactive->email,
+            'password' => 'password',
+        ]);
+        $wrongPasswordResponse = $this->postJson('/api/v1/auth/login', [
+            'email' => $active->email,
+            'password' => 'wrong-password',
+        ]);
+
+        $inactiveResponse->assertStatus(422);
+        $wrongPasswordResponse->assertStatus(422);
+        $this->assertSame(
+            $wrongPasswordResponse->json('errors.email'),
+            $inactiveResponse->json('errors.email')
+        );
+    }
 }

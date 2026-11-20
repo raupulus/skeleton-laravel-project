@@ -66,4 +66,37 @@ class TokenApiTest extends TestCase
         $tokenId = $user->tokens()->first()->id;
         $this->withHeader('Authorization', "Bearer {$token}")->deleteJson("/api/v1/user/tokens/{$tokenId}")->assertNoContent();
     }
+
+    public function test_user_cannot_delete_another_users_token(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        $owner->createToken('owner-token', [TokenAbility::ContentRead->value]);
+        $ownerTokenId = $owner->tokens()->firstOrFail()->id;
+
+        $otherSession = $other->createToken('other-session', [TokenAbility::Session->value])->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer {$otherSession}")
+            ->deleteJson("/api/v1/user/tokens/{$ownerTokenId}")
+            ->assertNotFound()
+            ->assertJsonPath('success', false);
+
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $ownerTokenId]);
+    }
+
+    public function test_token_store_rejects_unallowed_abilities(): void
+    {
+        $user = User::factory()->create();
+        $sessionToken = $user->createToken('session', [TokenAbility::Session->value])->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer {$sessionToken}")
+            ->postJson('/api/v1/user/tokens', [
+                'name' => 'escalated',
+                'abilities' => [TokenAbility::Session->value],
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonValidationErrors('abilities.0');
+    }
 }
