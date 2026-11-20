@@ -71,7 +71,7 @@ trait SanitizesHtmlContent
             return '';
         }
 
-        return static::htmlSanitizer()->sanitize($html);
+        return self::htmlSanitizer()->sanitize($html);
     }
 
     /**

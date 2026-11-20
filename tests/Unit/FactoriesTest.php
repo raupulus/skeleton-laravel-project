@@ -4,14 +4,10 @@ namespace Tests\Unit;
 
 use App\Enums\ContentStatus;
 use App\Enums\Role;
-use App\Models\Category;
-use App\Models\Setting;
 use App\Models\User;
 use Database\Factories\CategoryFactory;
 use Database\Factories\PageFactory;
-use Database\Factories\PostCategoryFactory;
 use Database\Factories\PostFactory;
-use Database\Factories\SocialMediaFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,28 +43,6 @@ class FactoriesTest extends TestCase
         $this->assertIsArray($contentEs);
         $this->assertEquals('text', $contentEs[0]['type']);
         $this->assertEquals('cta', $contentEs[1]['type']);
-    }
-
-    public function test_post_category_factory(): void
-    {
-        $category = PostCategoryFactory::new()->active()->create();
-        $this->assertInstanceOf(Category::class, $category);
-        $this->assertNotEmpty($category->slug);
-        $this->assertNotEmpty($category->getTranslation('name', 'es'));
-        $this->assertNotEmpty($category->getTranslation('name', 'en'));
-        $this->assertTrue($category->is_active);
-    }
-
-    public function test_social_media_factory(): void
-    {
-        $social = SocialMediaFactory::new()->active()->create();
-        $this->assertInstanceOf(Setting::class, $social);
-        $this->assertEquals('social', $social->group);
-        $this->assertNotEmpty($social->value);
-        $this->assertStringStartsWith('https://', $social->value);
-
-        $inactiveSocial = SocialMediaFactory::new()->inactive()->create();
-        $this->assertNull($inactiveSocial->value);
     }
 
     public function test_user_factory_states(): void

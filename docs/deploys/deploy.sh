@@ -3,7 +3,12 @@
 # Uso: bash docs/deploys/deploy.sh
 # Requiere: git, composer, pnpm, php 8.5
 
-set -e
+set -euo pipefail
+
+cleanup() {
+    php artisan up || true
+}
+trap cleanup EXIT
 
 echo "=== Iniciando despliegue ==="
 
@@ -14,29 +19,28 @@ php artisan down --retry=60
 git pull origin main
 
 # 3. Instalar dependencias PHP (sin dev)
-composer install --no-dev --optimize-autoloader
+composer install --no-dev --optimize-autoloader --no-interaction
 
 # 4. Instalar dependencias JS y compilar assets con pnpm
 pnpm install --frozen-lockfile
 pnpm run build
 
-# 5. Ejecutar migraciones pendientes
+# 5. Asegurar enlace simbólico de storage
+if [ ! -L public/storage ]; then
+    php artisan storage:link
+fi
+
+# 6. Ejecutar migraciones pendientes
 php artisan migrate --force
 
-# 6. Limpiar y regenerar cachés
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan event:cache
+# 7. Regenerar cachés de Laravel y Filament
 php artisan optimize
+php artisan filament:optimize
 
-# 7. Regenerar sitemap
+# 8. Regenerar sitemap
 php artisan sitemap:generate
 
-# 8. Reiniciar worker de colas (si se usa)
-# php artisan queue:restart
-
-# 9. Desactivar modo mantenimiento
-php artisan up
+# 9. Reiniciar workers de colas
+php artisan queue:restart
 
 echo "=== Despliegue completado ==="

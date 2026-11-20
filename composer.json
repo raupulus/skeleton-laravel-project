@@ -29,6 +29,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.15",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
@@ -65,8 +66,10 @@
         ],
         "pint": "vendor/bin/pint --format agent",
         "pint:test": "vendor/bin/pint --test --format agent",
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=512M",
         "check": [
             "vendor/bin/pint --test --format agent",
+            "vendor/bin/phpstan analyse --memory-limit=512M --no-progress",
             "@php artisan test --compact"
         ],
         "test": [
