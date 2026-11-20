@@ -11,9 +11,9 @@
     @pushOnce('scripts')
         <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" async defer></script>
         <script>
-            document.addEventListener('submit', function (event) {
-                var form = event.target;
-                var input = form.querySelector('input[data-recaptcha-action]');
+            document.addEventListener('submit', (event) => {
+                const form = event.target;
+                const input = form.querySelector('input[data-recaptcha-action]');
 
                 if (!input || form.dataset.recaptchaReady === '1' || typeof grecaptcha === 'undefined') {
                     return;
@@ -21,14 +21,14 @@
 
                 event.preventDefault();
 
-                grecaptcha.ready(function () {
+                grecaptcha.ready(() => {
                     grecaptcha.execute(@js(config('services.recaptcha.site_key')), { action: input.dataset.recaptchaAction })
-                        .then(function (token) {
+                        .then((token) => {
                             input.value = token;
                             form.dataset.recaptchaReady = '1';
                             form.requestSubmit ? form.requestSubmit() : form.submit();
                         })
-                        .catch(function () {
+                        .catch(() => {
                             form.dataset.recaptchaReady = '1';
                             form.requestSubmit ? form.requestSubmit() : form.submit();
                         });

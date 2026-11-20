@@ -1,37 +1,41 @@
 @extends('layouts.app')
 @section('content')
-<div class="max-w-2xl mx-auto px-4 py-12">
-    <h1 class="text-4xl font-bold text-gray-800 mb-8">{{ __('messages.contact') }}</h1>
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-8">{{ __('messages.contact') }}</h1>
     <form action="{{ route('contact.send') }}" method="POST" class="space-y-6">
         @csrf
         <div>
-            <label for="name" class="block text-sm font-medium text-gray-700">{{ __('messages.contact_name') }}</label>
-            <input type="text" name="name" id="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
-            @error('name')<p id="name-error" role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            <x-input-label for="name" :value="__('messages.contact_name')" />
+            <x-text-input id="name" name="name" type="text" :value="old('name')" required maxlength="255" autocomplete="name" class="mt-1 block w-full" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" aria-describedby="name-error" />
+            <x-input-error id="name-error" :messages="$errors->get('name')" class="mt-1" />
         </div>
         <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">{{ __('messages.contact_email') }}</label>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
-            @error('email')<p id="email-error" role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            <x-input-label for="email" :value="__('messages.contact_email')" />
+            <x-text-input id="email" name="email" type="email" :value="old('email')" required maxlength="255" autocomplete="email" class="mt-1 block w-full" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" aria-describedby="email-error" />
+            <x-input-error id="email-error" :messages="$errors->get('email')" class="mt-1" />
         </div>
         <div>
-            <label for="subject" class="block text-sm font-medium text-gray-700">{{ __('messages.contact_subject') }}</label>
-            <input type="text" name="subject" id="subject" value="{{ old('subject') }}" required maxlength="255" @error('subject') aria-invalid="true" aria-describedby="subject-error" @enderror class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
-            @error('subject')<p id="subject-error" role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            <x-input-label for="subject" :value="__('messages.contact_subject')" />
+            <x-text-input id="subject" name="subject" type="text" :value="old('subject')" required maxlength="255" class="mt-1 block w-full" aria-invalid="{{ $errors->has('subject') ? 'true' : 'false' }}" aria-describedby="subject-error" />
+            <x-input-error id="subject-error" :messages="$errors->get('subject')" class="mt-1" />
         </div>
         <div>
-            <label for="message" class="block text-sm font-medium text-gray-700">{{ __('messages.contact_message') }}</label>
-            <textarea name="message" id="message" rows="5" required maxlength="5000" @error('message') aria-invalid="true" aria-describedby="message-error" @enderror class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('message') }}</textarea>
-            @error('message')<p id="message-error" role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            <x-input-label for="message" :value="__('messages.contact_message')" />
+            <textarea name="message" id="message" rows="5" required maxlength="5000" aria-invalid="{{ $errors->has('message') ? 'true' : 'false' }}" aria-describedby="message-error" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('message') }}</textarea>
+            <x-input-error id="message-error" :messages="$errors->get('message')" class="mt-1" />
         </div>
-        <div class="flex items-center">
-            <input type="checkbox" name="privacy" id="privacy" value="1" required @error('privacy') aria-invalid="true" aria-describedby="privacy-error" @enderror class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-            <label for="privacy" class="ml-2 text-sm text-gray-600">{{ __('messages.contact_privacy_accept') }} <a href="{{ route('privacy') }}" class="text-indigo-600 underline">{{ __('messages.contact_privacy_link') }}</a></label>
+        <div>
+            <div class="flex items-start gap-2">
+                <input type="checkbox" name="privacy" id="privacy" value="1" @checked(old('privacy')) required aria-invalid="{{ $errors->has('privacy') ? 'true' : 'false' }}" aria-describedby="privacy-error" class="mt-1 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="privacy" class="text-sm text-gray-600">{{ __('messages.contact_privacy_accept') }} <a href="{{ route('privacy') }}" class="text-indigo-600 underline">{{ __('messages.contact_privacy_link') }}</a></label>
+            </div>
+            <x-input-error id="privacy-error" :messages="$errors->get('privacy')" class="mt-1" />
         </div>
-        @error('privacy')<p id="privacy-error" role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
         <x-recaptcha-script action="contact" />
-        @error('g-recaptcha-response')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-        <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition font-medium">{{ __('messages.contact_send') }}</button>
+        <x-input-error id="recaptcha-error" :messages="$errors->get('g-recaptcha-response')" class="mt-1" />
+        <x-primary-button variant="indigo" class="w-full py-3 text-sm">
+            {{ __('messages.contact_send') }}
+        </x-primary-button>
     </form>
 </div>
 @endsection

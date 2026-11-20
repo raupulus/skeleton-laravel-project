@@ -5,7 +5,7 @@
      HERO
      ============================================================ --}}
 <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 text-white">
-    <div class="max-w-7xl mx-auto px-4 py-20 sm:py-28 text-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 text-center">
         <span class="inline-block bg-white/15 text-white text-xs font-semibold uppercase tracking-widest px-4 py-1 rounded-full mb-6">
             {{ __('messages.home_hero_badge') }}
         </span>
@@ -39,14 +39,12 @@
      QUICK START
      ============================================================ --}}
 <div class="bg-gray-900 text-gray-100">
-    <div class="max-w-4xl mx-auto px-4 py-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <p class="text-gray-300 text-sm font-semibold uppercase tracking-wider mb-3">{{ __('messages.home_quickstart_title') }}</p>
-        <div class="bg-gray-800 rounded-xl p-5 font-mono text-sm overflow-x-auto">
-            <span class="text-green-400">$</span> git clone https://github.com/raupulus/skeleton-laravel-project.git &amp;&amp; cd skeleton-laravel-project<br>
-            <span class="text-green-400">$</span> cp .env.example .env &amp;&amp; composer install &amp;&amp; pnpm install<br>
-            <span class="text-green-400">$</span> php artisan project:install<br>
-            <span class="text-green-400">$</span> php artisan serve &amp;&amp; pnpm run dev
-        </div>
+        <pre class="bg-gray-800 rounded-xl p-5 font-mono text-sm overflow-x-auto text-gray-100 leading-relaxed"><code><span class="text-green-400">$</span> git clone https://github.com/raupulus/skeleton-laravel-project.git &amp;&amp; cd skeleton-laravel-project
+<span class="text-green-400">$</span> cp .env.example .env &amp;&amp; composer install &amp;&amp; pnpm install
+<span class="text-green-400">$</span> php artisan project:install
+<span class="text-green-400">$</span> php artisan serve &amp;&amp; pnpm run dev</code></pre>
     </div>
 </div>
 
@@ -54,7 +52,7 @@
      FUNCIONALIDADES PRINCIPALES
      ============================================================ --}}
 <div class="bg-white py-20">
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-14">
             <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">{{ __('messages.home_features_title') }}</h2>
             <p class="max-w-2xl mx-auto text-gray-600 text-lg">{{ __('messages.home_features_description') }}</p>
@@ -76,7 +74,7 @@
             @endphp
 
             @foreach($features as $feat)
-                <div class="bg-gray-50 border border-gray-100 rounded-2xl p-6 hover:shadow-md transition">
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition">
                     <div class="w-11 h-11 {{ $feat['bgClass'] }} rounded-xl flex items-center justify-center mb-4">
                         <svg class="w-6 h-6 {{ $feat['textClass'] }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $feat['icon'] }}"/></svg>
                     </div>
@@ -93,7 +91,7 @@
      STACK TECNOLÓGICO
      ============================================================ --}}
 <div class="bg-gray-50 border-y border-gray-200 py-14">
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <p class="text-center text-gray-600 text-sm font-semibold uppercase tracking-widest mb-8">{{ __('messages.home_stack_title') }}</p>
         <div class="flex flex-wrap justify-center gap-3">
             @foreach([
@@ -122,7 +120,7 @@
      PANELES DE ACCESO
      ============================================================ --}}
 <div class="bg-white py-20">
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-12">
             <h2 class="text-3xl font-bold text-gray-900 mb-3">{{ __('messages.home_panels_title') }}</h2>
             <p class="text-gray-600">{{ __('messages.home_panels_description') }}</p>
@@ -161,7 +159,7 @@
      ============================================================ --}}
 @if($sections->count())
 <div class="bg-gray-50 py-16">
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         @foreach($sections as $sectionItem)
             <x-section-block :block="$sectionItem" />
         @endforeach
@@ -172,7 +170,7 @@
 {{-- ============================================================
      SLIDES / CARRUSEL ZONA HOME
      ============================================================ --}}
-<div class="max-w-7xl mx-auto px-4 py-12">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <x-slide-carousel zone="home" :slides="$slides ?? null" />
 </div>
 
@@ -180,7 +178,7 @@
      ÚLTIMOS POSTS (documentación)
      ============================================================ --}}
 <div class="bg-white py-20">
-    <div class="max-w-7xl mx-auto px-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-end justify-between mb-10">
             <div>
                 <p class="text-indigo-600 font-semibold text-sm uppercase tracking-wider mb-2">{{ __('messages.home_blog_subtitle') }}</p>
@@ -200,10 +198,9 @@
             @endforelse
         </div>
         <div class="mt-10 text-center sm:hidden">
-            <a href="{{ route('blog.index') }}"
-               class="inline-block bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition">
+            <x-primary-button :href="route('blog.index')" variant="indigo" class="px-6 py-3 text-sm">
                 {{ __('messages.read_more') }}
-            </a>
+            </x-primary-button>
         </div>
     </div>
 </div>

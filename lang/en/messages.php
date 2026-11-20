@@ -40,6 +40,7 @@ return [
     'all_rights_reserved' => 'All rights reserved',
     'language' => 'Language',
     'no_results' => 'No results found',
+    'video_embed' => 'Embedded video player',
 
     // Contact
     'contact_success' => 'Message sent successfully. We will get back to you soon.',

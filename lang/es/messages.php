@@ -40,6 +40,7 @@ return [
     'all_rights_reserved' => 'Todos los derechos reservados',
     'language' => 'Idioma',
     'no_results' => 'No se encontraron resultados',
+    'video_embed' => 'Reproductor de vídeo embebido',
 
     // Contacto
     'contact_success' => 'Mensaje enviado correctamente. Nos pondremos en contacto contigo pronto.',

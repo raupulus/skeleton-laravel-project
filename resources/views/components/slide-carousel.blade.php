@@ -12,6 +12,7 @@
         count: {{ $slides->count() }},
         tid: null,
         paused: false,
+        touchStartX: null,
         play() {
             if (this.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             this.stop();
@@ -38,9 +39,11 @@
     @mouseleave="play()"
     @focusin="stop()"
     @focusout="play()"
+    @touchstart.passive="touchStartX = $event.changedTouches[0].clientX"
+    @touchend.passive="if (touchStartX !== null) { const dx = $event.changedTouches[0].clientX - touchStartX; if (Math.abs(dx) >= 40) { dx > 0 ? prev() : next(); } touchStartX = null; }"
     @keydown.arrow-left.prevent="prev()"
     @keydown.arrow-right.prevent="next()"
-    class="relative w-full h-96 rounded-xl overflow-hidden"
+    class="relative w-full h-64 sm:h-80 lg:h-96 rounded-xl overflow-hidden"
 >
     {{-- Diapositivas --}}
     @foreach($slides as $i => $slide)
@@ -60,25 +63,27 @@
     >
         @if($slide->image_vertical)
             <picture>
-                <source media="(max-width: 767px)" srcset="{{ Storage::disk('public')->url($slide->image_vertical) }}">
+                <source media="(max-width: 767px)" srcset="{{ media_url($slide->image_vertical) }}">
                 <img
-                    src="{{ Storage::disk('public')->url($slide->image) }}"
+                    src="{{ media_url($slide->image) }}"
                     alt="{{ $slide->getTranslation('title', app()->getLocale()) ?: '' }}"
                     width="1200"
                     height="675"
-                    @if($i === 0) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
+                    decoding="async"
+                    @if($i > 0) loading="lazy" fetchpriority="low" @endif
                     class="w-full h-full object-cover block"
-                />
+                >
             </picture>
         @else
             <img
-                src="{{ Storage::disk('public')->url($slide->image) }}"
+                src="{{ media_url($slide->image) }}"
                 alt="{{ $slide->getTranslation('title', app()->getLocale()) ?: '' }}"
                 width="1200"
                 height="675"
-                @if($i === 0) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
+                decoding="async"
+                @if($i > 0) loading="lazy" fetchpriority="low" @endif
                 class="w-full h-full object-cover block"
-            />
+            >
         @endif
         @if($slide->getTranslation('title', app()->getLocale()))
         <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent p-6 pb-12">
@@ -151,6 +156,14 @@
             aria-label="{{ __('messages.slide_go_to', ['n' => $i + 1]) }}"
         ></button>
         @endforeach
+    </div>
+
+    {{-- Barra de progreso animada por GPU (scaleX) --}}
+    <div class="absolute bottom-0 left-0 right-0 z-30 h-1 bg-black/25 pointer-events-none" aria-hidden="true">
+        <div
+            class="h-full w-full bg-white/90 origin-left transition-transform duration-300"
+            :style="{ transform: 'scaleX(' + ((active + 1) / count) + ')' }"
+        ></div>
     </div>
     @endif
 </section>
