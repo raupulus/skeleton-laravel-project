@@ -23,7 +23,7 @@ class ClearCache extends Page
      */
     public static function canAccess(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isActiveAdmin() ?? false;
     }
 
     /**
@@ -77,7 +77,6 @@ class ClearCache extends Page
                         report($e);
                         Notification::make()
                             ->title(__('filament.action_failed'))
-                            ->body($e->getMessage())
                             ->danger()
                             ->send();
                     }

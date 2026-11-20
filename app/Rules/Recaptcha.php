@@ -73,10 +73,14 @@ class Recaptcha implements ValidationRule
             $data = $response->json();
             $minScore = (float) config('services.recaptcha.min_score', 0.5);
             $actionMismatch = $this->action !== null
-                && isset($data['action'])
-                && $data['action'] !== $this->action;
+                && ($data['action'] ?? null) !== $this->action;
 
-            if (! ($data['success'] ?? false) || (($data['score'] ?? 0.0) < $minScore) || $actionMismatch) {
+            $expectedHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+            $hostnameMismatch = app()->isProduction()
+                && ! empty($expectedHost)
+                && ($data['hostname'] ?? null) !== $expectedHost;
+
+            if (! ($data['success'] ?? false) || (($data['score'] ?? 0.0) < $minScore) || $actionMismatch || $hostnameMismatch) {
                 $fail(__('messages.validation_recaptcha_failed'));
             }
         } catch (\Throwable) {

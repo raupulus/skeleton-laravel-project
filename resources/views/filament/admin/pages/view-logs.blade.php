@@ -36,10 +36,10 @@
                                 </td>
                                 <td style="padding: 1rem 1.25rem; text-align: right; white-space: nowrap;">
                                     <div style="display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem;">
-                                        <x-filament::button size="sm" color="gray" icon="heroicon-m-eye" wire:click="viewLog('{{ $log['name'] }}')">
+                                        <x-filament::button size="sm" color="gray" icon="heroicon-m-eye" wire:click="viewLog({{ \Illuminate\Support\Js::from($log['name']) }})">
                                             {{ __('filament.view_logs_view') }}
                                         </x-filament::button>
-                                        <x-filament::button size="sm" color="primary" icon="heroicon-m-arrow-down-tray" wire:click="downloadLog('{{ $log['name'] }}')">
+                                        <x-filament::button size="sm" color="primary" icon="heroicon-m-arrow-down-tray" wire:click="downloadLog({{ \Illuminate\Support\Js::from($log['name']) }})">
                                             {{ __('filament.view_logs_download') }}
                                         </x-filament::button>
                                     </div>
@@ -72,7 +72,7 @@
                 <div class="border-b border-gray-200 dark:border-white/10" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 1.5rem;">
                     <h3 id="log-modal-title" class="text-gray-950 dark:text-white" style="margin: 0; font-size: 1rem; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; word-break: break-all;">{{ $selectedLog }}</h3>
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <x-filament::button size="sm" color="primary" icon="heroicon-m-arrow-down-tray" wire:click="downloadLog('{{ $selectedLog }}')">
+                        <x-filament::button size="sm" color="primary" icon="heroicon-m-arrow-down-tray" wire:click="downloadLog({{ \Illuminate\Support\Js::from($selectedLog) }})">
                             {{ __('filament.view_logs_download') }}
                         </x-filament::button>
                         <x-filament::button size="sm" color="gray" wire:click="closeLogModal">
@@ -80,6 +80,11 @@
                         </x-filament::button>
                     </div>
                 </div>
+                @if($logTruncated)
+                    <div class="bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-b border-amber-200 dark:border-amber-800/40" style="padding: 0.5rem 1.5rem; font-size: 0.75rem;">
+                        {{ __('filament.view_logs_truncated_notice') }}
+                    </div>
+                @endif
                 <div class="bg-gray-50 dark:bg-gray-950/50" style="flex: 1; overflow: auto; padding: 1rem 1.5rem; border-bottom-left-radius: 0.75rem; border-bottom-right-radius: 0.75rem;">
                     <pre class="text-gray-800 dark:text-gray-200" style="margin: 0; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: pre-wrap; word-break: break-word;">{{ $logContent }}</pre>
                 </div>

@@ -15,6 +15,10 @@ class DummyDataSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            return;
+        }
+
         $this->call([
             UserSeeder::class,
             SettingSeeder::class,

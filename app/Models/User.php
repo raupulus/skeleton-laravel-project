@@ -7,14 +7,16 @@ use App\Traits\CleansUpStorageFiles;
 use Carbon\Carbon;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -42,7 +44,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @method static Builder<User> byRole(Role $role) Filtra usuarios por rol
  * @method static Builder<User> admins() Filtra administradores y superadministradores
  */
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use CleansUpStorageFiles, HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
@@ -69,14 +71,21 @@ class User extends Authenticatable implements FilamentUser
                 $user->email = mb_strtolower(trim($user->email));
             }
 
-            // Bloquear escalada vertical a SuperAdmin por parte de un Admin no-SuperAdmin
-            if (
-                $user->isDirty('role')
-                && $user->role === Role::SuperAdmin
-                && auth()->check()
-                && ! auth()->user()?->isSuperAdmin()
-            ) {
-                abort(403);
+            // Bloquear escalada o modificación de otros administradores por parte de un no-SuperAdmin
+            $actor = auth()->user() ?? auth('sanctum')->user();
+            if ($actor instanceof self && ! $actor->isSuperAdmin()) {
+                $originalRole = $user->getOriginal('role');
+                $wasAdmin = $originalRole instanceof Role
+                    ? $originalRole->isAdmin()
+                    : in_array($originalRole, [Role::SuperAdmin->value, Role::Admin->value], true);
+
+                if ($user->isDirty('role') && ($user->role?->isAdmin() ?? false)) {
+                    throw new AuthorizationException('Solo un SuperAdmin puede asignar roles administrativos.');
+                }
+
+                if ($user->exists && $wasAdmin && $actor->id !== $user->id) {
+                    throw new AuthorizationException('Solo un SuperAdmin puede modificar cuentas de otros administradores.');
+                }
             }
         });
 
@@ -117,11 +126,11 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         if ($panel->getId() === 'admin') {
-            return $this->role->isAdmin() && $this->is_active;
+            return $this->isActiveAdmin();
         }
 
         // El panel de usuario (/panel) es accesible por cualquier usuario activo
-        return $this->is_active;
+        return $this->is_active && ! $this->trashed();
     }
 
     // =========================================================
@@ -130,10 +139,12 @@ class User extends Authenticatable implements FilamentUser
 
     /**
      * Devuelve la URL dinámica y pública del avatar del usuario.
+     *
+     * @return Attribute<string|null, never>
      */
-    public function getAvatarUrlAttribute(): ?string
+    protected function avatarUrl(): Attribute
     {
-        return $this->avatar ? Storage::disk('public')->url($this->avatar) : null;
+        return Attribute::get(fn (): ?string => media_url($this->avatar));
     }
 
     // =========================================================
@@ -215,6 +226,22 @@ class User extends Authenticatable implements FilamentUser
      */
     public function isAdmin(): bool
     {
-        return $this->role->isAdmin();
+        return $this->role?->isAdmin() ?? false;
+    }
+
+    /**
+     * Comprueba si el usuario es administrador activo y no eliminado.
+     */
+    public function isActiveAdmin(): bool
+    {
+        return $this->is_active && ! $this->trashed() && $this->isAdmin();
+    }
+
+    /**
+     * Comprueba si el usuario es superadministrador activo y no eliminado.
+     */
+    public function isActiveSuperAdmin(): bool
+    {
+        return $this->is_active && ! $this->trashed() && $this->isSuperAdmin();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Traits\SanitizesHtmlContent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -21,6 +22,12 @@ class GenericMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'mail.generic', with: ['mailSubject' => $this->mailSubject, 'mailContent' => $this->mailContent]);
+        return new Content(
+            view: 'mail.generic',
+            with: [
+                'mailSubject' => $this->mailSubject,
+                'mailContent' => SanitizesHtmlContent::sanitizeHtmlString($this->mailContent),
+            ]
+        );
     }
 }

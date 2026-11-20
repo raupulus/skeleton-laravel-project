@@ -147,9 +147,9 @@ class UserResource extends Resource
                 ForceDeleteAction::make(),
             ]),
         ])->bulkActions([
-            DeleteBulkAction::make(),
-            RestoreBulkAction::make(),
-            ForceDeleteBulkAction::make(),
+            DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
+            RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
+            ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
         ]);
     }
 

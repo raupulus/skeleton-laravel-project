@@ -26,6 +26,12 @@ class LanguageController extends Controller
             app()->setLocale($locale);
         }
 
-        return redirect()->back()->withHeaders(['Content-Language' => app()->getLocale()]);
+        $previous = url()->previous();
+        $previousHost = parse_url($previous, PHP_URL_HOST);
+        $target = ($previousHost === null || $previousHost === request()->getHost())
+            ? $previous
+            : route('home');
+
+        return redirect()->to($target)->withHeaders(['Content-Language' => app()->getLocale()]);
     }
 }

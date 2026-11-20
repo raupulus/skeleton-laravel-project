@@ -35,7 +35,8 @@ Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('langu
 
 // --- Descarga de logs (solo admin) ---
 Route::get('/admin/logs/download/{filename}', [LogDownloadController::class, 'download'])
-    ->middleware(['auth'])
+    ->where('filename', '[A-Za-z0-9._-]+\.log')
+    ->middleware(['auth', 'throttle:20,1'])
     ->name('admin.logs.download');
 
 // --- Autenticación (Breeze) ---

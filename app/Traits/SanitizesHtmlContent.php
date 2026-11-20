@@ -1,13 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Traits;
+
+use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 /**
  * Trait para sanear en servidor el contenido HTML enriquecido (RichEditor)
- * antes de persistirlo en columnas JSONB traducibles.
+ * y bloques modulares antes de persistirlos en columnas JSONB traducibles.
  */
 trait SanitizesHtmlContent
 {
+    private static ?HtmlSanitizer $htmlSanitizer = null;
+
     /**
      * Registra el evento saving para limpiar etiquetas y atributos peligrosos (XSS).
      */
@@ -19,16 +26,18 @@ trait SanitizesHtmlContent
             }
 
             foreach (['content'] as $field) {
+                if (! $model->isDirty($field)) {
+                    continue;
+                }
+
                 $translations = $model->getTranslations($field);
                 if (empty($translations)) {
                     continue;
                 }
 
                 $sanitized = [];
-                foreach ($translations as $locale => $html) {
-                    $sanitized[$locale] = is_string($html)
-                        ? static::sanitizeHtmlString($html)
-                        : $html;
+                foreach ($translations as $locale => $value) {
+                    $sanitized[$locale] = static::sanitizeValue($value);
                 }
 
                 $model->setTranslations($field, $sanitized);
@@ -37,39 +46,53 @@ trait SanitizesHtmlContent
     }
 
     /**
-     * Elimina etiquetas ejecutables (<script>, <iframe>, <object>, <embed>, <style>)
-     * y atributos de eventos inline (on*) o esquemas javascript:/data:.
+     * Sanea recursivamente cadenas HTML o estructuras de bloques modulares.
+     */
+    public static function sanitizeValue(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            return static::sanitizeHtmlString($value);
+        }
+
+        if (is_array($value)) {
+            return array_map(static fn (mixed $item): mixed => static::sanitizeValue($item), $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Sanea una cadena HTML mediante allowlist estricta (Symfony HtmlSanitizer),
+     * bloqueando scripts, eventos inline, SVG ejecutables y esquemas peligrosos.
      */
     public static function sanitizeHtmlString(string $html): string
     {
-        // Eliminar bloques completos de etiquetas peligrosas
-        $clean = preg_replace(
-            '#<(script|iframe|object|embed|applet|meta|link|style|form)\b[^>]*>.*?</\1>#is',
-            '',
-            $html
-        ) ?? $html;
+        if ($html === '') {
+            return '';
+        }
 
-        // Eliminar etiquetas peligrosas huérfanas o auto-cerradas
-        $clean = preg_replace(
-            '#</?(script|iframe|object|embed|applet|meta|link|style|form|input|button)\b[^>]*>#is',
-            '',
-            $clean
-        ) ?? $clean;
+        return static::htmlSanitizer()->sanitize($html);
+    }
 
-        // Eliminar manejadores de eventos inline (onload, onerror, onclick, etc.)
-        $clean = preg_replace(
-            '#\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)#i',
-            '',
-            $clean
-        ) ?? $clean;
+    /**
+     * Devuelve la instancia singleton del sanitizador HTML configurado por allowlist.
+     */
+    private static function htmlSanitizer(): HtmlSanitizer
+    {
+        if (self::$htmlSanitizer === null) {
+            $config = (new HtmlSanitizerConfig)
+                ->allowSafeElements()
+                ->allowRelativeLinks()
+                ->allowRelativeMedias()
+                ->allowLinkSchemes(['http', 'https', 'mailto', 'tel'])
+                ->allowMediaSchemes(['http', 'https'])
+                ->allowAttribute('class', '*')
+                ->allowAttribute('target', 'a')
+                ->allowAttribute('rel', 'a');
 
-        // Neutralizar protocolos javascript: o vbscript: en href/src
-        $clean = preg_replace(
-            '#(\b(?:href|src|action)\s*=\s*["\']?)\s*(?:javascript|vbscript|data\s*:\s*text/html)\s*:[^"\'\s>]*#i',
-            '$1#',
-            $clean
-        ) ?? $clean;
+            self::$htmlSanitizer = new HtmlSanitizer($config);
+        }
 
-        return $clean;
+        return self::$htmlSanitizer;
     }
 }

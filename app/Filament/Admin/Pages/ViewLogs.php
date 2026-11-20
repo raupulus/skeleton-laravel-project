@@ -2,12 +2,14 @@
 
 namespace App\Filament\Admin\Pages;
 
+use App\Actions\ResolveLogFileAction;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Livewire\Attributes\Computed;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Página para visualizar y descargar los logs de Laravel desde el panel admin.
@@ -24,12 +26,14 @@ class ViewLogs extends Page
 
     public ?string $logContent = null;
 
+    public bool $logTruncated = false;
+
     /**
-     * Solo los administradores pueden acceder a la página de logs.
+     * Solo los administradores activos pueden acceder a la página de logs.
      */
     public static function canAccess(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isActiveAdmin() ?? false;
     }
 
     /**
@@ -84,34 +88,20 @@ class ViewLogs extends Page
      */
     public function viewLog(string $filename): void
     {
-        $path = storage_path('logs/'.basename($filename));
-        $realPath = realpath($path);
-        $logsDir = realpath(storage_path('logs'));
-
-        if (! $realPath || ! $logsDir || ! str_starts_with($realPath, $logsDir) || ! File::exists($realPath)) {
-            Notification::make()->title(__('filament.view_logs_not_found'))->danger()->send();
-
-            return;
-        }
-
-        $this->selectedLog = basename($filename);
+        $resolver = app(ResolveLogFileAction::class);
 
         try {
-            $file = new \SplFileObject($realPath, 'r');
-            $file->seek(PHP_INT_MAX);
-            $totalLines = $file->key();
-            $startLine = max(0, $totalLines - 500);
+            $realPath = $resolver->resolve($filename);
+            $tail = $resolver->readTail($realPath, 500);
 
-            $lines = [];
-            $file->seek($startLine);
-            while (! $file->eof()) {
-                $lines[] = $file->fgets();
-            }
-
-            $this->logContent = implode('', $lines);
+            $this->selectedLog = basename($realPath);
+            $this->logContent = $tail['content'];
+            $this->logTruncated = $tail['truncated'];
+        } catch (HttpException) {
+            Notification::make()->title(__('filament.view_logs_not_found'))->danger()->send();
         } catch (\Throwable $e) {
             report($e);
-            Notification::make()->title(__('filament.action_failed'))->body($e->getMessage())->danger()->send();
+            Notification::make()->title(__('filament.action_failed'))->danger()->send();
         }
     }
 
@@ -120,11 +110,11 @@ class ViewLogs extends Page
      */
     public function downloadLog(string $filename): ?StreamedResponse
     {
-        $path = storage_path('logs/'.basename($filename));
-        $realPath = realpath($path);
-        $logsDir = realpath(storage_path('logs'));
+        $resolver = app(ResolveLogFileAction::class);
 
-        if (! $realPath || ! $logsDir || ! str_starts_with($realPath, $logsDir) || ! File::exists($realPath)) {
+        try {
+            $realPath = $resolver->resolve($filename);
+        } catch (HttpException) {
             Notification::make()->title(__('filament.view_logs_not_found'))->danger()->send();
 
             return null;
@@ -136,7 +126,7 @@ class ViewLogs extends Page
                 fpassthru($stream);
                 fclose($stream);
             }
-        }, basename($filename));
+        }, basename($realPath));
     }
 
     /**
@@ -146,5 +136,6 @@ class ViewLogs extends Page
     {
         $this->selectedLog = null;
         $this->logContent = null;
+        $this->logTruncated = false;
     }
 }

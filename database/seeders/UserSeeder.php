@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Enums\Role;
@@ -11,11 +13,42 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::firstOrCreate(['email' => 'admin@example.com'], ['name' => 'Admin', 'password' => Hash::make('password'), 'role' => Role::SuperAdmin, 'is_active' => true, 'email_verified_at' => now()]);
-        User::firstOrCreate(['email' => 'editor@example.com'], ['name' => 'Editor', 'password' => Hash::make('password'), 'role' => Role::Admin, 'is_active' => true, 'email_verified_at' => now()]);
-        $users = [['name' => 'María García', 'email' => 'maria@example.com'], ['name' => 'Carlos López', 'email' => 'carlos@example.com'], ['name' => 'Ana Martínez', 'email' => 'ana@example.com'], ['name' => 'Pedro Sánchez', 'email' => 'pedro@example.com'], ['name' => 'Laura Fernández', 'email' => 'laura@example.com'], ['name' => 'Diego Rodríguez', 'email' => 'diego@example.com'], ['name' => 'Sofía Hernández', 'email' => 'sofia@example.com'], ['name' => 'Miguel Torres', 'email' => 'miguel@example.com'], ['name' => 'Elena Ruiz', 'email' => 'elena@example.com'], ['name' => 'Javier Moreno', 'email' => 'javier@example.com']];
-        foreach ($users as $u) {
-            User::firstOrCreate(['email' => $u['email']], array_merge($u, ['password' => Hash::make('password'), 'role' => Role::User, 'is_active' => true, 'email_verified_at' => now()]));
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $passwordHash = Hash::make('password');
+        $verifiedAt = now();
+
+        $seedUsers = [
+            ['email' => 'admin@example.com', 'name' => 'Admin', 'role' => Role::SuperAdmin],
+            ['email' => 'editor@example.com', 'name' => 'Editor', 'role' => Role::Admin],
+            ['email' => 'maria@example.com', 'name' => 'María García', 'role' => Role::User],
+            ['email' => 'carlos@example.com', 'name' => 'Carlos López', 'role' => Role::User],
+            ['email' => 'ana@example.com', 'name' => 'Ana Martínez', 'role' => Role::User],
+            ['email' => 'pedro@example.com', 'name' => 'Pedro Sánchez', 'role' => Role::User],
+            ['email' => 'laura@example.com', 'name' => 'Laura Fernández', 'role' => Role::User],
+            ['email' => 'diego@example.com', 'name' => 'Diego Rodríguez', 'role' => Role::User],
+            ['email' => 'sofia@example.com', 'name' => 'Sofía Hernández', 'role' => Role::User],
+            ['email' => 'miguel@example.com', 'name' => 'Miguel Torres', 'role' => Role::User],
+            ['email' => 'elena@example.com', 'name' => 'Elena Ruiz', 'role' => Role::User],
+            ['email' => 'javier@example.com', 'name' => 'Javier Moreno', 'role' => Role::User],
+        ];
+
+        foreach ($seedUsers as $data) {
+            $user = User::firstOrCreate(
+                ['email' => $data['email']],
+                [
+                    'name' => $data['name'],
+                    'password' => $passwordHash,
+                    'role' => $data['role'],
+                    'is_active' => true,
+                ]
+            );
+
+            if ($user->email_verified_at === null) {
+                $user->forceFill(['email_verified_at' => $verifiedAt])->save();
+            }
         }
     }
 }
