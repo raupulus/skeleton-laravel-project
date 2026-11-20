@@ -4,6 +4,8 @@
     $postTitle = $post->getTranslation('title', app()->getLocale());
 @endphp
 <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <x-breadcrumbs :items="$seo->getBreadcrumbs()" />
+
     @if($post->image)
         <img src="{{ media_url($post->image) }}" alt="{{ $postTitle }}" width="1200" height="675" fetchpriority="high" decoding="async" class="w-full h-64 md:h-96 object-cover rounded-xl mb-8">
     @endif
@@ -19,8 +21,8 @@
     </div>
     <x-content-blocks :content="$post->getTranslation('content', app()->getLocale())" />
     <div class="mt-12">
-        <a href="{{ route('blog.index') }}" class="text-indigo-600 hover:underline">
-            <span aria-hidden="true">&larr;</span> {{ __('messages.back') }}
+        <a href="{{ route('blog.index') }}" aria-label="{{ __('messages.back_to_blog') }}: {{ $postTitle }}" class="inline-flex items-center min-h-[44px] text-indigo-600 hover:underline">
+            <span aria-hidden="true" class="mr-1">&larr;</span> {{ __('messages.back') }}
         </a>
     </div>
 </article>

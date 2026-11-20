@@ -176,9 +176,14 @@ return [
     // Navegación, Accesibilidad y Footer adicionales
     'terms' => 'Términos y condiciones',
     'footer_links' => 'Enlaces',
+    'footer_pages' => 'Páginas destacadas',
     'footer_social' => 'Redes sociales',
     'skip_to_content' => 'Saltar al contenido principal',
     'nav_primary' => 'Navegación principal',
+    'admin_panel' => 'Panel Admin',
+    'breadcrumb' => 'Ruta de navegación',
+    'back_to_blog' => 'Volver al blog',
+    'opens_in_new_tab' => 'abre en una nueva pestaña',
     'menu_open' => 'Abrir menú de navegación',
     'menu_close' => 'Cerrar menú de navegación',
     'close' => 'Cerrar',
@@ -188,9 +193,40 @@ return [
     'slide_play' => 'Reproducir carrusel',
     'slide_announce' => 'Diapositiva :current de :total',
 
+    // Blog — Filtros y búsqueda
+    'blog_search_label' => 'Buscar artículos',
+    'blog_search_placeholder' => 'Buscar por título o contenido...',
+    'blog_all_categories' => 'Todas',
+    'blog_clear_filters' => 'Limpiar filtros',
+    'submitting' => 'Enviando...',
+
+    // RGPD y páginas legales adicionales
+    'terms_default_text' => 'El contenido de los términos y condiciones se gestiona desde el panel de administración (Páginas → "terms" o Secciones → zona "terms").',
+    'terms_seo_description' => 'Consulta los términos y condiciones legales de uso de la plataforma.',
+    'gdpr_register_notice' => 'Responsable: :site. Finalidad: gestionar tu cuenta y el acceso al panel de usuario. Legitimación: consentimiento expreso y ejecución del servicio. Derechos: acceso, rectificación y supresión escribiendo a :email.',
+    'gdpr_contact_notice' => 'Responsable: :site. Finalidad: atender y responder tu consulta. Legitimación: consentimiento expreso al enviar el formulario. Derechos: acceso, rectificación y supresión escribiendo a :email.',
+
+    // Títulos y descripciones SEO de vistas Auth
+    'auth_login_title' => 'Iniciar sesión',
+    'auth_login_description' => 'Inicia sesión para acceder a tu cuenta y panel de usuario.',
+    'auth_register_title' => 'Crear cuenta',
+    'auth_register_description' => 'Regístrate para obtener acceso al panel de usuario y gestionar tus tokens API.',
+    'auth_forgot_title' => 'Recuperar contraseña',
+    'auth_forgot_description' => 'Solicita un enlace por correo electrónico para restablecer tu contraseña.',
+    'auth_reset_title' => 'Restablecer contraseña',
+    'auth_reset_description' => 'Establece una nueva contraseña para tu cuenta.',
+    'auth_confirm_title' => 'Confirmar contraseña',
+    'auth_confirm_description' => 'Confirma tu contraseña actual para continuar a esta sección segura.',
+    'auth_verify_title' => 'Verificar correo electrónico',
+    'auth_verify_description' => 'Verifica tu dirección de correo electrónico para activar tu cuenta.',
+
     // Errores HTTP
+    'error_403_title' => 'Acceso denegado',
     'error_404_title' => 'Página no encontrada',
+    'error_419_title' => 'La sesión ha expirado',
+    'error_429_title' => 'Demasiadas peticiones',
     'error_500_title' => 'Error interno del servidor',
+    'error_503_title' => 'Servicio temporalmente en mantenimiento',
     'back_home' => 'Volver al inicio',
 
     // Seguridad / Estado de cuenta / Tokens

@@ -21,7 +21,8 @@ class SitemapService
      *
      * @var array<int, string>
      */
-    private const NOINDEX_PAGE_SLUGS = [
+    private const EXCLUDED_PAGE_SLUGS = [
+        'about',
         'privacy',
         'cookies',
         'terms',
@@ -55,9 +56,11 @@ class SitemapService
      */
     private function addHreflangAlternates(Url $url, string $baseUrl): Url
     {
+        $separator = str_contains($baseUrl, '?') ? '&' : '?';
+
         foreach (config('locales.available', ['es', 'en']) as $locale) {
             $url->addAlternate(
-                url: $baseUrl.'?lang='.$locale,
+                url: $baseUrl.$separator.'lang='.$locale,
                 locale: $locale
             );
         }
@@ -153,7 +156,7 @@ class SitemapService
     {
         Page::publishedAndActive()
             ->select(['id', 'slug', 'updated_at'])
-            ->whereNotIn('slug', self::NOINDEX_PAGE_SLUGS)
+            ->whereNotIn('slug', self::EXCLUDED_PAGE_SLUGS)
             ->chunkById(200, function ($pages) use ($sitemap): void {
                 foreach ($pages as $page) {
                     $pageUrl = route('pages.show', $page->slug);

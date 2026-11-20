@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\LanguageController;
 use App\Http\Controllers\Web\LogDownloadController;
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\PostController;
+use App\Http\Controllers\Web\RobotsController;
 use App\Http\Controllers\Web\StaticPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,10 +26,14 @@ Route::post('/contact', [ContactController::class, 'send'])
     ->middleware('throttle:10,1')
     ->name('contact.send');
 
-// --- Páginas estáticas ---
+// --- Páginas estáticas y legales ---
 Route::get('/about', [StaticPageController::class, 'about'])->name('about');
 Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
 Route::get('/cookies', [StaticPageController::class, 'cookies'])->name('cookies');
+Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
+
+// --- Robots.txt dinámico ---
+Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
 
 // --- Cambio de idioma ---
 Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('language.switch');

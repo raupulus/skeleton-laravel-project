@@ -15,4 +15,10 @@ return [
         'es' => 'Español',
         'en' => 'English',
     ],
+
+    // Códigos de región Open Graph por idioma
+    'og_locales' => [
+        'es' => 'es_ES',
+        'en' => 'en_US',
+    ],
 ];

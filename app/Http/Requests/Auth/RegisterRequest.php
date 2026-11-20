@@ -38,7 +38,21 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class, 'email')->whereNull('deleted_at')],
             'password' => ['required', 'string', 'max:128', 'confirmed', Password::defaults()],
+            'privacy' => ['required', 'accepted'],
             'g-recaptcha-response' => [new Recaptcha('register')],
+        ];
+    }
+
+    /**
+     * Mensajes de validación traducibles para consentimiento de privacidad.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'privacy.required' => __('messages.validation_privacy_required'),
+            'privacy.accepted' => __('messages.validation_privacy_accepted'),
         ];
     }
 }

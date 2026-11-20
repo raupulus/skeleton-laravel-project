@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * Invalida las claves de caché de métricas del Dashboard Admin
- * ante cambios en los modelos auditados (User, Post, Page, SentEmail).
+ * y bloques públicos derivados ante cambios en modelos auditados.
  */
 trait InvalidatesAdminDashboardCache
 {
@@ -24,6 +25,10 @@ trait InvalidatesAdminDashboardCache
 
             if ($model instanceof Post) {
                 Cache::forget('admin_posts_chart_6m');
+            }
+
+            if ($model instanceof Page) {
+                Cache::forget('footer_featured_pages');
             }
         };
 

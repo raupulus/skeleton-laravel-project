@@ -156,6 +156,16 @@ class SeoService
     }
 
     /**
+     * Devuelve las migas de pan configuradas para renderizado en la vista y JSON-LD.
+     *
+     * @return array<int, array{name: string, url: string}>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return $this->breadcrumbs;
+    }
+
+    /**
      * Carga automáticamente los datos SEO desde un modelo que use el trait HasSeo.
      */
     public function fromModel(object $model): static
@@ -207,27 +217,98 @@ class SeoService
     public function toArray(): array
     {
         $siteTitle = (string) setting('site_title', config('app.name'));
-        $baseUrl = $this->url ?: url()->current();
+        $rawBaseUrl = $this->url ?: (request()->fullUrlWithoutQuery(['lang']) ?: url()->current());
+        $baseUrl = $this->withoutQueryKey($rawBaseUrl, 'lang');
+        $availableLocales = (array) config('locales.available', ['es', 'en']);
         $langParam = request()->query('lang');
-        $separator = str_contains($baseUrl, '?') ? '&' : '?';
-        $canonicalUrl = ($langParam && in_array($langParam, config('locales.available', ['es', 'en']), true))
-            ? $baseUrl.$separator.'lang='.$langParam
+        $canonicalUrl = (is_string($langParam) && in_array($langParam, $availableLocales, true))
+            ? $this->withQueryParam($baseUrl, 'lang', $langParam)
             : $baseUrl;
+
+        $hreflangUrls = [];
+        foreach ($availableLocales as $locale) {
+            $loc = (string) $locale;
+            $hreflangUrls[$loc] = $this->withQueryParam($baseUrl, 'lang', $loc);
+        }
+
+        $isDefaultImage = empty($this->image);
+        $imageUrl = $isDefaultImage
+            ? asset('images/redes-sociales/og-preview-1200x630.webp')
+            : $this->image;
 
         return [
             'title' => $this->title ?: $siteTitle,
             'description' => $this->description ?: (string) setting('site_description', ''),
             'keywords' => $this->keywords ?: (string) setting('default_meta_keywords', ''),
             'baseUrl' => $baseUrl,
+            'hreflangUrls' => $hreflangUrls,
             'url' => $canonicalUrl,
             'type' => $this->type,
-            'image' => $this->image ?: asset('images/redes-sociales/social-network-1200x1200.webp'),
+            'image' => $imageUrl,
+            'imageWidth' => $isDefaultImage ? 1200 : null,
+            'imageHeight' => $isDefaultImage ? 630 : null,
             'robots' => $this->robots,
             'author' => $this->author ?: $siteTitle,
             'publishedAt' => $this->publishedAt,
             'modifiedAt' => $this->modifiedAt,
             'breadcrumbs' => $this->breadcrumbs,
         ];
+    }
+
+    /**
+     * Elimina un parámetro concreto de una URL preservando esquema, host, ruta y demás query params.
+     */
+    private function withoutQueryKey(string $url, string $key): string
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts) || empty($parts['query'])) {
+            return $url;
+        }
+
+        parse_str($parts['query'], $params);
+        unset($params[$key]);
+
+        return $this->rebuildUrl($parts, $params);
+    }
+
+    /**
+     * Añade o sustituye un parámetro de consulta en una URL preservando query params existentes.
+     */
+    private function withQueryParam(string $url, string $key, string $value): string
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts)) {
+            $separator = str_contains($url, '?') ? '&' : '?';
+
+            return $url.$separator.urlencode($key).'='.urlencode($value);
+        }
+
+        $params = [];
+        if (! empty($parts['query'])) {
+            parse_str($parts['query'], $params);
+        }
+        $params[$key] = $value;
+
+        return $this->rebuildUrl($parts, $params);
+    }
+
+    /**
+     * Reconstruye una URL completa desde sus segmentos parse_url y array de query params.
+     *
+     * @param  array<string, mixed>  $parts
+     * @param  array<array-key, mixed>  $params
+     */
+    private function rebuildUrl(array $parts, array $params): string
+    {
+        $scheme = isset($parts['scheme']) ? $parts['scheme'].'://' : '';
+        $host = (string) ($parts['host'] ?? '');
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        $path = (string) ($parts['path'] ?? '');
+        $queryString = http_build_query($params);
+        $query = $queryString !== '' ? '?'.$queryString : '';
+        $fragment = isset($parts['fragment']) ? '#'.$parts['fragment'] : '';
+
+        return $scheme.$host.$port.$path.$query.$fragment;
     }
 
     /**
@@ -282,10 +363,13 @@ class SeoService
                 'inLanguage' => app()->getLocale(),
                 'datePublished' => $data['publishedAt'],
                 'dateModified' => $data['modifiedAt'] ?? $data['publishedAt'],
-                'author' => [
-                    '@type' => 'Person',
-                    'name' => $data['author'],
-                ],
+                'author' => $this->author !== null
+                    ? ['@type' => 'Person', 'name' => $data['author']]
+                    : [
+                        '@type' => 'Organization',
+                        '@id' => $siteUrl.'/#organization',
+                        'name' => $siteTitle,
+                    ],
                 'publisher' => [
                     '@id' => $siteUrl.'/#organization',
                 ],

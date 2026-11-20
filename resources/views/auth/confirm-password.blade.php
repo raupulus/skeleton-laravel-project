@@ -1,11 +1,11 @@
-<x-guest-layout>
+<x-guest-layout :title="__('messages.auth_confirm_title')" :description="__('messages.auth_confirm_description')">
     <h1 class="text-xl font-bold text-gray-900 mb-4 text-center">{{ __('Confirm Password') }}</h1>
 
     <div class="mb-4 text-sm text-gray-600">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
     </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form method="POST" action="{{ route('password.confirm') }}" x-data="{ submitting: false }" @submit="submitting = true">
         @csrf
 
         <div>
@@ -24,8 +24,9 @@
         </div>
 
         <div class="flex justify-end mt-4">
-            <x-primary-button class="min-h-[44px]">
-                {{ __('Confirm') }}
+            <x-primary-button class="min-h-[44px]" x-bind:disabled="submitting">
+                <span x-show="!submitting">{{ __('Confirm') }}</span>
+                <span x-cloak x-show="submitting">{{ __('messages.submitting') }}</span>
             </x-primary-button>
         </div>
     </form>

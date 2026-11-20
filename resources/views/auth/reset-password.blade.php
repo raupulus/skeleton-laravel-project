@@ -1,7 +1,7 @@
-<x-guest-layout>
+<x-guest-layout :title="__('messages.auth_reset_title')" :description="__('messages.auth_reset_description')">
     <h1 class="text-xl font-bold text-gray-900 mb-4 text-center">{{ __('Reset Password') }}</h1>
 
-    <form method="POST" action="{{ route('password.store') }}">
+    <form method="POST" action="{{ route('password.store') }}" x-data="{ submitting: false }" @submit="submitting = true">
         @csrf
 
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
@@ -57,8 +57,9 @@
         <x-input-error id="recaptcha-error" :messages="$errors->get('g-recaptcha-response')" class="mt-2" />
 
         <div class="flex items-center justify-end mt-4">
-            <x-primary-button class="min-h-[44px]">
-                {{ __('Reset Password') }}
+            <x-primary-button class="min-h-[44px]" x-bind:disabled="submitting">
+                <span x-show="!submitting">{{ __('Reset Password') }}</span>
+                <span x-cloak x-show="submitting">{{ __('messages.submitting') }}</span>
             </x-primary-button>
         </div>
     </form>

@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :title="__('messages.auth_verify_title')" :description="__('messages.auth_verify_description')">
     <h1 class="text-xl font-bold text-gray-900 mb-4 text-center">{{ __('Resend Verification Email') }}</h1>
 
     <div class="mb-4 text-sm text-gray-600">
@@ -12,12 +12,13 @@
     @endif
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <form method="POST" action="{{ route('verification.send') }}">
+        <form method="POST" action="{{ route('verification.send') }}" x-data="{ submitting: false }" @submit="submitting = true">
             @csrf
 
             <div>
-                <x-primary-button class="min-h-[44px]">
-                    {{ __('Resend Verification Email') }}
+                <x-primary-button class="min-h-[44px]" x-bind:disabled="submitting">
+                    <span x-show="!submitting">{{ __('Resend Verification Email') }}</span>
+                    <span x-cloak x-show="submitting">{{ __('messages.submitting') }}</span>
                 </x-primary-button>
             </div>
         </form>

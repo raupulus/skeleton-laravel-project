@@ -14,6 +14,9 @@
                 <div class="hidden lg:flex lg:items-center lg:space-x-3 shrink-0">
                     <x-language-switcher />
                     @auth
+                        @if(auth()->user()?->isActiveAdmin())
+                            <a href="{{ route('filament.admin.pages.dashboard') }}" class="text-sm font-medium text-orange-700 hover:text-orange-800 whitespace-nowrap">{{ __('messages.admin_panel') }}</a>
+                        @endif
                         <a href="{{ route('filament.panel.pages.dashboard') }}" class="text-sm text-gray-700 hover:text-indigo-600 whitespace-nowrap">{{ __('messages.profile') }}</a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button type="submit" class="text-sm text-gray-700 hover:text-indigo-600 whitespace-nowrap">{{ __('messages.logout') }}</button></form>
                     @else
@@ -47,6 +50,9 @@
                     <x-language-switcher />
                     <div class="flex items-center gap-3">
                         @auth
+                            @if(auth()->user()?->isActiveAdmin())
+                                <a href="{{ route('filament.admin.pages.dashboard') }}" class="inline-flex items-center min-h-[44px] text-sm font-medium text-orange-700 hover:text-orange-800">{{ __('messages.admin_panel') }}</a>
+                            @endif
                             <a href="{{ route('filament.panel.pages.dashboard') }}" class="inline-flex items-center min-h-[44px] text-sm font-medium text-gray-700 hover:text-indigo-600">{{ __('messages.profile') }}</a>
                             <form method="POST" action="{{ route('logout') }}" class="inline">@csrf<button type="submit" class="inline-flex items-center min-h-[44px] text-sm font-medium text-gray-700 hover:text-indigo-600">{{ __('messages.logout') }}</button></form>
                         @else

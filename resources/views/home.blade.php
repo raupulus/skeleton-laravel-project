@@ -123,7 +123,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-12">
             <h2 class="text-3xl font-bold text-gray-900 mb-3">{{ __('messages.home_panels_title') }}</h2>
-            <p class="text-gray-600">{{ __('messages.home_panels_description') }}</p>
+            @unless(app()->isProduction())
+                <p class="text-gray-600">{{ __('messages.home_panels_description') }}</p>
+            @endunless
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             <a href="{{ route('filament.admin.pages.dashboard') }}" class="group bg-gradient-to-br from-orange-50 to-orange-100 border border-orange-200 rounded-2xl p-7 hover:shadow-lg transition text-center">
@@ -132,7 +134,9 @@
                 </div>
                 <h3 class="font-bold text-gray-900 text-lg mb-1">{{ __('messages.home_panel_admin_title') }}</h3>
                 <p class="text-gray-600 text-sm mb-3">{{ __('messages.home_panel_admin_desc') }}</p>
-                <code class="text-xs bg-orange-200 text-orange-800 px-3 py-1 rounded-lg">admin@example.com</code>
+                @unless(app()->isProduction())
+                    <code class="text-xs bg-orange-200 text-orange-800 px-3 py-1 rounded-lg">admin@example.com</code>
+                @endunless
             </a>
             <a href="{{ route('filament.panel.pages.dashboard') }}" class="group bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-200 rounded-2xl p-7 hover:shadow-lg transition text-center">
                 <div class="w-14 h-14 bg-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">

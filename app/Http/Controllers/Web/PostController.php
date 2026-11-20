@@ -1,46 +1,96 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Post;
 use App\Services\SeoService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 /**
- * Controlador para las vistas públicas del blog (listado y detalle de posts).
+ * Controlador para las vistas públicas del blog (listado con filtros y detalle de posts).
  */
 class PostController extends Controller
 {
     /**
-     * Muestra el listado paginado de posts publicados.
+     * Muestra el listado paginado de posts publicados con filtro por categoría y búsqueda textual.
      *
+     * @param  Request  $request  Petición HTTP con filtros opcionales (?category=, ?q=, ?page=)
      * @param  SeoService  $seo  Servicio para gestión de meta tags SEO
      * @return View Vista del listado de posts
      */
-    public function index(SeoService $seo): View
+    public function index(Request $request, SeoService $seo): View
     {
-        // Obtener posts publicados con eager loading únicamente de las categorías mostradas en las tarjetas
-        $posts = Post::publishedAndActive()
-            ->with('categories:id,slug,name')
-            ->orderByDesc('published_at')
-            ->paginate(12);
+        $categorySlug = trim((string) $request->query('category', ''));
+        $searchQuery = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $locale = in_array(app()->getLocale(), (array) config('locales.available', ['es', 'en']), true)
+            ? app()->getLocale()
+            : 'es';
+
+        $query = Post::publishedAndActive()
+            ->with('categories:id,slug,name');
+
+        if ($categorySlug !== '') {
+            $query->whereHas('categories', static function (Builder $categoryQuery) use ($categorySlug): void {
+                $categoryQuery->where('slug', $categorySlug)->where('is_active', true);
+            });
+        }
+
+        if ($searchQuery !== '') {
+            $escaped = addcslashes($searchQuery, '%_\\');
+            $likePattern = '%'.$escaped.'%';
+
+            $query->where(static function (Builder $searchBuilder) use ($locale, $likePattern): void {
+                $searchBuilder
+                    ->whereRaw("COALESCE(NULLIF(title->>?, ''), title->>'es', '') ILIKE ?", [$locale, $likePattern])
+                    ->orWhereRaw("COALESCE(NULLIF(excerpt->>?, ''), excerpt->>'es', '') ILIKE ?", [$locale, $likePattern])
+                    ->orWhereRaw("COALESCE(NULLIF(content->>?, ''), content->>'es', '') ILIKE ?", [$locale, $likePattern]);
+            });
+        }
+
+        $posts = $query->orderByDesc('published_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        // Devolver 404 en páginas fuera de rango para evitar contenido vacío indexado
+        if ($request->integer('page', 1) > 1 && $posts->isEmpty()) {
+            abort(404);
+        }
+
+        $categories = Category::active()
+            ->whereHas('posts', static fn (Builder $postQuery) => $postQuery->publishedAndActive())
+            ->ordered()
+            ->get(['id', 'slug', 'name']);
 
         $currentPage = $posts->currentPage();
-        $baseTitle = __('messages.blog').' - '.setting('site_title', config('app.name'));
+        $siteTitle = (string) setting('site_title', config('app.name'));
+        $baseTitle = __('messages.blog').' - '.$siteTitle;
         $title = $currentPage > 1
-            ? __('messages.blog').' ('.__('messages.page_number', ['page' => $currentPage]).') - '.setting('site_title', config('app.name'))
+            ? __('messages.blog').' ('.__('messages.page_number', ['page' => $currentPage]).') - '.$siteTitle
             : $baseTitle;
+
+        $canonicalUrl = ($currentPage > 1 || $categorySlug !== '' || $searchQuery !== '')
+            ? $posts->url($currentPage)
+            : route('blog.index');
 
         $seo->setTitle($title)
             ->setDescription(__('messages.blog_seo_description'))
-            ->setUrl($currentPage > 1 ? $posts->url($currentPage) : route('blog.index'))
+            ->setUrl($canonicalUrl)
             ->setBreadcrumbs([
-                ['name' => __('messages.home'), 'url' => route('home')],
-                ['name' => __('messages.blog'), 'url' => route('blog.index')],
+                ['name' => (string) __('messages.home'), 'url' => route('home')],
+                ['name' => (string) __('messages.blog'), 'url' => route('blog.index')],
             ]);
 
-        return view('posts.index', compact('posts', 'seo'));
+        if ($searchQuery !== '') {
+            $seo->setRobots('noindex,follow');
+        }
+
+        return view('posts.index', compact('posts', 'categories', 'categorySlug', 'searchQuery', 'seo'));
     }
 
     /**
@@ -53,13 +103,11 @@ class PostController extends Controller
      */
     public function show(string $slug, SeoService $seo): View
     {
-        // Buscar post publicado y activo, con eager loading de sus relaciones
         $post = Post::where('slug', $slug)
             ->publishedAndActive()
             ->with('categories:id,slug,name', 'user:id,name')
             ->firstOrFail();
 
-        // Configurar SEO dinámico a partir de los campos del post
         $seo->fromModel($post)
             ->setType('article')
             ->setUrl(route('blog.show', $post->slug))

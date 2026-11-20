@@ -1,7 +1,7 @@
-<x-guest-layout>
+<x-guest-layout :title="__('messages.auth_register_title')" :description="__('messages.auth_register_description')">
     <h1 class="text-xl font-bold text-gray-900 mb-4 text-center">{{ __('Register') }}</h1>
 
-    <form method="POST" action="{{ route('register') }}">
+    <form method="POST" action="{{ route('register') }}" x-data="{ submitting: false }" @submit="submitting = true">
         @csrf
 
         <div>
@@ -67,6 +67,30 @@
             <x-input-error id="password-confirmation-error" :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <div class="mt-4 rounded-lg bg-gray-50 border border-gray-200 p-3 space-y-2">
+            <p class="text-xs text-gray-600 leading-relaxed">
+                {{ __('messages.gdpr_register_notice', ['site' => setting('site_title', config('app.name')), 'email' => setting('contact_email', config('mail.from.address'))]) }}
+            </p>
+            <div class="flex items-start gap-2">
+                <input
+                    id="privacy"
+                    type="checkbox"
+                    name="privacy"
+                    value="1"
+                    @checked(old('privacy'))
+                    required
+                    aria-invalid="{{ $errors->has('privacy') ? 'true' : 'false' }}"
+                    @if($errors->has('privacy')) aria-describedby="privacy-error" @endif
+                    class="mt-1 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                >
+                <label for="privacy" class="text-sm text-gray-700">
+                    {{ __('messages.contact_privacy_accept') }}
+                    <a href="{{ route('privacy') }}" class="text-indigo-600 underline hover:text-indigo-700">{{ __('messages.contact_privacy_link') }}</a>
+                </label>
+            </div>
+            <x-input-error id="privacy-error" :messages="$errors->get('privacy')" class="mt-1" />
+        </div>
+
         <x-recaptcha-script action="register" />
         <x-input-error id="recaptcha-error" :messages="$errors->get('g-recaptcha-response')" class="mt-2" />
 
@@ -75,8 +99,9 @@
                 {{ __('Already registered?') }}
             </a>
 
-            <x-primary-button class="min-h-[44px]">
-                {{ __('Register') }}
+            <x-primary-button class="min-h-[44px]" x-bind:disabled="submitting">
+                <span x-show="!submitting">{{ __('Register') }}</span>
+                <span x-cloak x-show="submitting">{{ __('messages.submitting') }}</span>
             </x-primary-button>
         </div>
     </form>

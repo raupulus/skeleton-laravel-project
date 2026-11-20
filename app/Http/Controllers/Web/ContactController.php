@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web;
 
+use App\Enums\EmailStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\ContactRequest;
 use App\Mail\ContactMail;
@@ -37,22 +40,28 @@ class ContactController extends Controller
 
     /**
      * Procesa el envío del formulario de contacto.
-     * Valida los datos, envía el email (registrándolo en sent_emails) y redirige con confirmación.
+     * Valida los datos, envía el email (registrándolo en sent_emails) y redirige con resultado real.
      *
      * @param  ContactRequest  $request  La petición validada del formulario
      * @param  EmailService  $emailService  Servicio de envío de emails
-     * @return RedirectResponse Redirección con mensaje de éxito
+     * @return RedirectResponse Redirección con mensaje de éxito o error real si falló el envío
      */
     public function send(ContactRequest $request, EmailService $emailService): RedirectResponse
     {
         $data = $request->validated();
 
-        // Enviar email al destinatario configurado y registrarlo en sent_emails automáticamente
-        $emailService->send(
+        $sentEmail = $emailService->send(
             new ContactMail($data),
             setting('contact_email', config('mail.from.address')),
             'Contacto: '.$data['subject']
         );
+
+        if ($sentEmail->status === EmailStatus::Failed) {
+            return redirect()
+                ->route('contact')
+                ->withInput()
+                ->with('error', __('messages.contact_error'));
+        }
 
         return redirect()->route('contact')->with('success', __('messages.contact_success'));
     }

@@ -176,9 +176,14 @@ return [
     // Navigation, Accessibility & Footer additions
     'terms' => 'Terms & conditions',
     'footer_links' => 'Links',
+    'footer_pages' => 'Featured pages',
     'footer_social' => 'Social media',
     'skip_to_content' => 'Skip to main content',
     'nav_primary' => 'Primary navigation',
+    'admin_panel' => 'Admin Panel',
+    'breadcrumb' => 'Breadcrumb',
+    'back_to_blog' => 'Back to blog',
+    'opens_in_new_tab' => 'opens in a new tab',
     'menu_open' => 'Open navigation menu',
     'menu_close' => 'Close navigation menu',
     'close' => 'Close',
@@ -188,9 +193,40 @@ return [
     'slide_play' => 'Play carousel',
     'slide_announce' => 'Slide :current of :total',
 
+    // Blog — Filters & Search
+    'blog_search_label' => 'Search articles',
+    'blog_search_placeholder' => 'Search by title or content...',
+    'blog_all_categories' => 'All',
+    'blog_clear_filters' => 'Clear filters',
+    'submitting' => 'Submitting...',
+
+    // GDPR & additional legal pages
+    'terms_default_text' => 'Terms and conditions content is managed from the admin panel (Pages → "terms" or Sections → "terms" zone).',
+    'terms_seo_description' => 'Read the legal terms and conditions for using the platform.',
+    'gdpr_register_notice' => 'Data controller: :site. Purpose: manage your account and access to the user panel. Legal basis: explicit consent and service performance. Rights: access, rectification and erasure by contacting :email.',
+    'gdpr_contact_notice' => 'Data controller: :site. Purpose: respond to your inquiry. Legal basis: explicit consent when submitting the form. Rights: access, rectification and erasure by contacting :email.',
+
+    // Auth SEO titles & descriptions
+    'auth_login_title' => 'Log in',
+    'auth_login_description' => 'Sign in to access your account and user panel.',
+    'auth_register_title' => 'Create account',
+    'auth_register_description' => 'Register to access the user panel and manage your API tokens.',
+    'auth_forgot_title' => 'Forgot password',
+    'auth_forgot_description' => 'Request an email link to reset your password.',
+    'auth_reset_title' => 'Reset password',
+    'auth_reset_description' => 'Set a new password for your account.',
+    'auth_confirm_title' => 'Confirm password',
+    'auth_confirm_description' => 'Confirm your current password to continue to this secure area.',
+    'auth_verify_title' => 'Verify email address',
+    'auth_verify_description' => 'Verify your email address to activate your account.',
+
     // HTTP Errors
+    'error_403_title' => 'Access denied',
     'error_404_title' => 'Page not found',
+    'error_419_title' => 'Page expired',
+    'error_429_title' => 'Too many requests',
     'error_500_title' => 'Internal server error',
+    'error_503_title' => 'Service temporarily unavailable',
     'back_home' => 'Back to home',
 
     // Security / Account status / Tokens

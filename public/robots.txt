@@ -1,7 +1,0 @@
-User-agent: *
-Disallow: /admin
-Disallow: /panel
-Disallow: /api/
-Disallow: /lang/
-
-Sitemap: https://localhost/sitemap.xml

@@ -1,9 +1,9 @@
-<x-guest-layout>
+<x-guest-layout :title="__('messages.auth_login_title')" :description="__('messages.auth_login_description')">
     <h1 class="text-xl font-bold text-gray-900 mb-4 text-center">{{ __('Log in') }}</h1>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" x-data="{ submitting: false }" @submit="submitting = true">
         @csrf
 
         <div>
@@ -55,8 +55,9 @@
                 </a>
             @endif
 
-            <x-primary-button class="min-h-[44px]">
-                {{ __('Log in') }}
+            <x-primary-button class="min-h-[44px]" x-bind:disabled="submitting">
+                <span x-show="!submitting">{{ __('Log in') }}</span>
+                <span x-cloak x-show="submitting">{{ __('messages.submitting') }}</span>
             </x-primary-button>
         </div>
     </form>

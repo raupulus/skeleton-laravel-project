@@ -3,15 +3,27 @@
     $seoData = $seoInstance->toArray();
     $pageTitle = $seoData['title'] ?? setting('site_title', config('app.name'));
     $pageDescription = $seoData['description'] ?? setting('site_description', '');
-    $pageImage = $seoData['image'] ?? asset('images/redes-sociales/social-network-1200x1200.webp');
+    $pageImage = $seoData['image'] ?? asset('images/redes-sociales/og-preview-1200x630.webp');
     $baseUrl = $seoData['baseUrl'] ?? url()->current();
+    $hreflangUrls = is_array($seoData['hreflangUrls'] ?? null) ? $seoData['hreflangUrls'] : [];
     $pageUrl = $seoData['url'] ?? url()->current();
     $pageType = $seoData['type'] ?? 'website';
-    $isErrorPage = isset($exception) && $exception instanceof \Throwable;
-    $pageRobots = $isErrorPage ? 'noindex,nofollow' : ($seoData['robots'] ?? 'index,follow');
+    $isErrorPage = (isset($exception) && $exception instanceof \Throwable) || trim($__env->yieldContent('robots')) === 'noindex,nofollow';
+    $pageRobots = $isErrorPage ? 'noindex,nofollow' : (trim($__env->yieldContent('robots')) ?: ($seoData['robots'] ?? 'index,follow'));
     $currentLocale = app()->getLocale();
     $availableLocales = config('locales.available', ['es', 'en']);
-    $twitterHandle = setting('twitter_url') ? '@'.basename(rtrim((string) setting('twitter_url'), '/')) : null;
+    $ogLocales = config('locales.og_locales', ['es' => 'es_ES', 'en' => 'en_US']);
+    $currentOgLocale = $ogLocales[$currentLocale] ?? $currentLocale;
+
+    $twitterHandle = null;
+    $rawTwitterUrl = (string) setting('twitter_url', '');
+    if ($rawTwitterUrl !== '') {
+        $twitterPath = trim((string) parse_url($rawTwitterUrl, PHP_URL_PATH), '/');
+        $twitterSegment = ltrim(explode('/', $twitterPath)[0] ?? '', '@');
+        if ($twitterSegment !== '' && preg_match('/^[A-Za-z0-9_]{1,15}$/', $twitterSegment) === 1) {
+            $twitterHandle = '@'.$twitterSegment;
+        }
+    }
 @endphp
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,14 +36,14 @@
 @unless($isErrorPage)
 <link rel="canonical" href="{{ $pageUrl }}">
 @foreach($availableLocales as $loc)
-<link rel="alternate" hreflang="{{ $loc }}" href="{{ $baseUrl }}?lang={{ $loc }}">
+<link rel="alternate" hreflang="{{ $loc }}" href="{{ $hreflangUrls[$loc] ?? request()->fullUrlWithQuery(['lang' => $loc]) }}">
 @endforeach
 <link rel="alternate" hreflang="x-default" href="{{ $baseUrl }}">
 @endunless
-<meta property="og:locale" content="{{ $currentLocale === 'es' ? 'es_ES' : 'en_US' }}">
+<meta property="og:locale" content="{{ $currentOgLocale }}">
 @foreach($availableLocales as $loc)
 @if($loc !== $currentLocale)
-<meta property="og:locale:alternate" content="{{ $loc === 'es' ? 'es_ES' : 'en_US' }}">
+<meta property="og:locale:alternate" content="{{ $ogLocales[$loc] ?? $loc }}">
 @endif
 @endforeach
 <meta property="og:title" content="{{ $pageTitle }}">
@@ -39,6 +51,10 @@
 <meta property="og:type" content="{{ $pageType }}">
 <meta property="og:description" content="{{ $pageDescription }}">
 <meta property="og:image" content="{{ $pageImage }}">
+@if(!empty($seoData['imageWidth']) && !empty($seoData['imageHeight']))
+<meta property="og:image:width" content="{{ $seoData['imageWidth'] }}">
+<meta property="og:image:height" content="{{ $seoData['imageHeight'] }}">
+@endif
 <meta property="og:image:alt" content="{{ $pageTitle }}">
 <meta property="og:url" content="{{ $pageUrl }}">
 <meta name="twitter:card" content="summary_large_image">

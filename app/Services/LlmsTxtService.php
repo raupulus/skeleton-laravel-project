@@ -18,11 +18,12 @@ use Illuminate\Support\Str;
 class LlmsTxtService
 {
     /**
-     * Slugs de páginas legales que se listan en la sección Optional.
+     * Slugs de páginas con ruta canónica dedicada o sección legal Optional.
      *
      * @var array<int, string>
      */
-    private const LEGAL_PAGE_SLUGS = [
+    private const EXCLUDED_DYNAMIC_SLUGS = [
+        'about',
         'privacy',
         'cookies',
         'terms',
@@ -109,6 +110,7 @@ class LlmsTxtService
             '',
             '- [Política de privacidad]('.route('privacy').'): Información sobre el tratamiento y protección de datos personales.',
             '- [Política de cookies]('.route('cookies').'): Detalle sobre el uso de cookies en la plataforma.',
+            '- [Términos y condiciones]('.route('terms').'): Condiciones generales de uso de la plataforma.',
             '',
         ]);
 
@@ -153,7 +155,7 @@ class LlmsTxtService
         foreach ([true, false] as $featured) {
             Page::publishedAndActive()
                 ->select(['id', 'slug', 'title', 'excerpt', 'seo_description'])
-                ->whereNotIn('slug', self::LEGAL_PAGE_SLUGS)
+                ->whereNotIn('slug', self::EXCLUDED_DYNAMIC_SLUGS)
                 ->where('featured', $featured)
                 ->chunkById(200, function ($pages) use (&$items, $locale): void {
                     foreach ($pages as $page) {

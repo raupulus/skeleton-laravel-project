@@ -1,84 +1,127 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\Section;
 use App\Services\SeoService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Controlador para las páginas estáticas del sitio web: About, Privacy y Cookies.
- * Cada página carga contenido dinámico desde las secciones de su zona correspondiente.
+ * Controlador consolidado para las páginas corporativas y legales del sitio:
+ * About, Privacy, Cookies y Terms. Carga contenido desde Page (con respaldo en Section).
  */
 class StaticPageController extends Controller
 {
     /**
      * Muestra la página "Sobre nosotros".
-     * Las secciones se obtienen desde la base de datos filtradas por zone='about'.
-     *
-     * @param  SeoService  $seo  Servicio para gestión de meta tags SEO
-     * @return View Vista de la página about
      */
     public function about(SeoService $seo): View
     {
-        $sections = Cache::remember('sections_about', 3600, static fn () => Section::forZone('about')->get());
-
-        $seo->setTitle(__('messages.about').' - '.setting('site_title', config('app.name')))
-            ->setDescription(__('messages.about_seo_description'))
-            ->setUrl(route('about'))
-            ->setBreadcrumbs([
-                ['name' => __('messages.home'), 'url' => route('home')],
-                ['name' => __('messages.about'), 'url' => route('about')],
-            ]);
-
-        return view('about', compact('sections', 'seo'));
+        return $this->renderStaticPage(
+            slug: 'about',
+            viewName: 'about',
+            titleKey: 'messages.about',
+            descriptionKey: 'messages.about_seo_description',
+            routeUrl: route('about'),
+            seo: $seo,
+            noindex: false,
+        );
     }
 
     /**
      * Muestra la página de Política de Privacidad.
-     * El contenido se obtiene desde secciones de la zona 'privacy'.
-     *
-     * @param  SeoService  $seo  Servicio para gestión de meta tags SEO
-     * @return View Vista de la página de privacidad
      */
     public function privacy(SeoService $seo): View
     {
-        $sections = Cache::remember('sections_privacy', 3600, static fn () => Section::forZone('privacy')->get());
-
-        $seo->setTitle(__('messages.privacy').' - '.setting('site_title', config('app.name')))
-            ->setDescription(__('messages.privacy_seo_description'))
-            ->setUrl(route('privacy'))
-            ->setRobots('noindex,follow')
-            ->setBreadcrumbs([
-                ['name' => __('messages.home'), 'url' => route('home')],
-                ['name' => __('messages.privacy'), 'url' => route('privacy')],
-            ]);
-
-        return view('privacy', compact('sections', 'seo'));
+        return $this->renderStaticPage(
+            slug: 'privacy',
+            viewName: 'privacy',
+            titleKey: 'messages.privacy',
+            descriptionKey: 'messages.privacy_seo_description',
+            routeUrl: route('privacy'),
+            seo: $seo,
+            noindex: true,
+        );
     }
 
     /**
      * Muestra la página de Política de Cookies.
-     * El contenido se obtiene desde secciones de la zona 'cookies'.
-     *
-     * @param  SeoService  $seo  Servicio para gestión de meta tags SEO
-     * @return View Vista de la página de cookies
      */
     public function cookies(SeoService $seo): View
     {
-        $sections = Cache::remember('sections_cookies', 3600, static fn () => Section::forZone('cookies')->get());
+        return $this->renderStaticPage(
+            slug: 'cookies',
+            viewName: 'cookies',
+            titleKey: 'messages.cookies',
+            descriptionKey: 'messages.cookies_seo_description',
+            routeUrl: route('cookies'),
+            seo: $seo,
+            noindex: true,
+        );
+    }
 
-        $seo->setTitle(__('messages.cookies').' - '.setting('site_title', config('app.name')))
-            ->setDescription(__('messages.cookies_seo_description'))
-            ->setUrl(route('cookies'))
-            ->setRobots('noindex,follow')
+    /**
+     * Muestra la página de Términos y Condiciones.
+     */
+    public function terms(SeoService $seo): View
+    {
+        return $this->renderStaticPage(
+            slug: 'terms',
+            viewName: 'terms',
+            titleKey: 'messages.terms',
+            descriptionKey: 'messages.terms_seo_description',
+            routeUrl: route('terms'),
+            seo: $seo,
+            noindex: true,
+        );
+    }
+
+    /**
+     * Resuelve el contenido desde Page (slug canónico) o Section (zona homónima) y configura el SEO.
+     */
+    private function renderStaticPage(
+        string $slug,
+        string $viewName,
+        string $titleKey,
+        string $descriptionKey,
+        string $routeUrl,
+        SeoService $seo,
+        bool $noindex,
+    ): View {
+        $page = Page::where('slug', $slug)
+            ->with('user:id,name')
+            ->publishedAndActive()
+            ->first();
+
+        /** @var Collection<int, Section> $sections */
+        $sections = Cache::remember('sections_'.$slug, 3600, static fn () => Section::forZone($slug)->get());
+
+        $fallbackLabel = (string) __($titleKey);
+        $siteTitle = (string) setting('site_title', config('app.name'));
+
+        $seo->setTitle($fallbackLabel.' - '.$siteTitle)
+            ->setDescription((string) __($descriptionKey));
+
+        if ($page !== null) {
+            $seo->fromModel($page);
+        }
+
+        $seo->setUrl($routeUrl)
             ->setBreadcrumbs([
-                ['name' => __('messages.home'), 'url' => route('home')],
-                ['name' => __('messages.cookies'), 'url' => route('cookies')],
+                ['name' => (string) __('messages.home'), 'url' => route('home')],
+                ['name' => $page ? ((string) $page->title ?: $fallbackLabel) : $fallbackLabel, 'url' => $routeUrl],
             ]);
 
-        return view('cookies', compact('sections', 'seo'));
+        if ($noindex) {
+            $seo->setRobots('noindex,follow');
+        }
+
+        return view($viewName, compact('page', 'sections', 'seo'));
     }
 }
