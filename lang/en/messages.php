@@ -191,10 +191,37 @@ return [
 
     // Security / Account status / Tokens
     'account_deactivated' => 'Your account has been deactivated. Please contact the administrator.',
-    'api_tokens_limit_reached' => 'You have reached the maximum limit of 20 active tokens.',
+    'api_tokens_limit_reached' => 'You have reached the maximum limit of :max active tokens.',
+    'api_token_limit_reached' => 'You have reached the maximum limit of :max active tokens.',
     'password_reset_link_sent_if_exists' => 'If the email address exists in our system, you will receive a password reset link.',
 
+    // Static pages & blog SEO
+    'about_seo_description' => 'Learn more about our platform, architecture and team.',
+    'privacy_seo_description' => 'Read our privacy and data protection policy.',
+    'cookies_seo_description' => 'Information about how cookies are used on our platform.',
+    'contact_seo_description' => 'Get in touch with our team through the official contact form.',
+    'blog_seo_description' => 'Articles, technical guides and news from our platform.',
+    'page_number' => 'Page :page',
+
+    // Additional validations (Contact & API)
+    'validation_email_max' => 'The email address may not be greater than 255 characters.',
+    'validation_subject_max' => 'The subject may not be greater than 255 characters.',
+    'validation_email_unique' => 'This email address is already registered.',
+    'validation_password_required' => 'The password is required.',
+    'validation_password_min' => 'The password does not meet the minimum required length.',
+    'validation_password_confirmed' => 'The password confirmation does not match.',
+    'validation_token_required' => 'The reset token is required.',
+
+    // API v1 responses
+    'api_registered' => 'User registered successfully.',
+    'api_logged_in' => 'Logged in successfully.',
+    'api_logged_out' => 'Logged out successfully.',
+    'api_token_created' => 'API token created successfully.',
+    'api_token_not_found' => 'API token not found.',
+    'api_token_deleted' => 'API token deleted successfully.',
+
     // Emails
+    'welcome_subject' => 'Welcome to our platform',
     'mail_welcome_subject' => 'Welcome to :site',
     'mail_welcome_greeting' => 'Welcome, :name!',
     'mail_welcome_thanks' => 'Thank you for registering at :site.',

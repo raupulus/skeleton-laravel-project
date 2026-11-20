@@ -11,6 +11,7 @@
                 tag="a"
                 :href="route('admin.logs.download', $log['name'])"
                 :tooltip="__('filament.view_logs_download')"
+                aria-label="{{ __('filament.view_logs_download') }}"
             />
         @endif
 

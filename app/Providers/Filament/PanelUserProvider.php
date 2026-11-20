@@ -49,13 +49,13 @@ class PanelUserProvider extends PanelProvider
                 Action::make('go_website')
                     ->label(fn () => __('filament.go_to_website'))
                     ->icon('heroicon-o-globe-alt')
-                    ->url(fn () => url('/'))
+                    ->url(fn () => route('home'))
                     ->sort(PHP_INT_MAX - 5),
                 Action::make('go_admin_panel')
-                    ->label(fn () => __('filament.admin_panel'))
+                    ->label(fn () => __('filament.go_to_admin_panel'))
                     ->icon('heroicon-o-shield-check')
-                    ->url(fn () => url('/admin'))
-                    ->visible(fn () => auth()->user()?->isAdmin() ?? false)
+                    ->url(fn () => route('filament.admin.pages.dashboard'))
+                    ->visible(fn () => auth()->user()?->isActiveAdmin() ?? false)
                     ->sort(PHP_INT_MAX - 4),
                 Action::make('lang_es')
                     ->label('Español')

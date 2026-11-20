@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
 
 /* Tokens semánticos y tipografía del proyecto para Tailwind CSS v4 */
 @theme {

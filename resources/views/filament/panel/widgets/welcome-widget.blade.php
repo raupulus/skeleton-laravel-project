@@ -1,18 +1,16 @@
 <x-filament-widgets::widget>
     <x-filament::section>
-        <div style="display: flex; align-items: center; gap: 1rem;">
-            {{-- Icono pequeño a la izquierda --}}
-            <div style="display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--primary-50); flex-shrink: 0;">
-                <x-filament::icon icon="heroicon-o-user-circle" style="width: 1.25rem; height: 1.25rem; color: var(--primary-600);" />
+        <div class="flex items-center gap-4">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-400">
+                <x-filament::icon icon="heroicon-o-user-circle" class="h-5 w-5" />
             </div>
 
-            {{-- Contenido principal --}}
-            <div style="flex: 1; min-width: 0;">
-                <h2 class="fi-account-widget-heading" style="font-size: 0.9375rem; font-weight: 600; line-height: 1.5;">
+            <div class="min-w-0 flex-1">
+                <h2 class="fi-account-widget-heading text-sm font-semibold leading-6 text-gray-950 dark:text-white">
                     {{ __('messages.welcome_greeting', ['name' => $userName]) }}
                 </h2>
-                <div style="display: flex; align-items: center; gap: 0.375rem; margin-top: 0.25rem; font-size: 0.8125rem; color: var(--gray-500);">
-                    <x-filament::icon icon="heroicon-m-key" style="width: 0.875rem; height: 0.875rem; color: var(--gray-400);" />
+                <div class="mt-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    <x-filament::icon icon="heroicon-m-key" class="h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
                     <span>{{ __('messages.active_tokens_count', ['count' => $tokenCount]) }}</span>
                 </div>
             </div>

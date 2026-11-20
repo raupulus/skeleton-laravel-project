@@ -191,10 +191,37 @@ return [
 
     // Seguridad / Estado de cuenta / Tokens
     'account_deactivated' => 'Tu cuenta ha sido desactivada. Contacta con el administrador.',
-    'api_tokens_limit_reached' => 'Has alcanzado el límite máximo de 20 tokens activos.',
+    'api_tokens_limit_reached' => 'Has alcanzado el límite máximo de :max tokens activos.',
+    'api_token_limit_reached' => 'Has alcanzado el límite máximo de :max tokens activos.',
     'password_reset_link_sent_if_exists' => 'Si el correo electrónico existe en nuestro sistema, recibirás un enlace para restablecer tu contraseña.',
 
+    // SEO de páginas estáticas y blog
+    'about_seo_description' => 'Conoce más sobre nuestra plataforma, arquitectura y equipo.',
+    'privacy_seo_description' => 'Consulta nuestra política de privacidad y protección de datos.',
+    'cookies_seo_description' => 'Información sobre el uso de cookies en nuestra plataforma.',
+    'contact_seo_description' => 'Ponte en contacto con nuestro equipo a través del formulario oficial.',
+    'blog_seo_description' => 'Artículos, guías técnicas y novedades de nuestra plataforma.',
+    'page_number' => 'Página :page',
+
+    // Validaciones adicionales (Contacto y API)
+    'validation_email_max' => 'El correo electrónico no puede superar los 255 caracteres.',
+    'validation_subject_max' => 'El asunto no puede superar los 255 caracteres.',
+    'validation_email_unique' => 'Este correo electrónico ya está registrado.',
+    'validation_password_required' => 'La contraseña es obligatoria.',
+    'validation_password_min' => 'La contraseña no cumple con la longitud mínima requerida.',
+    'validation_password_confirmed' => 'La confirmación de la contraseña no coincide.',
+    'validation_token_required' => 'El token de restablecimiento es obligatorio.',
+
+    // Respuestas API v1
+    'api_registered' => 'Usuario registrado correctamente.',
+    'api_logged_in' => 'Sesión iniciada correctamente.',
+    'api_logged_out' => 'Sesión cerrada correctamente.',
+    'api_token_created' => 'Token de API creado correctamente.',
+    'api_token_not_found' => 'Token de API no encontrado.',
+    'api_token_deleted' => 'Token de API eliminado correctamente.',
+
     // Emails
+    'welcome_subject' => 'Bienvenido a nuestra plataforma',
     'mail_welcome_subject' => 'Bienvenido a :site',
     'mail_welcome_greeting' => '¡Bienvenido, :name!',
     'mail_welcome_thanks' => 'Gracias por registrarte en :site.',

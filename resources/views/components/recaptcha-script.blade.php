@@ -9,7 +9,7 @@
 @if(config('services.recaptcha.site_key') && config('services.recaptcha.secret_key'))
     <input type="hidden" name="g-recaptcha-response" data-recaptcha-action="{{ $action }}">
     @pushOnce('scripts')
-        <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
+        <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" async defer></script>
         <script>
             document.addEventListener('submit', function (event) {
                 var form = event.target;
@@ -25,6 +25,10 @@
                     grecaptcha.execute(@js(config('services.recaptcha.site_key')), { action: input.dataset.recaptchaAction })
                         .then(function (token) {
                             input.value = token;
+                            form.dataset.recaptchaReady = '1';
+                            form.requestSubmit ? form.requestSubmit() : form.submit();
+                        })
+                        .catch(function () {
                             form.dataset.recaptchaReady = '1';
                             form.requestSubmit ? form.requestSubmit() : form.submit();
                         });

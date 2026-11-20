@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Admin\Widgets;
 
 use App\Models\Post;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Widget de gráfico de barras que muestra los posts creados por mes
@@ -18,12 +22,15 @@ class PostsChartWidget extends ChartWidget
     /** @var int|string|array Ancho completo del widget para evitar colapso en móvil/tablet */
     protected int|string|array $columnSpan = 'full';
 
+    /** Desactiva el polling automático cada 5s de Filament */
+    protected ?string $pollingInterval = null;
+
     /**
-     * Solo los administradores pueden ver este widget.
+     * Solo los administradores activos pueden ver este widget.
      */
     public static function canView(): bool
     {
-        return auth()->user()?->isAdmin() ?? false;
+        return auth()->user()?->isActiveAdmin() ?? false;
     }
 
     /**
@@ -35,46 +42,54 @@ class PostsChartWidget extends ChartWidget
     }
 
     /**
-     * Devuelve los datos para el gráfico de barras usando una única consulta indexada por rango.
+     * Devuelve los datos para el gráfico de barras agregando en SQL y cacheando el resultado.
      *
-     * @return array<string, mixed> Datasets y labels del gráfico
+     * @return array<string, mixed>
      */
     protected function getData(): array
     {
-        $startDate = Carbon::now()->subMonths(5)->startOfMonth();
+        $baseMonth = Carbon::now()->startOfMonth();
+        $startDate = $baseMonth->copy()->subMonths(5);
 
-        // Una sola consulta compatible con el índice idx_posts_created_at y con PostgreSQL/SQLite
-        $postsByMonth = Post::where('created_at', '>=', $startDate)
-            ->pluck('created_at')
-            ->countBy(fn ($date) => Carbon::parse($date)->format('Y-m'));
+        $postsByMonth = Cache::remember('admin_posts_chart_6m', 120, static function () use ($startDate): array {
+            $driver = DB::connection()->getDriverName();
+            $monthExpr = $driver === 'pgsql'
+                ? "TO_CHAR(created_at, 'YYYY-MM')"
+                : "strftime('%Y-%m', created_at)";
 
-        $months = collect();
-        $counts = collect();
+            return Post::query()
+                ->where('created_at', '>=', $startDate)
+                ->selectRaw("{$monthExpr} as month_key, COUNT(*) as total")
+                ->groupBy('month_key')
+                ->pluck('total', 'month_key')
+                ->map(static fn (mixed $count): int => (int) $count)
+                ->all();
+        });
 
-        // Recorrer los últimos 6 meses
+        $months = [];
+        $counts = [];
+
         for ($i = 5; $i >= 0; $i--) {
-            $date = Carbon::now()->subMonths($i);
-            $months->push($date->translatedFormat('M Y'));
-            $counts->push($postsByMonth->get($date->format('Y-m'), 0));
+            $date = $baseMonth->copy()->subMonths($i);
+            $months[] = $date->translatedFormat('M Y');
+            $counts[] = $postsByMonth[$date->format('Y-m')] ?? 0;
         }
 
         return [
             'datasets' => [
                 [
                     'label' => __('filament.posts'),
-                    'data' => $counts->toArray(),
+                    'data' => $counts,
                     'backgroundColor' => 'rgba(99, 102, 241, 0.5)',
                     'borderColor' => 'rgb(99, 102, 241)',
                 ],
             ],
-            'labels' => $months->toArray(),
+            'labels' => $months,
         ];
     }
 
     /**
      * Tipo de gráfico a renderizar.
-     *
-     * @return string Tipo de gráfico (bar, line, pie, etc.)
      */
     protected function getType(): string
     {
