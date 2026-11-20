@@ -142,34 +142,35 @@ class LlmsTxtService
     }
 
     /**
-     * Construye las líneas Markdown para las páginas dinámicas publicadas.
+     * Construye las líneas Markdown para las páginas dinámicas publicadas usando chunking acotado en memoria.
      *
      * @return list<string>
      */
     private function buildDynamicPagesSection(string $locale): array
     {
-        $pages = Page::publishedAndActive()
-            ->select(['id', 'slug', 'title', 'excerpt', 'seo_description'])
-            ->whereNotIn('slug', self::LEGAL_PAGE_SLUGS)
-            ->orderByDesc('featured')
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->get();
-
         $items = [];
-        foreach ($pages as $page) {
-            $title = $this->sanitizeLinkLabel((string) $page->getTranslation('title', $locale));
-            if ($title === '') {
-                continue;
-            }
 
-            $rawDescription = (string) ($page->getTranslation('excerpt', $locale) ?: $page->getTranslation('seo_description', $locale));
-            $description = $this->sanitizeDescription($rawDescription);
-            $url = route('pages.show', $page->slug);
+        foreach ([true, false] as $featured) {
+            Page::publishedAndActive()
+                ->select(['id', 'slug', 'title', 'excerpt', 'seo_description'])
+                ->whereNotIn('slug', self::LEGAL_PAGE_SLUGS)
+                ->where('featured', $featured)
+                ->chunkById(200, function ($pages) use (&$items, $locale): void {
+                    foreach ($pages as $page) {
+                        $title = $this->sanitizeLinkLabel((string) $page->getTranslation('title', $locale));
+                        if ($title === '') {
+                            continue;
+                        }
 
-            $items[] = $description !== ''
-                ? "- [{$title}]({$url}): {$description}"
-                : "- [{$title}]({$url})";
+                        $rawDescription = (string) ($page->getTranslation('excerpt', $locale) ?: $page->getTranslation('seo_description', $locale));
+                        $description = $this->sanitizeDescription($rawDescription);
+                        $url = route('pages.show', $page->slug);
+
+                        $items[] = $description !== ''
+                            ? "- [{$title}]({$url}): {$description}"
+                            : "- [{$title}]({$url})";
+                    }
+                });
         }
 
         return $items;

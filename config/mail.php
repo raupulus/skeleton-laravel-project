@@ -115,4 +115,16 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Retención de registros de emails enviados
+    |--------------------------------------------------------------------------
+    |
+    | Días de retención para los registros de auditoría en sent_emails antes
+    | de su poda automática mediante model:prune.
+    |
+    */
+
+    'sent_email_retention_days' => (int) env('SENT_EMAIL_RETENTION_DAYS', 90),
+
 ];

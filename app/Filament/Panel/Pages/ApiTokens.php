@@ -2,9 +2,11 @@
 
 namespace App\Filament\Panel\Pages;
 
+use App\Actions\CreateUserTokenAction;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 
 /**
@@ -37,9 +39,9 @@ class ApiTokens extends Page
     }
 
     /**
-     * Crea un nuevo token de API para el usuario autenticado.
+     * Crea un nuevo token de API para el usuario autenticado de forma atómica.
      */
-    public function createToken(): void
+    public function createToken(CreateUserTokenAction $createUserTokenAction): void
     {
         $this->validate([
             'tokenName' => ['required', 'string', 'max:255'],
@@ -48,16 +50,17 @@ class ApiTokens extends Page
             'tokenName.max' => __('messages.validation_token_name_max'),
         ]);
 
-        if (auth()->user()->tokens()->count() >= 20) {
+        try {
+            $token = $createUserTokenAction->execute(auth()->user(), $this->tokenName);
+        } catch (ValidationException $e) {
             Notification::make()
-                ->title(__('messages.api_token_limit_reached', ['max' => 20]))
+                ->title($e->validator->errors()->first() ?: __('messages.api_token_limit_reached', ['max' => CreateUserTokenAction::DEFAULT_MAX_TOKENS]))
                 ->danger()
                 ->send();
 
             return;
         }
 
-        $token = auth()->user()->createToken($this->tokenName);
         $this->plainTextToken = $token->plainTextToken;
         $this->tokenName = '';
 

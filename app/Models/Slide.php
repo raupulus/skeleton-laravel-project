@@ -5,11 +5,11 @@ namespace App\Models;
 use App\Traits\CleansUpStorageFiles;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -51,20 +51,23 @@ class Slide extends Model
     ];
 
     /**
-     * Eventos del modelo para invalidar caché de zona (actual y original) al guardar o eliminar.
+     * Eventos del modelo para invalidar caché de zona (actual y original) al guardar, borrar o restaurar.
      */
     protected static function booted(): void
     {
         $clearCache = function (self $model): void {
+            Cache::forget("slides_{$model->zone}");
             Cache::forget("slides_{$model->zone}_ids");
 
             $originalZone = $model->getOriginal('zone');
             if (! empty($originalZone) && $originalZone !== $model->zone) {
+                Cache::forget("slides_{$originalZone}");
                 Cache::forget("slides_{$originalZone}_ids");
             }
         };
         static::saved($clearCache);
         static::deleted($clearCache);
+        static::restored($clearCache);
     }
 
     /**
@@ -86,18 +89,22 @@ class Slide extends Model
 
     /**
      * Devuelve la URL dinámica de la imagen principal.
+     *
+     * @return Attribute<string|null, never>
      */
-    public function getImageUrlAttribute(): ?string
+    protected function imageUrl(): Attribute
     {
-        return $this->image ? Storage::disk('public')->url($this->image) : null;
+        return Attribute::get(fn (mixed $value, array $attributes): ?string => media_url($attributes['image'] ?? null));
     }
 
     /**
      * Devuelve la URL dinámica de la imagen vertical.
+     *
+     * @return Attribute<string|null, never>
      */
-    public function getImageVerticalUrlAttribute(): ?string
+    protected function imageVerticalUrl(): Attribute
     {
-        return $this->image_vertical ? Storage::disk('public')->url($this->image_vertical) : null;
+        return Attribute::get(fn (mixed $value, array $attributes): ?string => media_url($attributes['image_vertical'] ?? null));
     }
 
     // =========================================================

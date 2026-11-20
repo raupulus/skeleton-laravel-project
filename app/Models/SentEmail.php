@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\EmailStatus;
+use App\Traits\InvalidatesAdminDashboardCache;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -22,21 +24,33 @@ use Illuminate\Database\Eloquent\Model;
  * @property EmailStatus $status Estado: sent o failed
  * @property string|null $error_message Mensaje de error si el envío falló
  * @property array<string, mixed>|null $metadata Datos adicionales en formato JSON
- * @property Carbon $created_at Fecha de registro/envío
- * @property Carbon $updated_at Fecha de actualización
+ * @property Carbon|null $created_at Fecha de registro/envío
+ * @property Carbon|null $updated_at Fecha de actualización
  *
  * @method static Builder<SentEmail> sent() Filtra solo emails enviados con éxito
  * @method static Builder<SentEmail> failed() Filtra solo emails que fallaron
  */
 class SentEmail extends Model
 {
-    use HasFactory;
+    use HasFactory, InvalidatesAdminDashboardCache, MassPrunable;
 
     /** @var list<string> Campos asignables en masa */
     protected $fillable = [
         'to', 'from', 'subject', 'body', 'mailable_class',
         'status', 'error_message', 'metadata',
     ];
+
+    /**
+     * Consulta de registros elegibles para poda automática según días de retención configurados.
+     *
+     * @return Builder<SentEmail>
+     */
+    public function prunable(): Builder
+    {
+        $days = max(1, (int) config('mail.sent_email_retention_days', 90));
+
+        return static::where('created_at', '<=', now()->subDays($days));
+    }
 
     /**
      * Definición de casts de atributos.

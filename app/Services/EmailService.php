@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\EmailStatus;
+use App\Jobs\SendTrackedEmailJob;
 use App\Models\SentEmail;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
@@ -69,5 +70,13 @@ class EmailService
                 'error_message' => $e->getMessage(),
             ]);
         }
+    }
+
+    /**
+     * Encola el envío auditado del email mediante SendTrackedEmailJob con reintentos progresivos.
+     */
+    public function queue(Mailable $mailable, string $to, string $subject): void
+    {
+        SendTrackedEmailJob::dispatch($mailable, $to, $subject);
     }
 }

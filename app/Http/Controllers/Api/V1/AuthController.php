@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\CreateUserTokenAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Api\V1\Auth\LoginRequest;
@@ -42,18 +43,18 @@ class AuthController extends Controller
      * @param  EmailService  $emailService  Servicio para envío de emails
      * @return JsonResponse Usuario creado y token de acceso
      */
-    public function register(RegisterRequest $request, EmailService $emailService): JsonResponse
+    public function register(RegisterRequest $request, EmailService $emailService, CreateUserTokenAction $createUserTokenAction): JsonResponse
     {
-        [$user, $token] = DB::transaction(function () use ($request) {
-            // Crear el usuario — el cast 'hashed' en el modelo User se encarga de hashear la contraseña
+        $validated = $request->validated();
+
+        [$user, $token] = DB::transaction(static function () use ($validated, $createUserTokenAction): array {
             $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => $request->password,
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
             ]);
 
-            // Generar token de acceso personal para el nuevo usuario
-            $token = $user->createToken('api-token')->plainTextToken;
+            $token = $createUserTokenAction->execute($user, 'api-token')->plainTextToken;
 
             return [$user, $token];
         });
@@ -77,13 +78,15 @@ class AuthController extends Controller
      * @unauthenticated
      *
      * @param  LoginRequest  $request  Credenciales de acceso validadas
+     * @param  CreateUserTokenAction  $createUserTokenAction  Acción atómica de creación de tokens
      * @return JsonResponse Token de acceso o error de autenticación
      *
      * @throws ValidationException Si las credenciales son incorrectas
      */
-    public function login(LoginRequest $request): JsonResponse
+    public function login(LoginRequest $request, CreateUserTokenAction $createUserTokenAction): JsonResponse
     {
-        $normalizedEmail = mb_strtolower(trim($request->email));
+        $validated = $request->validated();
+        $normalizedEmail = mb_strtolower(trim($validated['email']));
         $throttleKey = Str::transliterate($normalizedEmail.'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
@@ -102,7 +105,7 @@ class AuthController extends Controller
         $user = User::where('email', $normalizedEmail)->first();
 
         // Verificar existencia del usuario y validez de la contraseña
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($validated['password'], $user->password)) {
             RateLimiter::hit($throttleKey);
 
             throw ValidationException::withMessages([
@@ -117,10 +120,12 @@ class AuthController extends Controller
             return response()->json(['message' => __('messages.account_deactivated')], 403);
         }
 
+        $token = $createUserTokenAction->execute($user, 'api-token')->plainTextToken;
+
         return response()->json([
             'message' => __('messages.api_logged_in'),
             'user' => new UserResource($user),
-            'token' => $user->createToken('api-token')->plainTextToken,
+            'token' => $token,
         ]);
     }
 
@@ -186,17 +191,19 @@ class AuthController extends Controller
      */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
-        // Ejecutar el restablecimiento usando el broker de passwords de Laravel
+        // Ejecutar el restablecimiento usando el broker de passwords de Laravel dentro de una transacción
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password): void {
-                // El cast 'hashed' en el modelo se encarga de hashear la contraseña
-                $user->forceFill([
-                    'password' => $password,
-                    'remember_token' => Str::random(60),
-                ])->save();
+                DB::transaction(function () use ($user, $password): void {
+                    // El cast 'hashed' en el modelo se encarga de hashear la contraseña
+                    $user->forceFill([
+                        'password' => $password,
+                        'remember_token' => Str::random(60),
+                    ])->save();
 
-                $user->tokens()->delete();
+                    $user->tokens()->delete();
+                });
 
                 event(new PasswordReset($user));
             }

@@ -1,12 +1,9 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
-
-// Programar la regeneración diaria del sitemap XML a las 03:00
-Schedule::command('sitemap:generate')->dailyAt('03:00');
+// Tareas programadas de mantenimiento, descubrimiento SEO y poda en producción
+Schedule::command('sitemap:generate')->dailyAt('03:00')->withoutOverlapping();
+Schedule::command('llms:generate')->dailyAt('03:15')->withoutOverlapping();
+Schedule::command('model:prune')->dailyAt('03:30')->withoutOverlapping();
+Schedule::command('sanctum:prune-expired', ['--hours=24'])->dailyAt('04:00')->withoutOverlapping();

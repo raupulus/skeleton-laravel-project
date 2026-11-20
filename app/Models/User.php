@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Role;
 use App\Traits\CleansUpStorageFiles;
+use App\Traits\InvalidatesAdminDashboardCache;
 use Carbon\Carbon;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -33,8 +34,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $avatar Ruta del avatar en almacenamiento
  * @property bool $is_active Estado de activación
  * @property string|null $remember_token Token de sesión recordada
- * @property Carbon $created_at Fecha de registro
- * @property Carbon $updated_at Fecha de última modificación
+ * @property Carbon|null $created_at Fecha de registro
+ * @property Carbon|null $updated_at Fecha de última modificación
  * @property Carbon|null $deleted_at Fecha de eliminación lógica
  * @property-read string|null $avatar_url URL dinámica del avatar
  * @property-read Collection<int, Page> $pages Páginas creadas
@@ -46,7 +47,7 @@ use Laravel\Sanctum\HasApiTokens;
  */
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
-    use CleansUpStorageFiles, HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use CleansUpStorageFiles, HasApiTokens, HasFactory, InvalidatesAdminDashboardCache, Notifiable, SoftDeletes;
 
     /** @var array<int, string> Atributos de archivo gestionados en storage público */
     protected array $storageAttributes = ['avatar'];

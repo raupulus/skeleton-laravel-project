@@ -8,14 +8,15 @@ use App\Traits\CleansUpStorageFiles;
 use App\Traits\HasSeo;
 use App\Traits\HasSlug;
 use App\Traits\HasStatus;
+use App\Traits\InvalidatesAdminDashboardCache;
 use App\Traits\SanitizesHtmlContent;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -37,19 +38,20 @@ use Spatie\Translatable\HasTranslations;
  * @property bool $featured Si el post está destacado
  * @property int|null $user_id ID del autor
  * @property Carbon|null $published_at Fecha de publicación
- * @property Carbon $created_at Fecha de creación
- * @property Carbon $updated_at Fecha de modificación
+ * @property Carbon|null $created_at Fecha de creación
+ * @property Carbon|null $updated_at Fecha de modificación
  * @property Carbon|null $deleted_at Fecha de eliminación lógica
  * @property-read string|null $image_url URL pública dinámica de la imagen
  * @property-read User|null $user Autor del post
  * @property-read Collection<int, Category> $categories Categorías asignadas
  *
- * @method static \Illuminate\Database\Eloquent\Builder<Post> published() Filtra posts publicados y activos
+ * @method static \Illuminate\Database\Eloquent\Builder<Post> published() Filtra posts publicados
+ * @method static \Illuminate\Database\Eloquent\Builder<Post> publishedAndActive() Filtra posts publicados, activos y vigentes
  * @method static \Illuminate\Database\Eloquent\Builder<Post> draft() Filtra posts en borrador
  */
 class Post extends Model
 {
-    use BelongsToUser, CleansUpStorageFiles, HasFactory, HasSeo, HasSlug, HasStatus, HasTranslations, SanitizesHtmlContent, SoftDeletes;
+    use BelongsToUser, CleansUpStorageFiles, HasFactory, HasSeo, HasSlug, HasStatus, HasTranslations, InvalidatesAdminDashboardCache, SanitizesHtmlContent, SoftDeletes;
 
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['title', 'content', 'excerpt', 'seo_title', 'seo_description', 'seo_keywords'];
@@ -82,10 +84,12 @@ class Post extends Model
 
     /**
      * Devuelve la URL dinámica y pública de la imagen del post.
+     *
+     * @return Attribute<string|null, never>
      */
-    public function getImageUrlAttribute(): ?string
+    protected function imageUrl(): Attribute
     {
-        return $this->image ? Storage::disk('public')->url($this->image) : null;
+        return Attribute::get(fn (mixed $value, array $attributes): ?string => media_url($attributes['image'] ?? null));
     }
 
     // =========================================================

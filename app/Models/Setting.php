@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\SettingType;
 use App\Services\SettingService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Modelo de configuración de la plataforma (patrón key-value).
@@ -18,11 +21,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $display_name Nombre legible para mostrar en el backend
  * @property string|null $value Valor de la configuración
  * @property string|null $details Descripción/ayuda del uso de este setting
- * @property string $type Tipo de dato: text, textarea, image, select, etc.
+ * @property SettingType $type Tipo de dato: text, textarea, image, number, boolean, json
  * @property int $order Orden de visualización dentro del grupo
  * @property string $group Grupo al que pertenece (general, seo, social, contact)
- * @property Carbon $created_at Fecha de creación
- * @property Carbon $updated_at Fecha de actualización
+ * @property Carbon|null $created_at Fecha de creación
+ * @property Carbon|null $updated_at Fecha de actualización
  *
  * @method static Builder<Setting> byGroup(string $group) Filtra settings por grupo ordenados
  */
@@ -30,11 +33,14 @@ class Setting extends Model
 {
     use HasFactory;
 
+    /** @var array<int, string> Rutas de imagen pendientes de borrar tras confirmar UPDATE */
+    private static array $pendingImageDeletions = [];
+
     /** @var list<string> Campos asignables en masa */
     protected $fillable = ['key', 'display_name', 'value', 'details', 'type', 'order', 'group'];
 
     /**
-     * Eventos del modelo para invalidar automáticamente la caché de settings al guardar o eliminar.
+     * Eventos del modelo para invalidar caché de settings y limpiar archivos de imagen huérfanos.
      */
     protected static function booted(): void
     {
@@ -42,8 +48,44 @@ class Setting extends Model
             app(SettingService::class)->clearCache();
         };
 
+        static::updating(function (self $model): void {
+            $originalType = $model->getOriginal('type');
+            $isImage = $originalType === SettingType::Image || $originalType === SettingType::Image->value;
+
+            if ($isImage && $model->isDirty('value')) {
+                $originalValue = $model->getOriginal('value');
+                if (is_string($originalValue) && $originalValue !== '') {
+                    self::$pendingImageDeletions[spl_object_id($model)] = $originalValue;
+                }
+            }
+        });
+
+        static::updated(function (self $model): void {
+            $objectId = spl_object_id($model);
+            $oldPath = self::$pendingImageDeletions[$objectId] ?? null;
+            unset(self::$pendingImageDeletions[$objectId]);
+
+            if (is_string($oldPath) && $oldPath !== '') {
+                DB::afterCommit(static function () use ($oldPath): void {
+                    Storage::disk('public')->delete($oldPath);
+                });
+            }
+        });
+
         static::saved($clearCache);
-        static::deleted($clearCache);
+
+        static::deleted(function (self $model) use ($clearCache): void {
+            $clearCache();
+
+            $isImage = $model->type === SettingType::Image || $model->getRawOriginal('type') === SettingType::Image->value;
+            $path = $model->value;
+
+            if ($isImage && is_string($path) && $path !== '') {
+                DB::afterCommit(static function () use ($path): void {
+                    Storage::disk('public')->delete($path);
+                });
+            }
+        });
     }
 
     /**
@@ -53,7 +95,10 @@ class Setting extends Model
      */
     protected function casts(): array
     {
-        return ['order' => 'integer'];
+        return [
+            'order' => 'integer',
+            'type' => SettingType::class,
+        ];
     }
 
     // =========================================================

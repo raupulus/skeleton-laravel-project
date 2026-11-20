@@ -24,13 +24,9 @@ class HomeController extends Controller
      */
     public function index(SeoService $seo): View
     {
-        // Cargar secciones de la zona home con caché de IDs (1 hora)
-        $sectionIds = Cache::remember('sections_home_ids', 3600, fn () => Section::forZone('home')->pluck('id')->all());
-        $sections = Section::whereIn('id', $sectionIds)->orderBy('order')->get();
-
-        // Cargar slides de la zona home con caché de IDs (1 hora)
-        $slideIds = Cache::remember('slides_home_ids', 3600, fn () => Slide::forZone('home')->pluck('id')->all());
-        $slides = Slide::whereIn('id', $slideIds)->orderBy('order')->get();
+        // Cargar secciones y slides de la zona home desde caché determinista (invalidada en eventos de modelo)
+        $sections = Cache::remember('sections_home', 3600, static fn () => Section::forZone('home')->get());
+        $slides = Cache::remember('slides_home', 3600, static fn () => Slide::forZone('home')->get());
 
         // Obtener los últimos 6 posts publicados con sus categorías (eager loading para evitar N+1)
         $latestPosts = Post::publishedAndActive()

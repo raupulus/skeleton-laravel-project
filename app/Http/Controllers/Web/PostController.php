@@ -20,9 +20,9 @@ class PostController extends Controller
      */
     public function index(SeoService $seo): View
     {
-        // Obtener posts publicados con eager loading de relaciones necesarias
+        // Obtener posts publicados con eager loading únicamente de las categorías mostradas en las tarjetas
         $posts = Post::publishedAndActive()
-            ->with('categories:id,slug,name', 'user:id,name')
+            ->with('categories:id,slug,name')
             ->orderByDesc('published_at')
             ->paginate(12);
 

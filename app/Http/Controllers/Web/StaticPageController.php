@@ -23,9 +23,7 @@ class StaticPageController extends Controller
      */
     public function about(SeoService $seo): View
     {
-        // Cargar secciones de la zona 'about' con caché de IDs
-        $sectionIds = Cache::remember('sections_about_ids', 3600, fn () => Section::forZone('about')->pluck('id')->all());
-        $sections = Section::whereIn('id', $sectionIds)->orderBy('order')->get();
+        $sections = Cache::remember('sections_about', 3600, static fn () => Section::forZone('about')->get());
 
         $seo->setTitle(__('messages.about').' - '.setting('site_title', config('app.name')))
             ->setDescription(__('messages.about_seo_description'))
@@ -47,8 +45,7 @@ class StaticPageController extends Controller
      */
     public function privacy(SeoService $seo): View
     {
-        $sectionIds = Cache::remember('sections_privacy_ids', 3600, fn () => Section::forZone('privacy')->pluck('id')->all());
-        $sections = Section::whereIn('id', $sectionIds)->orderBy('order')->get();
+        $sections = Cache::remember('sections_privacy', 3600, static fn () => Section::forZone('privacy')->get());
 
         $seo->setTitle(__('messages.privacy').' - '.setting('site_title', config('app.name')))
             ->setDescription(__('messages.privacy_seo_description'))
@@ -71,8 +68,7 @@ class StaticPageController extends Controller
      */
     public function cookies(SeoService $seo): View
     {
-        $sectionIds = Cache::remember('sections_cookies_ids', 3600, fn () => Section::forZone('cookies')->pluck('id')->all());
-        $sections = Section::whereIn('id', $sectionIds)->orderBy('order')->get();
+        $sections = Cache::remember('sections_cookies', 3600, static fn () => Section::forZone('cookies')->get());
 
         $seo->setTitle(__('messages.cookies').' - '.setting('site_title', config('app.name')))
             ->setDescription(__('messages.cookies_seo_description'))

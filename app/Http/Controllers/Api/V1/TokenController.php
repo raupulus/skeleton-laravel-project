@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\CreateUserTokenAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\TokenCreateRequest;
 use App\Http\Resources\TokenResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Controlador para la gestión de tokens de API personales.
@@ -21,7 +23,7 @@ class TokenController extends Controller
     /**
      * Número máximo de tokens activos permitidos por usuario.
      */
-    public const MAX_TOKENS_PER_USER = 20;
+    public const MAX_TOKENS_PER_USER = CreateUserTokenAction::DEFAULT_MAX_TOKENS;
 
     /**
      * Lista todos los tokens de API del usuario autenticado.
@@ -42,23 +44,29 @@ class TokenController extends Controller
      * El token en texto plano solo se devuelve en esta respuesta, no se puede recuperar después.
      *
      * @param  TokenCreateRequest  $request  Datos validados con el nombre del token
+     * @param  CreateUserTokenAction  $createUserTokenAction  Acción atómica con control de cuota
      * @return JsonResponse Token creado con su valor en texto plano
      */
-    public function store(TokenCreateRequest $request): JsonResponse
+    public function store(TokenCreateRequest $request, CreateUserTokenAction $createUserTokenAction): JsonResponse
     {
-        if ($request->user()->tokens()->count() >= self::MAX_TOKENS_PER_USER) {
+        $validated = $request->validated();
+
+        try {
+            $token = $createUserTokenAction->execute(
+                user: $request->user(),
+                name: $validated['name'],
+                maxTokens: self::MAX_TOKENS_PER_USER,
+            );
+        } catch (ValidationException $e) {
             return response()->json([
-                'message' => __('messages.api_token_limit_reached', ['max' => self::MAX_TOKENS_PER_USER]),
+                'message' => $e->validator->errors()->first() ?: __('messages.api_token_limit_reached', ['max' => self::MAX_TOKENS_PER_USER]),
             ], 422);
         }
-
-        // Crear el token y obtener el valor en texto plano (solo visible en este momento)
-        $token = $request->user()->createToken($request->name);
 
         return response()->json([
             'message' => __('messages.api_token_created'),
             'token' => $token->plainTextToken,
-            'name' => $request->name,
+            'name' => $validated['name'],
         ], 201);
     }
 

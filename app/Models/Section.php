@@ -7,11 +7,11 @@ use App\Traits\HasSlug;
 use App\Traits\SanitizesHtmlContent;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -45,20 +45,23 @@ class Section extends Model
     protected $fillable = ['slug', 'zone', 'title', 'description', 'content', 'image', 'order'];
 
     /**
-     * Eventos del modelo para invalidar caché de zona (actual y original) al guardar o eliminar.
+     * Eventos del modelo para invalidar caché de zona (actual y original) al guardar, borrar o restaurar.
      */
     protected static function booted(): void
     {
         $clearCache = function (self $model): void {
+            Cache::forget("sections_{$model->zone}");
             Cache::forget("sections_{$model->zone}_ids");
 
             $originalZone = $model->getOriginal('zone');
             if (! empty($originalZone) && $originalZone !== $model->zone) {
+                Cache::forget("sections_{$originalZone}");
                 Cache::forget("sections_{$originalZone}_ids");
             }
         };
         static::saved($clearCache);
         static::deleted($clearCache);
+        static::restored($clearCache);
     }
 
     /**
@@ -77,10 +80,12 @@ class Section extends Model
 
     /**
      * Devuelve la URL dinámica y pública de la imagen de la sección.
+     *
+     * @return Attribute<string|null, never>
      */
-    public function getImageUrlAttribute(): ?string
+    protected function imageUrl(): Attribute
     {
-        return $this->image ? Storage::disk('public')->url($this->image) : null;
+        return Attribute::get(fn (mixed $value, array $attributes): ?string => media_url($attributes['image'] ?? null));
     }
 
     // =========================================================
