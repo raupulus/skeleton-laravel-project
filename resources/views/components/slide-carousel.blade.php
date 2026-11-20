@@ -101,13 +101,19 @@
     @endforeach
 
     @if($slides->count() > 1)
+    <p
+        class="sr-only"
+        aria-live="polite"
+        x-text="@js(__('messages.slide_announce', ['current' => '__CURRENT__', 'total' => '__TOTAL__'])).replace('__CURRENT__', active + 1).replace('__TOTAL__', count)"
+    ></p>
+
     {{-- Botón pausa / reproducir (WCAG 2.2.2) --}}
     <button
         type="button"
         @click.prevent="togglePause()"
         :aria-label="paused ? '{{ __('messages.slide_play') }}' : '{{ __('messages.slide_pause') }}'"
         :aria-pressed="paused.toString()"
-        class="absolute top-3 right-3 z-30 bg-white/90 hover:bg-white text-gray-800 rounded-full w-10 h-10 flex items-center justify-center shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        class="absolute top-3 right-3 z-30 bg-white/90 hover:bg-white text-gray-800 rounded-full w-11 h-11 flex items-center justify-center shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
         <svg x-show="!paused" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="6" y="4" width="4" height="16" rx="1"></rect>
@@ -122,7 +128,7 @@
     <button
         type="button"
         @click.prevent="prev()"
-        class="absolute left-3 top-1/2 -translate-y-1/2 z-30 bg-white/90 hover:bg-white text-gray-800 rounded-full w-10 h-10 flex items-center justify-center shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        class="absolute left-3 top-1/2 -translate-y-1/2 z-30 bg-white/90 hover:bg-white text-gray-800 rounded-full w-11 h-11 flex items-center justify-center shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
         aria-label="{{ __('messages.slide_prev') }}"
     >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
@@ -135,7 +141,7 @@
     <button
         type="button"
         @click.prevent="next()"
-        class="absolute right-3 top-1/2 -translate-y-1/2 z-30 bg-white/90 hover:bg-white text-gray-800 rounded-full w-10 h-10 flex items-center justify-center shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        class="absolute right-3 top-1/2 -translate-y-1/2 z-30 bg-white/90 hover:bg-white text-gray-800 rounded-full w-11 h-11 flex items-center justify-center shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
         aria-label="{{ __('messages.slide_next') }}"
     >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24"
@@ -144,17 +150,22 @@
         </svg>
     </button>
 
-    {{-- Indicadores de posición --}}
-    <div class="absolute bottom-3 left-0 right-0 z-30 flex justify-center gap-2 pointer-events-none">
+    {{-- Indicadores de posición (área táctil mínima 44x44px) --}}
+    <div class="absolute bottom-1 left-0 right-0 z-30 flex justify-center gap-1 pointer-events-none">
         @foreach($slides as $i => $slide)
         <button
             type="button"
             @click.prevent="go({{ $i }})"
             :aria-current="active === {{ $i }} ? 'true' : 'false'"
-            :class="active === {{ $i }} ? 'bg-white w-5' : 'bg-white/60 w-2.5'"
-            class="h-2.5 rounded-full transition-all duration-300 pointer-events-auto focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            class="w-11 h-11 flex items-center justify-center rounded-full pointer-events-auto focus:outline-none focus:ring-2 focus:ring-indigo-500"
             aria-label="{{ __('messages.slide_go_to', ['n' => $i + 1]) }}"
-        ></button>
+        >
+            <span
+                :class="active === {{ $i }} ? 'bg-white w-5' : 'bg-white/60 w-2.5'"
+                class="h-2.5 rounded-full transition-all duration-300"
+                aria-hidden="true"
+            ></span>
+        </button>
         @endforeach
     </div>
 

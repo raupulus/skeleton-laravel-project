@@ -7,22 +7,22 @@
             </div>
             <div>
                 <h2 class="text-white text-lg font-semibold mb-4">{{ __('messages.footer_links') }}</h2>
-                <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('about') }}" class="hover:text-white">{{ __('messages.about') }}</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-white">{{ __('messages.contact') }}</a></li>
-                    <li><a href="{{ route('privacy') }}" class="hover:text-white">{{ __('messages.privacy') }}</a></li>
-                    <li><a href="{{ route('cookies') }}" class="hover:text-white">{{ __('messages.cookies') }}</a></li>
-                    <li><a href="{{ route('pages.show', 'terms') }}" class="hover:text-white">{{ __('messages.terms') }}</a></li>
+                <ul class="space-y-1 text-sm">
+                    <li><a href="{{ route('about') }}" class="inline-flex items-center min-h-[44px] py-1 hover:text-white">{{ __('messages.about') }}</a></li>
+                    <li><a href="{{ route('contact') }}" class="inline-flex items-center min-h-[44px] py-1 hover:text-white">{{ __('messages.contact') }}</a></li>
+                    <li><a href="{{ route('privacy') }}" class="inline-flex items-center min-h-[44px] py-1 hover:text-white">{{ __('messages.privacy') }}</a></li>
+                    <li><a href="{{ route('cookies') }}" class="inline-flex items-center min-h-[44px] py-1 hover:text-white">{{ __('messages.cookies') }}</a></li>
+                    <li><a href="{{ route('pages.show', 'terms') }}" class="inline-flex items-center min-h-[44px] py-1 hover:text-white">{{ __('messages.terms') }}</a></li>
                 </ul>
             </div>
             <div>
                 <h2 class="text-white text-lg font-semibold mb-4">{{ __('messages.footer_social') }}</h2>
-                <div class="flex flex-wrap gap-4">
-                    @if(setting('facebook_url'))<a href="{{ setting('facebook_url') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">Facebook</a>@endif
-                    @if(setting('twitter_url'))<a href="{{ setting('twitter_url') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">Twitter</a>@endif
-                    @if(setting('instagram_url'))<a href="{{ setting('instagram_url') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">Instagram</a>@endif
-                    @if(setting('linkedin_url'))<a href="{{ setting('linkedin_url') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">LinkedIn</a>@endif
-                    @if(setting('github_url'))<a href="{{ setting('github_url') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a>@endif
+                <div class="flex flex-wrap gap-2">
+                    @if(setting('facebook_url'))<a href="{{ setting('facebook_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-2 hover:text-white">Facebook</a>@endif
+                    @if(setting('twitter_url'))<a href="{{ setting('twitter_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-2 hover:text-white">Twitter</a>@endif
+                    @if(setting('instagram_url'))<a href="{{ setting('instagram_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-2 hover:text-white">Instagram</a>@endif
+                    @if(setting('linkedin_url'))<a href="{{ setting('linkedin_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-2 hover:text-white">LinkedIn</a>@endif
+                    @if(setting('github_url'))<a href="{{ setting('github_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-2 hover:text-white">GitHub</a>@endif
                 </div>
             </div>
         </div>

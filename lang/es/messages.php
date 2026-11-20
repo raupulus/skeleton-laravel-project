@@ -186,6 +186,7 @@ return [
     'carousel_label' => 'Carrusel destacado',
     'slide_pause' => 'Pausar carrusel',
     'slide_play' => 'Reproducir carrusel',
+    'slide_announce' => 'Diapositiva :current de :total',
 
     // Errores HTTP
     'error_404_title' => 'Página no encontrada',

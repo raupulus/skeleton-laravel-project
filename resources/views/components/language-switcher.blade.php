@@ -10,7 +10,7 @@
             lang="{{ $locale }}"
             aria-label="{{ $label }}"
             @if($isActive) aria-current="true" @endif
-            class="px-2 py-1 rounded {{ $isActive ? 'bg-indigo-600 text-white font-semibold' : 'text-gray-600 hover:bg-gray-100' }}"
+            class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 py-2 rounded {{ $isActive ? 'bg-indigo-600 text-white font-semibold' : 'text-gray-700 hover:bg-gray-100' }}"
         >{{ strtoupper($locale) }}</a>
     @endforeach
 </div>

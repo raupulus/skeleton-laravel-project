@@ -13,21 +13,40 @@ $width = match ($width) {
 };
 @endphp
 
-<div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false" @keydown.escape.window="open = false">
-    <div @click="open = ! open">
+<div
+    class="relative"
+    x-data="{
+        open: false,
+        syncTriggerAria() {
+            const trigger = this.$refs.triggerWrap?.querySelector('button, a, [role=button]') || this.$refs.triggerWrap;
+            if (trigger) {
+                trigger.setAttribute('aria-haspopup', 'menu');
+                trigger.setAttribute('aria-expanded', String(this.open));
+            }
+        }
+    }"
+    x-init="syncTriggerAria(); $watch('open', () => syncTriggerAria())"
+    @click.outside="open = false"
+    @close.stop="open = false"
+    @keydown.escape.window="open = false"
+>
+    <div x-ref="triggerWrap" @click="open = ! open">
         {{ $trigger }}
     </div>
 
-    <div x-cloak
-            x-show="open"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
-            x-transition:leave="transition ease-in duration-75"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="absolute z-50 mt-2 {{ $width }} rounded-md shadow-lg {{ $alignmentClasses }}"
-            @click="open = false">
+    <div
+        x-cloak
+        x-show="open"
+        role="menu"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-75"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="absolute z-50 mt-2 {{ $width }} rounded-md shadow-lg {{ $alignmentClasses }}"
+        @click="open = false"
+    >
         <div class="rounded-md ring-1 ring-black/5 {{ $contentClasses }}">
             {{ $content }}
         </div>

@@ -186,6 +186,7 @@ return [
     'carousel_label' => 'Featured carousel',
     'slide_pause' => 'Pause carousel',
     'slide_play' => 'Play carousel',
+    'slide_announce' => 'Slide :current of :total',
 
     // HTTP Errors
     'error_404_title' => 'Page not found',

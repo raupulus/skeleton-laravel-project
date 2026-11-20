@@ -29,7 +29,8 @@
             @focusout="startTimer()"
             x-show="show"
             role="{{ $role }}"
-            class="max-w-4xl mx-auto mt-4 px-4"
+            aria-live="{{ $role === 'alert' ? 'assertive' : 'polite' }}"
+            class="max-w-4xl mx-auto mt-4 px-4 sm:px-6 lg:px-8"
         >
             <div class="p-4 rounded-lg border flex items-center justify-between gap-4 {{ $classes }}">
                 <span>{{ session($type) }}</span>
@@ -37,7 +38,7 @@
                     type="button"
                     @click="show = false"
                     aria-label="{{ __('messages.close') }}"
-                    class="p-1 rounded hover:bg-black/5 focus:outline-none focus:ring-2 focus:ring-current"
+                    class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded hover:bg-black/5 focus:outline-none focus:ring-2 focus:ring-current shrink-0"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

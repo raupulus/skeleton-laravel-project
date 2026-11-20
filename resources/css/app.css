@@ -10,6 +10,7 @@
 @source "../views/pages";
 @source "../views/auth";
 @source "../views/errors";
+@source "../views/vendor/pagination";
 @source "../js";
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
