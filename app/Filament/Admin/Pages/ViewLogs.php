@@ -97,6 +97,7 @@ class ViewLogs extends Page
             $this->selectedLog = basename($realPath);
             $this->logContent = $tail['content'];
             $this->logTruncated = $tail['truncated'];
+            $this->dispatch('open-modal', id: 'view-log-modal');
         } catch (HttpException) {
             Notification::make()->title(__('filament.view_logs_not_found'))->danger()->send();
         } catch (\Throwable $e) {
@@ -137,5 +138,6 @@ class ViewLogs extends Page
         $this->selectedLog = null;
         $this->logContent = null;
         $this->logTruncated = false;
+        $this->dispatch('close-modal', id: 'view-log-modal');
     }
 }

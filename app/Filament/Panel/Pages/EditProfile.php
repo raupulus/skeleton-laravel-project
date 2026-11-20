@@ -21,6 +21,8 @@ class EditProfile extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user';
 
+    protected static ?int $navigationSort = 1;
+
     protected string $view = 'filament.panel.pages.edit-profile';
 
     public ?array $data = [];
@@ -87,7 +89,7 @@ class EditProfile extends Page
                 ->revealable()
                 ->maxLength(128)
                 ->dehydrated(false),
-        ])->statePath('data');
+        ])->columns(['default' => 1, 'lg' => 2])->statePath('data');
     }
 
     public function save(): void

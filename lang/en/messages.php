@@ -162,12 +162,14 @@ return [
     'api_tokens_no_expiry' => 'No expiry',
     'api_tokens_created_notify' => 'Token created successfully.',
     'api_tokens_deleted_notify' => 'Token deleted successfully.',
+    'api_tokens_col_abilities' => 'Abilities',
+    'tokens_count' => ':count token|:count tokens',
     'validation_token_name_required' => 'Token name is required.',
     'validation_token_name_max' => 'Name cannot exceed 255 characters.',
 
     // User panel — Profile
     'profile_email_helper' => 'If you need to change your email, please contact the administrator.',
-    'profile_password_helper' => 'Leave blank if you don\'t want to change your password.',
+    'profile_password_helper' => 'Leave blank if you don\'t want to change it. Changing your password revokes all active API tokens.',
     'profile_updated' => 'Profile updated successfully.',
 
     // Navigation, Accessibility & Footer additions

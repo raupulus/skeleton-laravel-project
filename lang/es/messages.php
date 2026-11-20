@@ -162,12 +162,14 @@ return [
     'api_tokens_no_expiry' => 'Sin expiración',
     'api_tokens_created_notify' => 'Token creado correctamente.',
     'api_tokens_deleted_notify' => 'Token eliminado correctamente.',
+    'api_tokens_col_abilities' => 'Alcances',
+    'tokens_count' => ':count token|:count tokens',
     'validation_token_name_required' => 'El nombre del token es obligatorio.',
     'validation_token_name_max' => 'El nombre no puede superar los 255 caracteres.',
 
     // Panel usuario — Perfil
     'profile_email_helper' => 'Si necesitas modificar tu email, contacta con el administrador.',
-    'profile_password_helper' => 'Déjalo en blanco si no deseas cambiar la contraseña.',
+    'profile_password_helper' => 'Déjalo en blanco si no deseas cambiarla. Al cambiar tu contraseña se revocarán tus tokens de API activos.',
     'profile_updated' => 'Perfil actualizado correctamente.',
 
     // Navegación, Accesibilidad y Footer adicionales

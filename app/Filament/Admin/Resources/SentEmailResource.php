@@ -6,6 +6,7 @@ use App\Enums\EmailStatus;
 use App\Models\SentEmail;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -74,14 +75,9 @@ class SentEmailResource extends Resource
             TextEntry::make('status')
                 ->label(__('filament.status'))
                 ->badge(),
-            TextEntry::make('body')
-                ->label(__('filament.body'))
-                ->html()
-                ->columnSpanFull()
-                ->formatStateUsing(fn ($state) => $state
-                    ? '<div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-4 border border-gray-200 dark:border-white/10 rounded-lg max-h-[600px] overflow-auto">'.$state.'</div>'
-                    : ''
-                ),
+            ViewEntry::make('body')
+                ->view('filament.admin.infolists.sent-email-body')
+                ->columnSpanFull(),
             TextEntry::make('error_message')
                 ->label(__('filament.error_message'))
                 ->columnSpanFull()
