@@ -26,11 +26,16 @@ services:
       CACHE_STORE: redis
       REDIS_HOST: redis
       QUEUE_CONNECTION: ${QUEUE_CONNECTION:-sync}
+      MAIL_MAILER: ${DOCKER_MAIL_MAILER:-smtp}
+      MAIL_HOST: ${DOCKER_MAIL_HOST:-mailpit}
+      MAIL_PORT: ${DOCKER_MAIL_PORT:-1025}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     networks:
       - skeleton_network
 
@@ -108,11 +113,16 @@ services:
       CACHE_STORE: redis
       REDIS_HOST: redis
       QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+      MAIL_MAILER: ${DOCKER_MAIL_MAILER:-smtp}
+      MAIL_HOST: ${DOCKER_MAIL_HOST:-mailpit}
+      MAIL_PORT: ${DOCKER_MAIL_PORT:-1025}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     networks:
       - skeleton_network
 
@@ -139,11 +149,26 @@ services:
       CACHE_STORE: redis
       REDIS_HOST: redis
       QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+      MAIL_MAILER: ${DOCKER_MAIL_MAILER:-smtp}
+      MAIL_HOST: ${DOCKER_MAIL_HOST:-mailpit}
+      MAIL_PORT: ${DOCKER_MAIL_PORT:-1025}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks:
+      - skeleton_network
+
+  # Mailpit — Servidor SMTP y visor web de correos para desarrollo local (UI en :8025)
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
     networks:
       - skeleton_network
 

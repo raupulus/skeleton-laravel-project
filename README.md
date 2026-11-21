@@ -130,6 +130,7 @@ El proyecto incluye configuración Docker Compose lista para desarrollo y prueba
 | **redis** | `redis:7-alpine` | `6379` (`REDIS_EXTERNAL_PORT`) | Caché y colas en segundo plano |
 | **queue** | PHP 8.5-FPM (`queue:work`) | - | Worker de colas en segundo plano |
 | **scheduler** | PHP 8.5-FPM (`schedule:work`) | - | Planificador de tareas programadas (`sitemap`, `llms`, poda) |
+| **mailpit** | `axllent/mailpit:latest` | `1025` / `8025` | Servidor SMTP y visor web de correos para desarrollo local |
 
 ```bash
 # 1. Iniciar los contenedores
@@ -146,13 +147,14 @@ docker compose exec app php artisan project:dummy
 # Aplicación:  http://localhost:8000
 # Panel Admin: http://localhost:8000/admin
 # Panel User:  http://localhost:8000/panel
+# Mailpit UI:  http://localhost:8025
 ```
 
 ---
 
 ## Despliegue en Servidor de Producción
 
-Consulte las configuraciones de servidor en [docs/deploys/](docs/deploys/) (`nginx.conf`, `apache.conf`, `deploy.sh`).
+Consulte las configuraciones de servidor en [docs/deploys/](docs/deploys/) (`nginx.conf`, `apache.conf`, `supervisor-worker.conf`, `crontab.example`, `deploy.sh`).
 
 ### Guía de Despliegue Paso a Paso
 
@@ -214,22 +216,25 @@ bash docs/deploys/deploy.sh
 
 ---
 
-## Scripts de Calidad, Análisis y Tests (Composer)
+## Scripts de Calidad, Análisis y Tests (Composer y Makefile)
 
-El archivo `composer.json` provee atajos estandarizados para validación de código y ejecución de la suite sobre PostgreSQL 18 (`skeleton_laravel_testing`):
+El archivo `composer.json` (respaldado por [pint.json](pint.json) y [phpstan.neon](phpstan.neon)) y el [Makefile](Makefile) proveen atajos estandarizados para validación de código y ejecución de la suite sobre PostgreSQL 18 (`skeleton_laravel_testing`):
 
 ```bash
 # Formatear el código con Laravel Pint (PSR-12)
-composer run pint
+composer run pint       # o: make pint
 
 # Comprobar formato sin modificar archivos
-composer run pint:test
+composer run pint:test  # o: make pint-test
 
 # Ejecutar análisis estático con PHPStan / Larastan
-composer run analyse
+composer run analyse    # o: make analyse
 
 # Verificación completa (Pint + PHPStan + PHPUnit compacto sobre PostgreSQL 18)
-composer run check
+composer run check      # o: make check
+
+# Ver todos los atajos disponibles (local y Docker)
+make help
 ```
 
 ---
@@ -277,6 +282,7 @@ Toda la documentación técnica del proyecto se mantiene viva y actualizada bajo
 - **[Catálogo de Componentes UI](docs/info/COMPONENTS.md)**: Componentes Blade normalizados (`<x-primary-button>`, `<x-text-input>`, `<x-modal>`, `<x-content-blocks>`, etc.).
 - **[Guía de Diseño Visual](docs/info/DESIGN.md)**: Tokens Tailwind CSS v4, tipografía Figtree autoalojada y layout accesible WCAG 2.2 AA.
 - **[Comandos Artisan](docs/info/commands.md)**: Documentación exhaustiva de comandos propios y tareas programadas.
+- **[Seguridad](SECURITY.md)** y **[Changelog](CHANGELOG.md)**: Política de reporte responsable e historial de versiones.
 
 ---
 

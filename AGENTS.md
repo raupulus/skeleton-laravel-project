@@ -130,6 +130,13 @@ La plataforma implementa tres roles definidos mediante el enum respaldado `App\E
   - **Sin honeypots**: No crear campos honeypot a menos que se solicite explícitamente.
   - En la vista Blade, incluir el componente invisible `<x-recaptcha-script action="nombre_accion" />`.
 
+### ⚠️ Documentación API (Scribe) — CERO Datos Reales — OBLIGATORIO
+**NUNCA permitir que `php artisan scribe:generate` lea registros reales de la base de datos (ni en producción ni en local, donde pueden existir volcados reales).**
+- En `config/scribe.php` **deben permanecer desactivados** `ResponseCalls` (`removeStrategies(Defaults::RESPONSES_STRATEGIES, [Strategies\Responses\ResponseCalls::class])`), `databaseFirst` y `factoryCreate` (`models_source => ['factoryMake']`, `database_connections_to_transact => []`).
+- **Prohibido en producción**: `AppServiceProvider` bloquea `scribe:generate` cuando `app()->isProduction()` y `docs/deploys/deploy.sh` no debe invocarlo. La documentación se genera en local con ejemplos sintéticos y se sube ya preparada.
+- **Ejemplos sintéticos obligatorios**: Todo endpoint nuevo o modificado en `app/Http/Controllers/Api/V1/` debe declarar sus respuestas de ejemplo mediante anotaciones `@response` con datos 100% ficticios (`@example.com`, slugs y textos de muestra).
+- Esta regla está protegida automáticamente por `tests/Unit/ArchitectureTest.php`.
+
 ---
 
 ## 6. Catálogo de Componentes UI Reutilizables
@@ -237,7 +244,11 @@ skeleton-laravel-project/
 ├── .claude -> .agents            # Enlace simbólico a .agents
 ├── CLAUDE.md -> AGENTS.md        # Enlace simbólico a AGENTS.md
 ├── AGENTS.md                     # Directrices maestras del proyecto
+├── CHANGELOG.md                  # Historial de cambios (Keep a Changelog)
+├── Makefile                      # Atajos de desarrollo local, Docker y Quality Gate
 ├── README.md                     # Documentación de instalación y despliegue
+├── SECURITY.md                   # Política de divulgación responsable de vulnerabilidades
+├── pint.json                     # Configuración explícita de Laravel Pint (PSR-12)
 ├── app/
 │   ├── Actions/                  # CreateUserTokenAction, ResolveLogFileAction
 │   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt
@@ -276,7 +287,7 @@ skeleton-laravel-project/
 ├── docs/
 │   ├── apis/                     # Documentación técnica oficial externa de APIs
 │   ├── auditorias/               # Auditorías solicitadas de código (gitignored)
-│   ├── deploys/                  # Configuraciones de Nginx, Apache y script deploy.sh
+│   ├── deploys/                  # Nginx, Apache, Supervisor, Crontab y script deploy.sh
 │   ├── info/                     # Documentación técnica viva de módulos, DESIGN.md, COMPONENTS.md, commands.md
 │   │   └── apis/                 # Documentación de integración de APIs en la aplicación
 │   └── planning/                 # Historial de planificación y dudas/ (gitignored)

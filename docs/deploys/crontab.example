@@ -1,0 +1,12 @@
+# Crontab de producción para el planificador de tareas de Laravel (routes/console.php)
+# Ejecuta automáticamente:
+#   - 03:00 sitemap:generate (withoutOverlapping)
+#   - 03:15 llms:generate (withoutOverlapping)
+#   - 03:30 model:prune (withoutOverlapping)
+#   - 04:00 sanctum:prune-expired --hours=24 (withoutOverlapping)
+#
+# Instalación recomendada bajo el usuario del servidor web:
+#   sudo crontab -u www-data -e
+# y añadir la siguiente línea ajustando la ruta real del proyecto:
+
+* * * * * cd /var/www/mi-proyecto && php artisan schedule:run >> /dev/null 2>&1
