@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeRoleCast;
 use App\Enums\Role;
 use App\Traits\CleansUpStorageFiles;
 use App\Traits\InvalidatesAdminDashboardCache;
@@ -118,7 +119,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role' => Role::class,
+            'role' => SafeRoleCast::class,
             'is_active' => 'boolean',
         ];
     }

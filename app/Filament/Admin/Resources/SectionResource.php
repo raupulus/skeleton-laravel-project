@@ -131,24 +131,33 @@ class SectionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->columns([
-            Tables\Columns\TextColumn::make('slug')
-                ->label(__('filament.slug'))
-                ->searchable()
-                ->sortable()
-                ->limit(35)
-                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('zone')
                 ->label(__('filament.zone'))
+                ->badge()
+                ->color('primary')
                 ->sortable()
-                ->toggleable(),
+                ->searchable(),
             Tables\Columns\TextColumn::make('title')
                 ->label(__('filament.title'))
                 ->searchable()
                 ->wrap()
                 ->limit(45)
                 ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 45 ? $state : null),
+            Tables\Columns\TextColumn::make('slug')
+                ->label(__('filament.slug'))
+                ->searchable()
+                ->sortable()
+                ->color('gray')
+                ->limit(35)
+                ->toggleable(),
             Tables\Columns\TextColumn::make('order')
                 ->label(__('filament.order'))
+                ->numeric()
+                ->sortable()
+                ->toggleable(),
+            Tables\Columns\TextColumn::make('updated_at')
+                ->label(__('filament.updated_at'))
+                ->dateTime('d/m/Y H:i')
                 ->sortable()
                 ->toggleable(isToggledHiddenByDefault: true),
         ])
@@ -171,7 +180,8 @@ class SectionResource extends Resource
                 RestoreBulkAction::make()->authorizeIndividualRecords('restore'),
                 ForceDeleteBulkAction::make()->authorizeIndividualRecords('forceDelete'),
             ])
-            ->defaultSort('order', 'asc');
+            ->defaultSort('zone', 'asc')
+            ->defaultPaginationPageOption(25);
     }
 
     /** @return array<string, PageRegistration> */

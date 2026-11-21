@@ -45,6 +45,7 @@ class LatestEmailsWidget extends BaseWidget
     public function table(Table $table): Table
     {
         return $table
+            ->heading(__('filament.latest_emails'))
             ->query(SentEmail::query()->latest()->limit(5))
             ->columns([
                 TextColumn::make('to')

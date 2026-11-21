@@ -18,7 +18,7 @@ class ViewLogs extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-magnifying-glass';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.admin.pages.view-logs';
 

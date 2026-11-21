@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Tests para las páginas de acciones del panel admin (Sitemap, Caché, Logs).
+ * Tests para las páginas de acciones del panel admin (Comandos y Logs).
  */
 class AdminActionsTest extends TestCase
 {
@@ -26,22 +26,12 @@ class AdminActionsTest extends TestCase
     }
 
     /**
-     * Verifica que un admin puede acceder a la página de regenerar sitemap.
+     * Verifica que un admin puede acceder a la página centralizada de comandos.
      */
-    public function test_admin_can_access_regenerate_sitemap_page(): void
+    public function test_admin_can_access_system_commands_page(): void
     {
         $response = $this->actingAs($this->admin)
-            ->get(route('filament.admin.pages.regenerate-sitemap'));
-        $response->assertSuccessful();
-    }
-
-    /**
-     * Verifica que un admin puede acceder a la página de limpiar caché.
-     */
-    public function test_admin_can_access_clear_cache_page(): void
-    {
-        $response = $this->actingAs($this->admin)
-            ->get(route('filament.admin.pages.clear-cache'));
+            ->get(route('filament.admin.pages.commands'));
         $response->assertSuccessful();
     }
 
@@ -65,7 +55,7 @@ class AdminActionsTest extends TestCase
             'is_active' => true,
         ]);
         $response = $this->actingAs($user)
-            ->get(route('filament.admin.pages.regenerate-sitemap'));
+            ->get(route('filament.admin.pages.commands'));
         $response->assertForbidden();
     }
 

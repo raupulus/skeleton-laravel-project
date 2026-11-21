@@ -8,8 +8,7 @@ use App\Enums\ContentStatus;
 use App\Enums\EmailStatus;
 use App\Enums\Role;
 use App\Enums\SettingType;
-use App\Filament\Admin\Pages\RegenerateLlmsTxt;
-use App\Filament\Admin\Pages\RegenerateSitemap;
+use App\Filament\Admin\Pages\SystemCommands;
 use App\Filament\Admin\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Admin\Resources\CategoryResource\Pages\ListCategories;
 use App\Filament\Admin\Resources\PageResource\Pages\CreatePage;
@@ -39,6 +38,7 @@ use App\Services\LlmsTxtService;
 use App\Services\SitemapService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -206,11 +206,13 @@ class ResourcesCrudTest extends TestCase
             'key' => 'site_title',
             'display_name' => 'Título del sitio',
             'value' => 'Mi Proyecto',
+            'group' => 'general',
         ]);
         $custom = Setting::factory()->create([
             'key' => 'custom_optional_setting',
             'display_name' => 'Opcional',
             'value' => 'abc',
+            'group' => 'general',
         ]);
 
         $this->actingAs($this->superAdmin);
@@ -239,24 +241,52 @@ class ResourcesCrudTest extends TestCase
             ->assertSeeHtml('sandbox=""');
     }
 
-    public function test_regenerate_llms_txt_and_sitemap_admin_pages_execute_actions_cleanly(): void
+    public function test_system_commands_page_executes_sitemap_llms_and_cache_actions_cleanly(): void
     {
         $this->actingAs($this->superAdmin);
 
         $llmsMock = $this->mock(LlmsTxtService::class);
         $llmsMock->shouldReceive('generate')->once()->andReturn(public_path('llms.txt'));
 
-        Livewire::test(RegenerateLlmsTxt::class)
-            ->assertOk()
-            ->callAction('regenerate')
-            ->assertNotified(__('filament.regenerate_llms_txt_success'));
-
         $sitemapMock = $this->mock(SitemapService::class);
         $sitemapMock->shouldReceive('generate')->once();
 
-        Livewire::test(RegenerateSitemap::class)
+        Livewire::test(SystemCommands::class)
             ->assertOk()
-            ->callAction('regenerate')
-            ->assertNotified(__('filament.regenerate_sitemap_success'));
+            ->callAction('regenerateLlmsTxt')
+            ->assertNotified(__('filament.regenerate_llms_txt_success'))
+            ->callAction('regenerateSitemap')
+            ->assertNotified(__('filament.regenerate_sitemap_success'))
+            ->callAction('clearCache')
+            ->assertNotified(__('filament.clear_cache_success'));
+    }
+
+    public function test_users_list_handles_unknown_legacy_role_values_without_value_error(): void
+    {
+        $legacyUser = User::factory()->create(['role' => Role::User, 'is_active' => true]);
+        DB::table('users')->where('id', $legacyUser->id)->update(['role' => 'moderator']);
+
+        $this->actingAs($this->superAdmin);
+
+        Livewire::test(ListUsers::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords([$legacyUser]);
+
+        $this->assertSame(Role::User, $legacyUser->fresh()->role);
+    }
+
+    public function test_settings_list_exposes_tabs_by_group(): void
+    {
+        Setting::factory()->create(['key' => 'custom_general_tab', 'group' => 'general']);
+        Setting::factory()->create(['key' => 'custom_seo_tab', 'group' => 'seo']);
+
+        $this->actingAs($this->superAdmin);
+
+        $component = Livewire::test(ListSettings::class)->assertOk();
+        $tabs = $component->instance()->getTabs();
+
+        $this->assertArrayHasKey('general', $tabs);
+        $this->assertArrayHasKey('seo', $tabs);
+        $this->assertArrayHasKey('all', $tabs);
     }
 }

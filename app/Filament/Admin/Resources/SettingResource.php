@@ -193,16 +193,13 @@ class SettingResource extends Resource
                 ->limit(50)
                 ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 50 ? $state : null)
                 ->toggleable(),
-            Tables\Columns\TextColumn::make('group')
-                ->label(__('filament.group'))
+            Tables\Columns\TextColumn::make('order')
+                ->label(__('filament.order'))
+                ->numeric()
                 ->sortable()
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
         ])
-            ->filters([
-                Tables\Filters\SelectFilter::make('group')
-                    ->label(__('filament.group'))
-                    ->options(fn () => Setting::query()->select('group')->distinct()->whereNotNull('group')->pluck('group', 'group')->toArray()),
-            ])
+            ->filters([])
             ->actions([
                 ActionGroup::make([
                     EditAction::make(),
@@ -210,7 +207,9 @@ class SettingResource extends Resource
                         ->hidden(static fn (Setting $record): bool => in_array($record->key, self::PROTECTED_KEYS, true)),
                 ]),
             ])
-            ->defaultSort('order', 'asc');
+            ->defaultSort('order', 'asc')
+            ->defaultPaginationPageOption(25)
+            ->paginated([10, 25, 50, 100]);
     }
 
     /**

@@ -251,16 +251,17 @@ skeleton-laravel-project/
 ├── pint.json                     # Configuración explícita de Laravel Pint (PSR-12)
 ├── app/
 │   ├── Actions/                  # CreateUserTokenAction, ResolveLogFileAction
+│   ├── Casts/                    # SafeRoleCast (fallback seguro a Role::User)
 │   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt
 │   ├── Enums/                    # Role, ContentStatus, EmailStatus, SettingType, TokenAbility
 │   ├── Filament/
 │   │   ├── Admin/                # Panel Admin (/admin): Resources, Pages, Widgets
-│   │   │   ├── Pages/            # ClearCache, RegenerateSitemap, RegenerateLlmsTxt, ViewLogs
+│   │   │   ├── Pages/            # SystemCommands (/admin/commands), ViewLogs (/admin/view-logs)
 │   │   │   ├── Resources/        # User, Post, Page, Category, Slide, Section, Setting, SentEmail
 │   │   │   └── Widgets/          # StatsOverviewWidget, PostsChartWidget, LatestEmailsWidget, LogDownloadWidget
 │   │   ├── Auth/                 # Login personalizado Filament (con normalización de email y reCAPTCHA)
 │   │   ├── Components/           # ImageCropField, ContentFormComponents
-│   │   └── Panel/                # Panel Usuario (/panel): EditProfile, ApiTokens, WelcomeWidget
+│   │   └── Panel/                # Panel Usuario (/panel): EditProfile, ApiTokens, WelcomeWidget, UserStatsWidget, RecentApiTokensWidget, LatestPostsWidget
 │   ├── Helpers/                  # helpers.php (setting, media_url, media_thumb_url, storage_image, format_date)
 │   ├── Http/
 │   │   ├── Controllers/          # Controladores Web (incl. RobotsController), Auth y API v1 (BaseApiController)
@@ -353,9 +354,7 @@ skeleton-laravel-project/
   - `/admin/settings`: Ajustes clave-valor globales de la plataforma.
   - `/admin/sent-emails`: Auditoría de emails enviados y errores.
 - Acciones de Sistema:
-  - `/admin/clear-cache`: Limpieza de caché desde la intranet.
-  - `/admin/regenerate-sitemap`: Regeneración manual de `sitemap.xml`.
-  - `/admin/regenerate-llms-txt`: Regeneración manual de `public/llms.txt`.
+  - `/admin/commands`: Tarjetas centralizadas de mantenimiento (`Limpiar Caché`, `Regenerar Sitemap`, `Regenerar llms.txt`).
   - `/admin/view-logs`: Explorador y visor de logs del sistema.
 
 ### Rutas Panel Usuario Filament (`/panel`)

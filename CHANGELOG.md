@@ -15,6 +15,8 @@ Todos los cambios relevantes de **Skeleton Laravel Project** se documentan en es
 - Tests de arquitectura en `tests/Unit/ArchitectureTest.php` (`env()` fuera de `config/`, llamadas de depuración, herencia `BaseApiController`, caché segura y blindaje de Scribe).
 - Documentos estándar del repositorio: `SECURITY.md`, `CHANGELOG.md` y `Makefile`.
 - Skills especializadas para agentes en `.agents/skills/`: `external-api-integration`, `project-bootstrap` y `release-preflight`, junto con la actualización integral de `module-development`.
+- Rediseño del panel de usuario (`/panel`): `WelcomeWidget` a ancho completo, `UserStatsWidget`, `RecentApiTokensWidget`, `LatestPostsWidget`, secciones en `EditProfile` con Zona de peligro (borrado lógico seguro) y cuota visual + ejemplo cURL en `ApiTokens`.
+- Mejoras en el panel admin (`/admin`): página centralizada `SystemCommands` (`/admin/commands`), pestañas por grupo y 25 registros por página en `ListSettings`, previsualización HTML estilizada y aislada en `SentEmailResource`, tabla mejorada en `SectionResource` y cast defensivo `SafeRoleCast` en `User`.
 
 ### Cambiado
 - **Blindaje de Scribe contra datos reales**: eliminados `ResponseCalls` y `databaseFirst`/`factoryCreate` de `config/scribe.php`, añadidas anotaciones `@response` sintéticas en todos los endpoints de `api/v1`, bloqueado `scribe:generate` en producción en `AppServiceProvider` y retirado de `docs/deploys/deploy.sh`.

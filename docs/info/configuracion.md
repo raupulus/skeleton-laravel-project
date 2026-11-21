@@ -108,7 +108,7 @@ Registrado en `composer.json` bajo `autoload.files` junto con `media_url()`, `me
 - **Icono**: `heroicon-o-cog-6-tooth`
 - **Labels**: «Configuración» / «Configuraciones»
 - **Formulario**: `key` (deshabilitada en edición para `SettingResource::PROTECTED_KEYS`: `site_title`, `site_description`, `contact_email`), `display_name`, `type` (`SettingType`), `value` dinámico según tipo (`TextInput`, `Textarea`, `FileUpload`/`ImageCropField`, `Toggle`), `details`, `order` (`maxValue(2147483647)`), `group`
-- **Listado**: `key`, `display_name`, `value` (truncado), `group` con `SelectFilter::make('group')`. Ordenado por `order` ascendente (`defaultSort('order', 'asc')`). La acción de borrado queda oculta en tabla y en `EditSetting` para claves protegidas (`PROTECTED_KEYS`)
+- **Listado**: pestañas (`ListSettings::getTabs()`) por cada grupo (`General`, `Contacto`, `Redes sociales`, `SEO`, grupos dinámicos y `Todas`), columnas `key`, `display_name`, `value` (truncado) y `order` (toggleable oculto por defecto), `defaultPaginationPageOption(25)` y ordenado por `order` ascendente (`defaultSort('order', 'asc')`). La acción de borrado queda oculta en tabla y en `EditSetting` para claves protegidas (`PROTECTED_KEYS`)
 - **Al guardar / eliminar**: Los eventos del modelo `Setting` invocan `SettingService::clearCache()` y limpian archivos obsoletos en `type = image` tras `DB::afterCommit()`
 
 ---

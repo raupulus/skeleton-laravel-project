@@ -9,6 +9,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -65,32 +66,49 @@ class SentEmailResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->schema([
-            TextEntry::make('to')
-                ->label(__('filament.to')),
-            TextEntry::make('from')
-                ->label(__('filament.from')),
-            TextEntry::make('subject')
-                ->label(__('filament.subject'))
-                ->columnSpanFull(),
-            TextEntry::make('mailable_class')
-                ->label(__('filament.mailable_class')),
-            TextEntry::make('status')
-                ->label(__('filament.status'))
-                ->badge(),
-            ViewEntry::make('body')
-                ->view('filament.admin.infolists.sent-email-body')
-                ->columnSpanFull(),
-            TextEntry::make('error_message')
-                ->label(__('filament.error_message'))
+            Section::make(__('filament.sent_email_metadata_section'))
+                ->icon('heroicon-o-envelope')
+                ->columns(['default' => 1, 'md' => 2])
                 ->columnSpanFull()
-                ->visible(fn ($record) => ! empty($record->error_message)),
-            TextEntry::make('metadata')
-                ->label(__('filament.metadata'))
+                ->schema([
+                    TextEntry::make('to')
+                        ->label(__('filament.to'))
+                        ->copyable(),
+                    TextEntry::make('from')
+                        ->label(__('filament.from')),
+                    TextEntry::make('subject')
+                        ->label(__('filament.subject'))
+                        ->columnSpanFull(),
+                    TextEntry::make('mailable_class')
+                        ->label(__('filament.mailable_class'))
+                        ->badge()
+                        ->color('gray'),
+                    TextEntry::make('status')
+                        ->label(__('filament.status'))
+                        ->badge(),
+                    TextEntry::make('created_at')
+                        ->label(__('filament.created_at'))
+                        ->dateTime('d/m/Y H:i:s'),
+                    TextEntry::make('error_message')
+                        ->label(__('filament.error_message'))
+                        ->color('danger')
+                        ->columnSpanFull()
+                        ->visible(fn ($record) => ! empty($record->error_message)),
+                    TextEntry::make('metadata')
+                        ->label(__('filament.metadata'))
+                        ->columnSpanFull()
+                        ->visible(fn ($record) => ! empty($record->metadata)),
+                ]),
+
+            Section::make(__('filament.body'))
+                ->icon('heroicon-o-document-text')
                 ->columnSpanFull()
-                ->visible(fn ($record) => ! empty($record->metadata)),
-            TextEntry::make('created_at')
-                ->label(__('filament.created_at'))
-                ->dateTime('d/m/Y H:i:s'),
+                ->schema([
+                    ViewEntry::make('body')
+                        ->hiddenLabel()
+                        ->view('filament.admin.infolists.sent-email-body')
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 

@@ -50,7 +50,7 @@ El módulo de usuarios es el pilar central de la plataforma. Define tres roles c
 | `name` | string | Nombre completo del usuario |
 | `email` | string (unique) | Dirección de email, se usa como identificador de login |
 | `password` | string (hashed) | Contraseña encriptada automáticamente vía cast `hashed` |
-| `role` | enum (Role) | Rol del usuario: `superadmin`, `admin` o `user` |
+| `role` | enum (`Role` vía `SafeRoleCast`) | Rol del usuario: `superadmin`, `admin` o `user` (fallback seguro a `user` ante valores desconocidos en BD) |
 | `avatar` | string (nullable) | Ruta del archivo de imagen del avatar, almacenado en `storage/app/public/avatars` |
 | `is_active` | boolean | Si la cuenta está activa, controla acceso a toda la plataforma |
 | `email_verified_at` | datetime (nullable) | Timestamp de verificación del email |

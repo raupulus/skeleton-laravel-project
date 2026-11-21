@@ -59,7 +59,7 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | **Media** | Slides |
 | **Frontend** | Secciones |
 | **Sistema** | Usuarios, Configuración, Emails Enviados |
-| **Acciones** | Regenerar Sitemap, Regenerar `llms.txt`, Limpiar Caché, Ver Logs |
+| **Acciones** | Comandos (`/admin/commands`: Limpiar Caché, Regenerar Sitemap, Regenerar `llms.txt`), Ver Logs (`/admin/view-logs`) |
 
 **Orden en el menú**: Contenido → Media → Frontend → Sistema → Acciones
 

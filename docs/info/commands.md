@@ -69,7 +69,7 @@ php artisan project:clear --key
    - Antepone la clave previa a `APP_PREVIOUS_KEYS` antes de escribir la nueva clave `base64:...`.
 4. **Autoload de Composer (`recomposeAutoload`)**: Ejecuta `composer dump-autoload` mediante `Symfony\Component\Process\Process`.
 
-> **Nota**: La página **Limpiar Caché** del panel Filament (`/admin/clear-cache`) no invoca `project:clear`; ejecuta únicamente `optimize:clear` y `cache:clear` para no rotar la clave ni lanzar procesos de consola desde peticiones web.
+> **Nota**: La tarjeta **Limpiar Caché** dentro de **Comandos** del panel Filament (`/admin/commands`) no invoca `project:clear`; ejecuta únicamente `optimize:clear` y `cache:clear` para no rotar la clave ni lanzar procesos de consola desde peticiones web.
 
 ---
 
