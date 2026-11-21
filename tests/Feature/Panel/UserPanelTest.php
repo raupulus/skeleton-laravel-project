@@ -8,6 +8,11 @@ use App\Enums\Role;
 use App\Enums\TokenAbility;
 use App\Filament\Panel\Pages\ApiTokens;
 use App\Filament\Panel\Pages\EditProfile;
+use App\Filament\Panel\Widgets\LatestPostsWidget;
+use App\Filament\Panel\Widgets\RecentApiTokensWidget;
+use App\Filament\Panel\Widgets\UserStatsWidget;
+use App\Filament\Panel\Widgets\WelcomeWidget;
+use App\Models\Post;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -111,5 +116,88 @@ class UserPanelTest extends TestCase
 
         $this->assertSame(20, $user->tokens()->count());
         $this->assertDatabaseMissing('personal_access_tokens', ['name' => 'Token 21']);
+    }
+
+    public function test_panel_dashboard_widgets_render_with_user_data_and_recent_posts(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Usuario Panel',
+            'role' => Role::User,
+            'is_active' => true,
+        ]);
+        $user->createToken('Token Panel Test', [TokenAbility::ContentRead->value]);
+
+        Post::factory()->published()->create([
+            'slug' => 'novedad-panel-usuario',
+            'title' => ['es' => 'Novedad Panel Usuario', 'en' => 'User Panel Update'],
+            'published_at' => now()->subHour(),
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(WelcomeWidget::class)
+            ->assertOk()
+            ->assertSee('Usuario Panel')
+            ->assertSee($user->email);
+
+        Livewire::test(UserStatsWidget::class)
+            ->assertOk()
+            ->assertSee('1 / 20');
+
+        Livewire::test(RecentApiTokensWidget::class)
+            ->assertOk()
+            ->assertSee('Token Panel Test');
+
+        Livewire::test(LatestPostsWidget::class)
+            ->assertOk()
+            ->assertSee('Novedad Panel Usuario');
+    }
+
+    public function test_user_can_soft_delete_own_account_and_last_superadmin_is_protected(): void
+    {
+        $regularUser = User::factory()->create([
+            'role' => Role::User,
+            'is_active' => true,
+            'password' => 'secret-pass-123',
+        ]);
+        $regularUser->createToken('token-to-revoke', [TokenAbility::ContentRead->value]);
+
+        $this->actingAs($regularUser);
+
+        // Contraseña incorrecta debe rechazarse
+        Livewire::test(EditProfile::class)
+            ->set('deletePassword', 'wrong-password')
+            ->call('deleteAccount')
+            ->assertHasErrors(['deletePassword']);
+
+        $this->assertDatabaseHas('users', ['id' => $regularUser->id, 'deleted_at' => null, 'is_active' => true]);
+
+        // Contraseña correcta desactiva, hace soft-delete y revoca tokens
+        Livewire::test(EditProfile::class)
+            ->set('deletePassword', 'secret-pass-123')
+            ->call('deleteAccount')
+            ->assertRedirect(route('home'));
+
+        $regularUser->refresh();
+        $this->assertFalse($regularUser->is_active);
+        $this->assertNotNull($regularUser->deleted_at);
+        $this->assertSame(0, $regularUser->tokens()->count());
+
+        // El único SuperAdmin activo no puede eliminarse a sí mismo
+        $onlySuperAdmin = User::factory()->superadmin()->create([
+            'is_active' => true,
+            'password' => 'super-pass-123',
+        ]);
+
+        $this->actingAs($onlySuperAdmin);
+
+        Livewire::test(EditProfile::class)
+            ->set('deletePassword', 'super-pass-123')
+            ->call('deleteAccount')
+            ->assertNotified(__('filament.profile_delete_last_superadmin'));
+
+        $onlySuperAdmin->refresh();
+        $this->assertTrue($onlySuperAdmin->is_active);
+        $this->assertNull($onlySuperAdmin->deleted_at);
     }
 }

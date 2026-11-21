@@ -1,12 +1,59 @@
 <x-filament-panels::page>
     <div class="flex flex-col gap-6">
-        {{-- Texto descriptivo --}}
-        <div class="flex items-start gap-3.5 rounded-xl border border-blue-200 bg-blue-50 px-5 py-4 text-blue-900 dark:border-blue-500/30 dark:bg-blue-950/40 dark:text-blue-200">
-            <x-filament::icon icon="heroicon-o-information-circle" class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
-            <p class="m-0 text-sm leading-relaxed">
-                {{ __('messages.api_tokens_description') }}
-            </p>
+        {{-- Texto descriptivo y cuota de tokens --}}
+        @php
+            $usedTokens = $this->tokens->count();
+            $maxTokens = \App\Actions\CreateUserTokenAction::DEFAULT_MAX_TOKENS;
+            $quotaPercent = min(100, (int) round(($usedTokens / max(1, $maxTokens)) * 100));
+            $quotaBarColor = $usedTokens >= $maxTokens
+                ? 'bg-danger-600 dark:bg-danger-500'
+                : ($usedTokens >= (int) ($maxTokens * 0.8) ? 'bg-warning-500' : 'bg-primary-600 dark:bg-primary-500');
+        @endphp
+        <div class="flex flex-col gap-4 rounded-xl border border-blue-200 bg-blue-50 px-5 py-4 text-blue-900 dark:border-blue-500/30 dark:bg-blue-950/40 dark:text-blue-200">
+            <div class="flex items-start gap-3.5">
+                <x-filament::icon icon="heroicon-o-information-circle" class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                <p class="m-0 text-sm leading-relaxed">
+                    {{ __('messages.api_tokens_description') }}
+                </p>
+            </div>
+            <div class="flex flex-col gap-1.5 border-t border-blue-200/70 pt-3 dark:border-blue-500/20">
+                <div class="flex items-center justify-between text-xs font-medium">
+                    <span>{{ __('filament.api_tokens_quota_label') }}</span>
+                    <span>{{ __('filament.api_tokens_quota_value', ['used' => $usedTokens, 'max' => $maxTokens]) }}</span>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-blue-200/80 dark:bg-white/10">
+                    <div class="h-full rounded-full transition-all {{ $quotaBarColor }}" style="width: {{ $quotaPercent }}%"></div>
+                </div>
+            </div>
         </div>
+
+        {{-- Ejemplo rápido de uso cURL (plegable) --}}
+        <x-filament::section
+            icon="heroicon-o-code-bracket"
+            :heading="__('filament.api_tokens_quick_example')"
+            :description="__('filament.api_tokens_quick_example_desc')"
+            collapsible
+            collapsed
+        >
+            <div class="flex flex-col gap-3">
+                <pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 font-mono text-xs leading-relaxed text-gray-100"><code>curl -H "Accept: application/json" \
+  -H "Authorization: Bearer TU_TOKEN" \
+  "{{ url('/api/v1/auth/user') }}"</code></pre>
+                <div>
+                    <x-filament::button
+                        size="sm"
+                        color="gray"
+                        icon="heroicon-m-arrow-top-right-on-square"
+                        tag="a"
+                        :href="url('/docs')"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {{ __('filament.api_docs') }}
+                    </x-filament::button>
+                </div>
+            </div>
+        </x-filament::section>
 
         {{-- Formulario de creación de token --}}
         <x-filament::section>

@@ -10,11 +10,11 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -41,7 +41,21 @@ class PanelUserProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Panel/Pages'), for: 'App\\Filament\\Panel\\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/Panel/Widgets'), for: 'App\\Filament\\Panel\\Widgets')
-            ->widgets([AccountWidget::class])
+            ->widgets([])
+            ->navigationItems([
+                NavigationItem::make('api_docs')
+                    ->label(fn (): string => __('filament.api_docs'))
+                    ->url(fn (): string => url('/docs'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-code-bracket')
+                    ->group(fn (): string => __('filament.nav_links'))
+                    ->sort(10),
+                NavigationItem::make('public_website')
+                    ->label(fn (): string => __('filament.go_to_website'))
+                    ->url(fn (): string => route('home'))
+                    ->icon('heroicon-o-globe-alt')
+                    ->group(fn (): string => __('filament.nav_links'))
+                    ->sort(11),
+            ])
             ->middleware([
                 EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class,
                 AuthenticateSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class,

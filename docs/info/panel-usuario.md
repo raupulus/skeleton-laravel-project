@@ -30,13 +30,11 @@ El panel de usuario es un área privada accesible para cualquier usuario activo 
 
 | Tipo | Ruta |
 |------|------|
-| Panel Provider | `app/Providers/Filament/PanelUserProvider.php` (`viteTheme`, `sidebarCollapsibleOnDesktop`, `emailVerification`, `unsavedChangesAlerts`, `EnsureUserIsActive`) |
+| Panel Provider | `app/Providers/Filament/PanelUserProvider.php` (`viteTheme`, `sidebarCollapsibleOnDesktop`, `emailVerification`, `unsavedChangesAlerts`, `EnsureUserIsActive`, enlaces de navegación) |
 | Página - Perfil | `app/Filament/Panel/Pages/EditProfile.php` |
 | Página - Tokens | `app/Filament/Panel/Pages/ApiTokens.php` |
-| Widget | `app/Filament/Panel/Widgets/WelcomeWidget.php` |
-| Vista - Perfil | `resources/views/filament/panel/pages/edit-profile.blade.php` |
-| Vista - Tokens | `resources/views/filament/panel/pages/api-tokens.blade.php` |
-| Vista - Widget | `resources/views/filament/panel/widgets/welcome-widget.blade.php` |
+| Widgets | `WelcomeWidget`, `UserStatsWidget`, `RecentApiTokensWidget`, `LatestPostsWidget` (`app/Filament/Panel/Widgets/`) |
+| Vistas | `resources/views/filament/panel/{pages,widgets}/` |
 
 ---
 
@@ -56,6 +54,8 @@ El panel de usuario es un área privada accesible para cualquier usuario activo 
 | `password_confirmation` | TextInput (password, revealable) | ✅ | Confirmación de la nueva contraseña |
 
 Al guardar, se muestra notificación: «Perfil actualizado correctamente.»
+
+El formulario se divide en dos secciones (`Información personal` y `Seguridad y contraseña`) e incluye una sección colapsable **Zona de peligro** para que el usuario pueda desactivar y eliminar lógicamente su propia cuenta tras confirmar su contraseña actual (revocando todos sus tokens y protegiendo al último `superadmin` activo del sistema).
 
 ---
 
@@ -89,12 +89,12 @@ Al guardar, se muestra notificación: «Perfil actualizado correctamente.»
 
 ---
 
-## Widget: WelcomeWidget
+## Widgets del Dashboard (`/panel`)
 
-Muestra en el dashboard:
-- Mensaje «Bienvenido, {nombre}»
-- Número de tokens API activos
-- Enlaces rápidos a Mi Perfil y Tokens API
+1. **`WelcomeWidget`** (`columnSpan = 'full'`): cabecera con avatar/iniciales, nombre, correo, badges de rol y verificación, antigüedad y accesos rápidos (`Mi Perfil`, `Tokens API`, `Documentación API`, `Ir a la web`, `Salir`).
+2. **`UserStatsWidget`** (`StatsOverviewWidget`): 3 tarjetas KPI con estado de cuenta, cuota de tokens activos (`X / 20`) y última actividad API (`last_used_at`).
+3. **`RecentApiTokensWidget`** (media columna): últimos 5 tokens personales con alcances, último uso, caducidad y accesos rápidos.
+4. **`LatestPostsWidget`** (media columna): últimos 4 artículos publicados del blog con categorías, fecha y enlace al artículo.
 
 ---
 
