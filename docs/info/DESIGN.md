@@ -1,6 +1,6 @@
 # Guía y Especificación de Diseño (DESIGN.md)
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Especificación técnica sobre arquitectura visual, maquetación, tipografía autoalojada y esquema de color basado en Tailwind CSS v4.
 
@@ -42,7 +42,7 @@ La aplicación utiliza la versión 4 de Tailwind CSS, configurada mediante `@imp
 ### Directrices de Tailwind v4:
 - Toda la configuración se declara mediante variables CSS y directivas `@theme` nativas.
 - No se deben crear archivos `tailwind.config.js` antiguos.
-- Se utiliza el plugin oficial `@tailwindcss/forms` para normalizar elementos interactivos de formulario.
+- Se utilizan los plugins oficiales `@tailwindcss/forms` (formularios) y `@tailwindcss/typography` (`.prose` para artículos y páginas).
 
 ---
 
@@ -84,7 +84,7 @@ Las vistas públicas se estructuran bajo el layout `resources/views/layouts/app.
    - `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` para vistas generales o `max-w-4xl mx-auto` para lectura de artículos y formularios.
    - Espaciado vertical estándar mediante `py-8` o `py-12`.
 3. **Pie de Página (`layouts/footer.blade.php`)**:
-   - Fondo `bg-white` o `bg-gray-900`, borde superior sutil, enlaces legales (Privacidad, Cookies) y copyright dinámico.
+   - Fondo `bg-gray-800 text-gray-300`, enlaces legales (`Privacidad`, `Cookies`, `Términos`) con objetivos táctiles `min-h-[44px]`, columna condicional de páginas dinámicas destacadas (`footer_featured_pages`, cacheadas como array escalar), redes sociales y copyright dinámico.
 
 ---
 
@@ -99,4 +99,4 @@ Las vistas públicas se estructuran bajo el layout `resources/views/layouts/app.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

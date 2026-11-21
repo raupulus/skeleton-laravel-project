@@ -1,6 +1,6 @@
 # Módulo: Emails Enviados
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Registro automático de auditoría de todos los emails enviados por la plataforma, con estados y visualización completa desde el backend.
 
@@ -69,21 +69,29 @@ Cada email que la plataforma envía (bienvenida, contacto, genéricos) se regist
 
 ---
 
+## Traits y mantenimiento automático
+
+- `MassPrunable` — Elimina automáticamente registros más antiguos que `config('mail.sent_email_retention_days', 90)` días mediante la tarea diaria `model:prune` (`03:30` en `routes/console.php`).
+- `InvalidatesAdminDashboardCache` — Invalida `admin_stats_overview` ante nuevos registros de envío.
+- `HasFactory` — Factoría para tests.
+
+---
+
 ## Panel Admin (Filament)
 
 - **Grupo de navegación**: Sistema
 - **Icono**: `heroicon-o-envelope`
 - **Labels**: «Email enviado» / «Emails enviados»
 - **Solo lectura**: `canCreate()` devuelve `false`. No se pueden crear, editar ni eliminar
-- **Listado**: to (buscable), subject (buscable, truncado 50), mailable_class (truncado 30), status (badge), created_at. Ordenado por fecha desc.
-- **Acción**: ViewAction para ver el detalle completo (body HTML) en modal
+- **Listado**: `to` (buscable), `subject` (buscable), `mailable_class`, `status` (badge), `created_at`. Ordenado por fecha descendente
+- **Vista detalle (`ViewSentEmail`)**: Página de solo lectura con Infolist que sanea el HTML con `HtmlSanitizerService` y lo renderiza aislado dentro de `<iframe sandbox="" referrerpolicy="no-referrer" srcdoc="...">` (`resources/views/filament/admin/infolists/sent-email-body.blade.php`)
 
 ---
 
 ## Policy
 
-Solo administradores pueden verlos. No se permite crear, editar ni eliminar desde ningún rol.
+Solo administradores activos (`isActiveAdmin()`) pueden verlos. No se permite crear, editar ni eliminar desde ningún rol.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

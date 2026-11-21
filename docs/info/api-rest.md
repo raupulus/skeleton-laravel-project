@@ -1,6 +1,6 @@
 # Módulo: API REST
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > API RESTful versionada en `/api/v1` con endpoints públicos para contenido, autenticación vía Sanctum, gestión de tokens y documentación automática con Scribe.
 
@@ -38,7 +38,8 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | Post Controller | `app/Http/Controllers/Api/V1/PostApiController.php` |
 | Page Controller | `app/Http/Controllers/Api/V1/PageApiController.php` |
 | Category Controller | `app/Http/Controllers/Api/V1/CategoryApiController.php` |
-| FormRequests | `app/Http/Requests/Api/V1/Auth/` |
+| FormRequests | `app/Http/Requests/Api/V1/Auth/*`, `app/Http/Requests/Api/V1/TokenCreateRequest.php` |
+| API Resources | `app/Http/Resources/` (`CategoryResource`, `PageResource`, `PostResource`, `TokenResource`, `UserResource`) |
 | Config Scribe | `config/scribe.php` (`throttle:60,1`, textos ES) |
 | Respuestas y Envelope | `app/Support/ApiResponse.php`, `app/Http/Controllers/Api/BaseApiController.php` |
 | Abilities Sanctum | `app/Enums/TokenAbility.php` |
@@ -76,7 +77,7 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | POST | `/api/v1/auth/logout` | `api.v1.auth.logout` | Revocar token actual |
 | GET | `/api/v1/user/tokens` | `api.v1.tokens.index` | Listar tokens propios |
 | POST | `/api/v1/user/tokens` | `api.v1.tokens.store` | Crear nuevo token |
-| DELETE | `/api/v1/user/tokens/{id}` | `api.v1.tokens.destroy` | Eliminar token |
+| DELETE | `/api/v1/user/tokens/{tokenId}` | `api.v1.tokens.destroy` | Eliminar token (`whereNumber`, HTTP `204`) |
 
 ---
 
@@ -94,14 +95,17 @@ Mediante la cabecera `Authorization: Bearer {token}` con alcances mínimos (`App
 
 ## Rate Limiting
 
-Los endpoints de autenticación tienen rate limiting para prevenir ataques de fuerza bruta:
+Todos los grupos de endpoints de la API v1 cuentan con rate limiting configurado en `routes/api.php`:
 
-| Endpoint | Límite |
+| Grupo / Endpoint | Límite |
 |----------|--------|
-| `POST /auth/register` | 5 peticiones/minuto |
-| `POST /auth/login` | 10 peticiones/minuto |
-| `POST /auth/forgot-password` | 3 peticiones/minuto |
-| `POST /auth/reset-password` | 5 peticiones/minuto |
+| `POST /api/v1/auth/register` | 5 peticiones/minuto (`throttle:5,1`) |
+| `POST /api/v1/auth/login` | 10 peticiones/minuto (`throttle:10,1`) |
+| `POST /api/v1/auth/forgot-password` | 3 peticiones/minuto (`throttle:3,1`) |
+| `POST /api/v1/auth/reset-password` | 5 peticiones/minuto (`throttle:5,1`) |
+| `GET /api/v1/auth/user`, `POST /api/v1/auth/logout` | 60 peticiones/minuto (`throttle:60,1`) |
+| Contenido público (`/posts`, `/pages`, `/categories`) | 60 peticiones/minuto (`throttle:60,1`) |
+| Gestión de tokens (`/api/v1/user/tokens/*`) | 20 peticiones/minuto (`throttle:20,1`) |
 
 ---
 
@@ -135,4 +139,4 @@ php artisan scribe:generate
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

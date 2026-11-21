@@ -1,6 +1,6 @@
 # Módulo: EmailService
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Servicio centralizado para el envío de emails que registra automáticamente cada intento en la tabla `sent_emails` para auditoría.
 
@@ -22,9 +22,10 @@ El `EmailService` es el punto único de envío de emails de la plataforma. Acept
 
 ---
 
-## Archivo
+## Archivos
 
-`app/Services/EmailService.php`
+- `app/Services/EmailService.php` — Servicio centralizado de envío síncrono y encolado
+- `app/Jobs/SendTrackedEmailJob.php` — Job encolable con reintentos progresivos para envíos asíncronos auditados
 
 ---
 
@@ -32,21 +33,25 @@ El `EmailService` es el punto único de envío de emails de la plataforma. Acept
 
 ### `send(Mailable $mailable, string $to, string $subject): SentEmail`
 
-Envía un email y lo registra en la base de datos.
+Envía un email de forma síncrona y lo registra en la base de datos.
 
 **Parámetros:**
 - `$mailable` — Objeto Mailable con el contenido del email
 - `$to` — Dirección email del destinatario
 - `$subject` — Asunto para el registro en `sent_emails`
 
-**Retorno:** El modelo `SentEmail` creado (con estado `sent` o `failed`).
+**Retorno:** El modelo `SentEmail` creado (con estado `EmailStatus::Sent` o `EmailStatus::Failed`).
 
 **Flujo interno:**
-1. Intenta renderizar el Mailable a HTML (`$mailable->render()`)
-2. Si el render falla → crea registro con `status=failed` y retorna
-3. Crea el registro `SentEmail` con `status=sent`
-4. Intenta enviar el email vía `Mail::to($to)->send($mailable)`
-5. Si el envío falla → actualiza el registro a `status=failed` con `error_message`
+1. Acota longitudes de `from`, `to`, `subject` y `mailable_class` para evitar errores SQL por desbordamiento.
+2. Intenta renderizar el Mailable a HTML (`$mailable->render()`); si falla, reporta con `report($e)`, crea el registro con `status = failed` y retorna.
+3. Intenta enviar vía `Mail::to($to)->send($mailable)`.
+4. Si tiene éxito → crea el registro `SentEmail` con `status = sent`.
+5. Si falla → reporta con `report($e)` y crea el registro `SentEmail` con `status = failed` y `error_message` (sin relanzar la excepción; los controladores como `ContactController` comprueban `$sentEmail->status === EmailStatus::Failed` para informar al usuario).
+
+### `queue(Mailable $mailable, string $to, string $subject): void`
+
+Despacha `SendTrackedEmailJob::dispatch($mailable, $to, $subject)` para ejecutar el envío auditado en segundo plano mediante el worker de colas con reintentos progresivos.
 
 ---
 
@@ -82,4 +87,4 @@ Todos los emails usan un layout base en `resources/views/mail/layouts/base.blade
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

@@ -1,6 +1,6 @@
 # Módulo: SitemapService
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Generación automática del sitemap XML con todas las URLs públicas del sitio (estáticas, posts y páginas), con soporte de alternates hreflang para multi-idioma (es/en).
 
@@ -41,9 +41,9 @@ Genera el sitemap completo y lo guarda en `public/sitemap.xml`.
 
 **Flujo interno:**
 1. Crea las URLs estáticas con prioridades diferenciadas
-2. Añade todos los posts publicados y activos
-3. Añade todas las páginas publicadas y activas
-4. Escribe el archivo XML
+2. Añade todos los posts publicados y activos en lotes (`chunkById(200)`) para evitar agotamiento de memoria
+3. Añade todas las páginas publicadas y activas en lotes (`chunkById(200)`) excluyendo rutas dedicadas o `noindex` (`about`, `privacy`, `cookies`, `terms`)
+4. Escribe el archivo XML de forma atómica (archivo temporal + `rename`) sobre `public/sitemap.xml`
 
 ---
 
@@ -87,10 +87,7 @@ Genera/actualiza el archivo `public/sitemap.xml`.
 El sitemap se genera automáticamente cada día a las 03:00 mediante el scheduler:
 ```php
 // routes/console.php
-Schedule::command('sitemap:generate')
-    ->dailyAt('03:00')
-    ->withoutOverlapping()
-    ->description('Genera el archivo public/sitemap.xml con las URLs públicas');
+Schedule::command('sitemap:generate')->dailyAt('03:00')->withoutOverlapping();
 ```
 
 ---
@@ -111,4 +108,4 @@ Los idiomas se leen dinámicamente desde `config('locales.available', ['es', 'en
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

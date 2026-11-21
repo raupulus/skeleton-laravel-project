@@ -1,6 +1,6 @@
 # Catálogo de Componentes UI Reutilizables (COMPONENTS.md)
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Catálogo completo de componentes Blade disponibles en `resources/views/components/`. Contiene la especificación de tags, propiedades, variantes visuales y ejemplos prácticos de uso.
 
@@ -28,18 +28,21 @@
 3. [Notificaciones y Alertas](#3-notificaciones-y-alertas)
    - [x-flash-messages](#x-flash-messages)
    - [x-auth-session-status](#x-auth-session-status)
-4. [Navegación e Interactividad](#4-navegacion-e-interactividad)
+4. [Navegación e Interactividad](#4-navegación-e-interactividad)
    - [x-nav-link](#x-nav-link)
    - [x-responsive-nav-link](#x-responsive-nav-link)
-   - [x-dropdown](#x-dropdown)
-   - [x-dropdown-link](#x-dropdown-link)
+   - [x-dropdown](#x-dropdown-y-x-dropdown-link)
+   - [x-dropdown-link](#x-dropdown-y-x-dropdown-link)
    - [x-modal](#x-modal)
    - [x-language-switcher](#x-language-switcher)
+   - [x-breadcrumbs](#x-breadcrumbs-x-static-page-layout-y-x-error-page)
 5. [Contenido y Media](#5-contenido-y-media)
    - [x-post-card](#x-post-card)
    - [x-section-block](#x-section-block)
    - [x-slide-carousel](#x-slide-carousel)
    - [x-pagination](#x-pagination)
+   - [x-content-blocks](#x-content-blocks)
+   - [x-static-page-layout / x-error-page](#x-breadcrumbs-x-static-page-layout-y-x-error-page)
    - [x-application-logo](#x-application-logo)
 
 ---
@@ -115,7 +118,7 @@ Etiqueta de formulario accesible.
 ```
 
 ### `x-input-error`
-Renderizador de mensajes de error de validación de Laravel.
+Renderizador accesible (`role="alert"`) de mensajes de error de validación de Laravel.
 
 - **Archivo**: `resources/views/components/input-error.blade.php`
 - **Propiedades**:
@@ -145,17 +148,17 @@ Integración invisible de Google reCAPTCHA v3 para formularios públicos.
 ## 3. Notificaciones y Alertas
 
 ### `x-flash-messages`
-Contenedor global de mensajes flash de sesión (`success`, `error`, `status`, `warning`).
+Contenedor global accesible (`role="status" aria-live="polite"`) de mensajes flash de sesión (`success`, `error`, `status`, `warning`).
 
 - **Archivo**: `resources/views/components/flash-messages.blade.php`
-- **Uso**: Ubicado en el layout principal; muestra alertas flotantes auto-descartables con Alpine.js.
+- **Uso**: Ubicado en los layouts `app` y `guest`; muestra alertas auto-descartables con Alpine.js.
 
 ```blade
 <x-flash-messages />
 ```
 
 ### `x-auth-session-status`
-Alerta informativa para estados de autenticación (ej: enlace enviado).
+Alerta informativa accesible (`role="status" aria-live="polite"`) para estados de autenticación (ej: enlace enviado).
 
 - **Archivo**: `resources/views/components/auth-session-status.blade.php`
 - **Propiedades**:
@@ -261,25 +264,26 @@ Tarjeta de artículo de blog con imagen responsive, tags de categorías, fecha t
 ```
 
 ### `x-section-block`
-Renderizador de secciones dinámicas editables desde Filament Admin.
+Renderizador de secciones dinámicas editables desde Filament Admin (delega el cuerpo en `<x-content-blocks>`).
 
 - **Archivo**: `resources/views/components/section-block.blade.php`
 - **Propiedades**:
-  - `block` (`App\Models\Section`): Instancia de sección con título, descripción y contenido HTML.
+  - `section` o `block` (`App\Models\Section|null`): Instancia de sección con título, descripción, contenido HTML/bloques e imagen.
 
 ```blade
-<x-section-block :block="$section" />
+<x-section-block :section="$section" />
 ```
 
 ### `x-slide-carousel`
-Carrusel interactivo autónomo basado en Alpine.js que carga las diapositivas de una zona.
+Carrusel interactivo accesible (`role="region" aria-roledescription="carousel"`) basado en Alpine.js, con soporte táctil (swipe), botón pausa/play, `prefers-reduced-motion` y región `aria-live="polite"`.
 
 - **Archivo**: `resources/views/components/slide-carousel.blade.php`
 - **Propiedades**:
   - `zone` (string): Identificador de la zona (`home`, `about`, `services`).
+  - `slides` (`Illuminate\Support\Collection|null`, opcional): Colección precargada desde caché por el controlador para evitar consultas repetidas; si es `null`, carga `Slide::forZone($zone)->get()`.
 
 ```blade
-<x-slide-carousel zone="home" />
+<x-slide-carousel zone="home" :slides="$slides" />
 ```
 
 ### `x-pagination`
@@ -313,4 +317,4 @@ Logotipo SVG corporativo vectorial escalable.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

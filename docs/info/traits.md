@@ -1,6 +1,6 @@
 # Módulo: Traits
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Traits reutilizables que encapsulan comportamiento compartido entre modelos: generación de slug, estados de contenido, campos SEO, asignación de autor, saneamiento HTML, limpieza física de archivos e invalidación de caché.
 
@@ -20,10 +20,10 @@ Genera automáticamente un slug URL-friendly único al crear un registro.
 
 | Característica | Detalle |
 |---------------|---------|
-| **Evento** | `creating` — solo genera slug si el campo está vacío |
+| **Eventos** | `saving` (genera slug si está vacío) y `restoring` en modelos con `SoftDeletes` (evita colisiones al restaurar) |
 | **Fuente** | Campo `title` por defecto (sobreescribible con `getSlugSource()`) |
 | **Traducciones** | Si la fuente es un array (campo traducible), usa el idioma actual → fallback → primer valor |
-| **Unicidad** | Verifica contra la BD (incluyendo registros con soft-delete) y añade sufijo numérico si existe (`-1`, `-2`...) |
+| **Unicidad** | Verifica contra registros activos en BD y añade sufijo numérico si existe (`-1`, `-2`...) |
 
 **Usado en**: `Post`, `Page`, `Category`, `Section`
 
@@ -109,4 +109,4 @@ Invalida de forma determinista las claves cacheadas del dashboard de administrac
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

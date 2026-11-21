@@ -1,6 +1,6 @@
 # Módulo: Secciones
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Bloques de contenido dinámico del frontend, agrupados por zona, con título, descripción y contenido enriquecido traducibles (es/en). Editables desde el backend sin tocar código.
 
@@ -49,7 +49,7 @@ Las secciones permiten gestionar bloques de contenido reutilizables que se muest
 | `order` | integer | — | Posición dentro de la zona (menor = primero). Por defecto: 0 |
 | `deleted_at` | datetime (nullable) | — | Soft delete |
 
-**Accessor disponible**: `$section->image_url` (`getImageUrlAttribute()`) devuelve la URL pública de la imagen vía `Storage::disk('public')->url($this->image)` o `null` si no tiene imagen.
+**Accessor disponible**: `$section->image_url` (`imageUrl()` vía `Attribute`) devuelve la URL pública de la imagen mediante `media_url()` o `null` si no tiene imagen.
 
 ---
 
@@ -63,16 +63,20 @@ Las secciones permiten gestionar bloques de contenido reutilizables que se muest
 
 ## Traits
 
-- `HasSlug` — Genera slug único desde el título
+- `HasSlug` — Genera slug único desde el título (`saving` y `restoring`)
 - `HasTranslations` — Campos traducibles (spatie/laravel-translatable)
+- `SanitizesHtmlContent` — Saneamiento automático de `content` con `HtmlSanitizerService`
+- `CleansUpStorageFiles` — Limpieza física de imagen y miniatura tras reemplazo o `forceDelete`
 - `SoftDeletes` — Borrado lógico
 - `HasFactory` — Factory para tests
+
+Al guardar, eliminar o restaurar una sección se invalidan `sections_{zone}` y `sections_{zone}_ids` (zona actual y original si cambió).
 
 ---
 
 ## Uso en el frontend
 
-Las secciones se cargan en los controladores (ej: `HomeController` carga las de zona `home`) y se renderizan mediante el componente `<x-section-block :section="$section" />`. El componente muestra título, descripción, contenido e imagen en el idioma actual del visitante.
+Las secciones se cargan en los controladores (`HomeController` y `StaticPageController`) desde caché escalar (`sections_{zone}`, compatible con `serializable_classes = false`) hidratadas con `Section::hydrate()`, y se renderizan mediante el componente `<x-section-block :section="$section" />` (que delega el cuerpo en `<x-content-blocks>`).
 
 ---
 
@@ -81,7 +85,7 @@ Las secciones se cargan en los controladores (ej: `HomeController` carga las de 
 - **Grupo de navegación**: Frontend
 - **Icono**: `heroicon-o-squares-2x2`
 - **Labels**: «Sección» / «Secciones»
-- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'sections')`) + Tabs de traducción (título, descripción y contenido/RichEditor en ES/EN) + slug, zona, orden
+- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'sections')`) + Tabs de traducción (título, descripción y contenido/RichEditor en ES/EN) + slug, zona, orden (`minValue(0)`, `maxValue(2147483647)`)
 - **Listado**: slug, zona, título, orden. Ordenado por zona por defecto.
 
 ---
@@ -92,4 +96,4 @@ El `SectionSeeder` crea 7 secciones en 3 zonas (home, about, contact). Es idempo
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-21

@@ -1,6 +1,6 @@
 # Módulo: Posts (Blog)
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Sistema de blog con artículos traducibles (es/en), categorías, campos SEO, estados de publicación y asignación automática de autor.
 
@@ -60,7 +60,7 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 | `published_at` | datetime (nullable) | — | Fecha de publicación |
 | `deleted_at` | datetime (nullable) | — | Soft delete |
 
-**Accessor disponible**: `$post->image_url` (`getImageUrlAttribute()`) devuelve la URL pública de la imagen vía `Storage::disk('public')->url($this->image)` o `null` si no tiene imagen.
+**Accessor disponible**: `$post->image_url` (`imageUrl()` vía `Attribute`) devuelve la URL pública de la imagen mediante `media_url()` o `null` si no tiene imagen.
 
 ---
 
@@ -78,10 +78,13 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 | Trait | Funcionalidad |
 |-------|--------------|
 | `HasTranslations` | Campos traducibles (spatie/laravel-translatable) |
-| `HasSlug` | Generación automática de slug único desde el título |
-| `HasStatus` | Scopes `published()`, `draft()`, `publishedAndActive()` y helpers `isPublished()`, `isDraft()` |
+| `HasSlug` | Generación automática de slug único desde el título (`saving` y `restoring`) |
+| `HasStatus` | Scopes `published()`, `draft()`, `publishedAndActive()` (respetando `published_at <= now()`) y helpers `isPublished()`, `isDraft()` |
 | `HasSeo` | Métodos `getSeoTitleText()`, `getSeoDescriptionText()`, `getSeoKeywordsText()` con fallbacks |
 | `BelongsToUser` | Asignación automática de `user_id` al crear y relación `user()` |
+| `SanitizesHtmlContent` | Saneamiento automático de `content` con `HtmlSanitizerService` |
+| `CleansUpStorageFiles` | Borrado seguro de imagen y miniatura tras reemplazo o `forceDelete` |
+| `InvalidatesAdminDashboardCache` | Invalidación de métricas y gráfico de posts del dashboard |
 | `SoftDeletes` | Borrado lógico |
 
 ---
@@ -92,8 +95,8 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 
 | Método | URI | Nombre | Descripción |
 |--------|-----|--------|-------------|
-| GET | `/blog` | `blog.index` | Listado paginado de posts publicados |
-| GET | `/blog/{slug}` | `blog.show` | Detalle de un post |
+| GET | `/blog` | `blog.index` | Listado paginado de posts publicados con filtro `?category={slug}`, búsqueda insensible a mayúsculas `?q=` y `404` si `?page > 1` queda vacío |
+| GET | `/blog/{slug}` | `blog.show` | Detalle de un post publicado y activo |
 
 ### API
 
@@ -108,8 +111,8 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 
 - **Grupo de navegación**: Contenido
 - **Icono**: `heroicon-o-newspaper`
-- **Formulario**: Imagen destacada con recorte 16:9 (`ImageCropField::make16x9('image', 'posts')`) + Tabs de traducción (ES/EN) con campos de contenido (`RichEditor`) y SEO + campos generales (slug, estado, destacado, activo, categorías, fecha de publicación)
-- **Listado**: Columnas slug, título, estado (badge), destacado (icono), fecha de publicación
+- **Formulario**: Imagen destacada con recorte 16:9 (`ImageCropField::make16x9('image', 'posts')`) + Tabs de traducción (ES/EN) con `ContentFormComponents` (`RichEditor`, selector de categorías con creación rápida segura, slug y sección SEO colapsable) + estado, destacado, activo y fecha de publicación
+- **Listado**: Columnas `title`, `user.name` (autor), `categories.name`, `status` (badge), `is_active`, `featured` (icono), `published_at` (`slug` toggleable oculto por defecto)
 - **Acciones**: Editar, Eliminar, Restaurar, Eliminar permanentemente
 
 ---
@@ -120,4 +123,4 @@ El `PostSeeder` crea 10 posts con traducciones es/en (8 publicados, 2 borradores
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-21

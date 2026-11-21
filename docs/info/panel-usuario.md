@@ -1,6 +1,6 @@
 # Módulo: Panel Usuario (Filament)
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Panel de usuario en `/panel` con edición de perfil personal y gestión de tokens API propios.
 
@@ -30,12 +30,13 @@ El panel de usuario es un área privada accesible para cualquier usuario activo 
 
 | Tipo | Ruta |
 |------|------|
-| Panel Provider | `app/Providers/Filament/PanelUserProvider.php` |
+| Panel Provider | `app/Providers/Filament/PanelUserProvider.php` (`viteTheme`, `sidebarCollapsibleOnDesktop`, `emailVerification`, `unsavedChangesAlerts`, `EnsureUserIsActive`) |
 | Página - Perfil | `app/Filament/Panel/Pages/EditProfile.php` |
 | Página - Tokens | `app/Filament/Panel/Pages/ApiTokens.php` |
 | Widget | `app/Filament/Panel/Widgets/WelcomeWidget.php` |
 | Vista - Perfil | `resources/views/filament/panel/pages/edit-profile.blade.php` |
 | Vista - Tokens | `resources/views/filament/panel/pages/api-tokens.blade.php` |
+| Vista - Widget | `resources/views/filament/panel/widgets/welcome-widget.blade.php` |
 
 ---
 
@@ -47,11 +48,12 @@ El panel de usuario es un área privada accesible para cualquier usuario activo 
 
 | Campo | Tipo | Editable | Descripción |
 |-------|------|:---:|-------------|
-| `name` | TextInput | ✅ | Nombre del usuario |
-| `email` | TextInput (email) | ❌ (disabled) | Email, solo lectura |
 | `avatar` | `ImageCropField::make4x3('avatar', 'avatars')` | ✅ | Foto de perfil con recorte 4:3, directorio `avatars` |
-| `$selectedAbilities` | `TokenAbility` | ✅ | Alcances acotados del token (`content:read`, `profile:read`) |
-| `password` | TextInput (password) | ✅ | Nueva contraseña (min 8, max 128). Al cambiarla revoca todos los tokens activos en `DB::transaction()` |
+| `name` | TextInput | ✅ | Nombre del usuario (máx. 255 caracteres) |
+| `email` | TextInput (email) | ❌ (disabled) | Email, solo lectura |
+| `current_password` | TextInput (password, revealable) | ✅ | Contraseña actual obligatoria (`requiredWith('password')`, regla `current_password`) para cambiar la contraseña |
+| `password` | TextInput (password, revealable) | ✅ | Nueva contraseña (`Password::defaults()`, `confirmed`, máx. 128). Al cambiarla revoca todos los tokens activos en `DB::transaction()` |
+| `password_confirmation` | TextInput (password, revealable) | ✅ | Confirmación de la nueva contraseña |
 
 Al guardar, se muestra notificación: «Perfil actualizado correctamente.»
 
@@ -65,13 +67,14 @@ Al guardar, se muestra notificación: «Perfil actualizado correctamente.»
 
 | Acción | Descripción |
 |--------|-------------|
-| **Listar** | Tabla con nombre, última vez usado, fecha de creación de cada token |
-| **Crear** | Campo de nombre + botón. El token generado se muestra **una sola vez** |
-| **Eliminar** | Botón por token. Revocación inmediata e irreversible |
+| **Listar** | Tabla (y tarjetas móviles `md:hidden`) con nombre, alcances, última vez usado y fecha de creación de cada token |
+| **Crear** | Campo de nombre + selector de alcances (`TokenAbility`) + botón. El token generado se muestra **una sola vez** |
+| **Eliminar** | Botón por token con modal nativo de confirmación (`<x-filament::modal id="confirm-delete-token">`). Revocación inmediata e irreversible |
 
 ### Propiedades Livewire
 
 - `$tokenName` — Nombre del token a crear
+- `$selectedAbilities` — Alcances acotados del token (`content:read`, `profile:read` vía `TokenAbility::personalTokenValues()`)
 - `$plainTextToken` — Token en texto plano, solo visible tras la creación (se limpia al eliminar un token)
 - `tokens()` (computed `#[Computed]`) — Lista de tokens del usuario ordenados por fecha desc
 
@@ -104,8 +107,8 @@ Controlado por `User::canAccessPanel(Panel $panel)`:
 return $this->is_active;
 ```
 
-Cualquier usuario (superadmin, admin, user) con `is_active = true` puede acceder.
+Cualquier usuario (`superadmin`, `admin`, `user`) con `is_active = true` y email verificado (`PanelUserProvider::emailVerification()`) puede acceder.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

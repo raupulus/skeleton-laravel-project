@@ -1,6 +1,6 @@
 # Módulo: Panel Admin (Filament)
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Panel de administración completo en `/admin` con CRUD de todos los modelos, dashboard con widgets y navegación organizada por grupos.
 
@@ -112,9 +112,9 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | Campo | Tipo | Obligatorio | Notas |
 |-------|------|-------------|-------|
 | `name` | TextInput | Sí | Máx. 255 caracteres |
-| `email` | TextInput (email) | Sí | Único (ignora el propio registro en edición) |
+| `email` | TextInput (email) | Sí | Único insensible a mayúsculas (`mb_strtolower(trim(...))`, ignora el propio registro en edición) |
 | `password` | TextInput (password) | Solo en creación | Min. 8 chars, no se guarda si está vacío en edición |
-| `role` | Select | Sí | Opciones del enum `Role` (`superadmin` solo disponible para otro `superadmin`) |
+| `role` | Select | Sí | Opciones del enum `Role` (`admin` y `superadmin` solo disponibles para un `superadmin`) |
 | `avatar` | `ImageCropField::make4x3` | No | Imagen con recorte 4:3, directorio `avatars/` |
 | `is_active` | Toggle | No | Por defecto: `true` |
 
@@ -128,8 +128,8 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 **Acciones**: EditAction, DeleteAction, RestoreAction, ForceDeleteAction
 
 **Particularidades**:
-- Un `admin` no puede asignar el rol `superadmin` ni editar/restaurar cuentas `superadmin` (`UserPolicy`)
-- Solo un `superadmin` puede eliminar usuarios y nunca puede eliminarse a sí mismo (`$user->id !== $model->id`)
+- En `UserResource::getEloquentQuery()`, un `admin` solo visualiza cuentas con rol `user` (no puede ver, editar, eliminar ni restaurar a otros `admin` ni `superadmin`)
+- Solo un `superadmin` puede gestionar cuentas `admin`/`superadmin`, y ningún usuario puede eliminarse a sí mismo (`$user->id !== $model->id`)
 
 ---
 
@@ -141,33 +141,36 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Columna | Tipo | Formato |
 |---------|------|---------|
-| `slug` | TextColumn | Texto, buscable, ordenable |
-| `title` | TextColumn | Texto del idioma activo, buscable |
-| `status` | TextColumn | Badge con color según estado (draft=gris, published=verde) |
+| `slug` | TextColumn | Texto, buscable, ordenable (toggleable oculto por defecto) |
+| `title` | TextColumn | Texto del idioma activo, buscable, `wrap()` + tooltip |
+| `user.name` | TextColumn | Autor, ordenable, toggleable |
+| `categories.name` | TextColumn | Etiquetas de categorías asociadas |
+| `status` | TextColumn | Badge con color según `ContentStatus` (`draft` = warning, `published` = success) |
+| `is_active` | IconColumn | Booleano |
 | `featured` | IconColumn | Booleano |
 | `published_at` | TextColumn | Fecha `d/m/Y`, ordenable |
 
-**Campos del formulario** (con tabs de idioma):
+**Campos del formulario** (usando `ImageCropField` y `ContentFormComponents`):
 
-| Campo | Tipo | Obligatorio | Idiomas |
-|-------|------|-------------|---------|
+| Campo | Tipo | Obligatorio | Idiomas / Notas |
+|-------|------|-------------|-----------------|
+| `image` | `ImageCropField::make16x9` | No | Imagen 16:9 con editor, directorio `posts/` |
 | `title` | TextInput | Sí (ES) | ES, EN |
-| `content` | RichEditor | No | ES, EN |
+| `content` | RichEditor | No | ES, EN (saneado al guardar vía `SanitizesHtmlContent`) |
 | `excerpt` | Textarea | No | ES, EN |
-| `seo_title` | TextInput | No | ES, EN |
-| `seo_description` | Textarea | No | ES, EN |
-| `seo_keywords` | TextInput | No | ES, EN |
-| `slug` | TextInput | No | Único (auto-generado desde título si vacío) |
-| `image` | FileUpload | No | Imagen, máx. 2MB, directorio `posts/` |
-| `status` | Select | No | Opciones: draft, published |
-| `featured` | Toggle | No | Por defecto: false |
-| `is_active` | Toggle | No | Por defecto: true |
-| `categories` | Select múltiple | No | Relación con Category (many-to-many) |
-| `published_at` | DateTimePicker | No | Fecha/hora de publicación |
+| `seo_title` | TextInput | No | ES, EN (sección SEO colapsable) |
+| `seo_description` | Textarea | No | ES, EN (sección SEO colapsable) |
+| `seo_keywords` | TextInput | No | ES, EN (sección SEO colapsable) |
+| `slug` | TextInput | No | Único, normalizado con `Str::slug()` (auto-generado desde título si vacío) |
+| `status` | Select | Sí | Opciones del enum `ContentStatus` (`draft`, `published`) |
+| `categories` | Select múltiple | No | Relación many-to-many con Category y creación rápida segura (`createOptionForm`) |
+| `is_active` | Toggle | No | Por defecto: `true` |
+| `featured` | Toggle | No | Por defecto: `false` |
+| `published_at` | DateTimePicker | No | Fecha/hora de publicación (fechas futuras se ocultan en público) |
 
 **Búsqueda**: `slug`, `title`
 
-**Acciones**: EditAction (fila)
+**Acciones**: EditAction, DeleteAction, RestoreAction, ForceDeleteAction (y acciones masivas con autorización por registro)
 
 **Particularidades**:
 - Tabs de traducción: pestaña "Español" y pestaña "English"
@@ -184,36 +187,40 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Columna | Tipo | Formato |
 |---------|------|---------|
-| `slug` | TextColumn | Texto, buscable, ordenable |
-| `title` | TextColumn | Texto del idioma activo, buscable |
-| `status` | TextColumn | Badge con color |
-| `featured` | IconColumn | Booleano |
+| `slug` | TextColumn | Texto, buscable, ordenable (toggleable oculto por defecto) |
+| `title` | TextColumn | Texto del idioma activo, buscable, `wrap()` + tooltip |
+| `user.name` | TextColumn | Autor, ordenable, toggleable |
+| `categories.name` | TextColumn | Etiquetas de categorías asociadas |
+| `status` | TextColumn | Badge con color (`ContentStatus`) |
+| `is_active` | IconColumn | Booleano |
+| `featured` | IconColumn | Booleano (las páginas dinámicas destacadas aparecen en el footer) |
 | `published_at` | TextColumn | Fecha `d/m/Y`, ordenable |
 
-**Campos del formulario** (con tabs de idioma):
+**Campos del formulario** (usando `ImageCropField` y `ContentFormComponents`):
 
-| Campo | Tipo | Obligatorio | Idiomas |
-|-------|------|-------------|---------|
+| Campo | Tipo | Obligatorio | Idiomas / Notas |
+|-------|------|-------------|-----------------|
+| `image` | `ImageCropField::make16x9` | No | Imagen 16:9 con editor, directorio `pages/` |
 | `title` | TextInput | Sí (ES) | ES, EN |
-| `content` | RichEditor | No | ES, EN |
+| `content` | RichEditor | No | ES, EN (saneado vía `SanitizesHtmlContent`) |
 | `excerpt` | Textarea | No | ES, EN |
-| `seo_title` | TextInput | No | ES, EN |
-| `seo_description` | Textarea | No | ES, EN |
-| `seo_keywords` | TextInput | No | ES, EN |
-| `slug` | TextInput | No | Único |
-| `image` | FileUpload | No | Imagen, máx. 2MB, directorio `pages/` |
-| `status` | Select | No | draft/published |
-| `featured` | Toggle | No | Por defecto: false |
-| `is_active` | Toggle | No | Por defecto: true |
-| `categories` | Select múltiple | No | Relación many-to-many con Category |
+| `seo_title` | TextInput | No | ES, EN (sección SEO colapsable) |
+| `seo_description` | Textarea | No | ES, EN (sección SEO colapsable) |
+| `seo_keywords` | TextInput | No | ES, EN (sección SEO colapsable) |
+| `slug` | TextInput | No | Único, normalizado con `Str::slug()` |
+| `status` | Select | Sí | `ContentStatus` (`draft` / `published`) |
+| `categories` | Select múltiple | No | Relación many-to-many con Category y creación rápida segura |
+| `is_active` | Toggle | No | Por defecto: `true` |
+| `featured` | Toggle | No | Por defecto: `false` |
 | `published_at` | DateTimePicker | No | Fecha de publicación |
 
 **Filtros**:
-- `status` — SelectFilter con opciones del enum ContentStatus
+- `status` — SelectFilter con opciones del enum `ContentStatus`
+- `TrashedFilter` — Papelera
 
 **Búsqueda**: `slug`, `title`
 
-**Acciones**: EditAction (fila)
+**Acciones**: EditAction, DeleteAction, RestoreAction, ForceDeleteAction
 
 **Particularidades**:
 - `user_id` se auto-asigna vía trait `BelongsToUser`
@@ -235,18 +242,18 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 **Campos del formulario** (con tabs de idioma):
 
-| Campo | Tipo | Obligatorio | Idiomas |
-|-------|------|-------------|---------|
+| Campo | Tipo | Obligatorio | Idiomas / Notas |
+|-------|------|-------------|-----------------|
+| `image` | `ImageCropField::make16x9` | No | Imagen 16:9 con editor, directorio `categories/` |
 | `name` | TextInput | Sí (ES) | ES, EN |
 | `description` | Textarea | No | ES, EN |
 | `slug` | TextInput | No | Único |
-| `image` | FileUpload | No | Imagen, máx. 2MB, directorio `categories/` |
-| `is_active` | Toggle | No | Por defecto: true |
-| `order` | TextInput (numérico) | No | Por defecto: 0 |
+| `is_active` | Toggle | No | Por defecto: `true` |
+| `order` | TextInput (numérico) | No | `minValue(0)`, `maxValue(2147483647)`, por defecto `0` |
 
-**Búsqueda**: `name`
+**Búsqueda**: `slug`, `name`
 
-**Acciones**: EditAction (fila)
+**Acciones**: EditAction, DeleteAction, RestoreAction, ForceDeleteAction
 
 ---
 
@@ -258,7 +265,7 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Columna | Tipo | Formato |
 |---------|------|---------|
-| `image` | ImageColumn | Miniatura 40px de alto |
+| `image` | ImageColumn | Miniatura |
 | `title` | TextColumn | Texto del idioma activo |
 | `zone` | TextColumn | Texto, ordenable |
 | `order` | TextColumn | Numérico, ordenable |
@@ -268,18 +275,18 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Campo | Tipo | Obligatorio | Notas |
 |-------|------|-------------|-------|
+| `image` | `ImageCropField::make16x9` | **Sí** | Imagen horizontal 16:9 con editor, directorio `slides/` |
+| `image_vertical` | `ImageCropField::make8x12` | No | Imagen vertical 8:12 con editor, directorio `slides/` |
 | `title` | TextInput | No | ES, EN (traducible) |
 | `content` | Textarea | No | ES, EN (traducible) |
-| `image` | FileUpload | **Sí** | Imagen horizontal 16:9, máx. 2MB, con editor de imagen |
-| `image_vertical` | FileUpload | No | Imagen vertical 8:12, máx. 2MB, con editor de imagen |
 | `url` | TextInput (URL) | No | Enlace del slide |
-| `zone` | TextInput | **Sí** | Nombre de zona (home, about, services, etc.) |
-| `order` | TextInput (numérico) | No | Por defecto: 0 |
-| `is_active` | Toggle | No | Por defecto: true |
+| `zone` | TextInput | **Sí** | Nombre de zona (`home`, `about`, `services`, etc.) con `datalist()` |
+| `order` | TextInput (numérico) | No | `minValue(0)`, `maxValue(2147483647)`, por defecto `0` |
+| `is_active` | Toggle | No | Por defecto: `true` |
 
 **Ordenación por defecto**: por `zone`
 
-**Acciones**: EditAction (fila)
+**Acciones**: EditAction, DeleteAction, RestoreAction, ForceDeleteAction
 
 ---
 
@@ -300,17 +307,17 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Campo | Tipo | Obligatorio | Notas |
 |-------|------|-------------|-------|
+| `image` | `ImageCropField::make16x9` | No | Imagen 16:9 con editor, directorio `sections/` |
 | `title` | TextInput | No | ES, EN (traducible) |
 | `description` | Textarea | No | ES, EN (traducible) |
-| `content` | RichEditor | No | ES, EN (traducible, permite HTML) |
+| `content` | RichEditor | No | ES, EN (traducible, saneado vía `SanitizesHtmlContent`) |
 | `slug` | TextInput | No | Único |
-| `zone` | TextInput | **Sí** | Nombre de zona (home, about, contact, privacy, cookies, etc.) |
-| `image` | FileUpload | No | Imagen, máx. 2MB, directorio `sections/` |
-| `order` | TextInput (numérico) | No | Por defecto: 0 |
+| `zone` | TextInput | **Sí** | Nombre de zona (`home`, `about`, `contact`, `privacy`, `cookies`, etc.) |
+| `order` | TextInput (numérico) | No | `minValue(0)`, `maxValue(2147483647)`, por defecto `0` |
 
 **Ordenación por defecto**: por `zone`
 
-**Acciones**: EditAction (fila)
+**Acciones**: EditAction, DeleteAction, RestoreAction, ForceDeleteAction
 
 ---
 
@@ -324,28 +331,28 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 |---------|------|---------|
 | `key` | TextColumn | Texto, buscable, ordenable |
 | `display_name` | TextColumn | Texto |
-| `value` | TextColumn | Texto (truncado 50 chars) |
-| `group` | TextColumn | Texto, ordenable |
+| `value` | TextColumn | Texto (truncado) |
+| `group` | TextColumn | Texto, ordenable (filtrable vía `SelectFilter::make('group')`) |
 
 **Campos del formulario**:
 
 | Campo | Tipo | Obligatorio | Notas |
 |-------|------|-------------|-------|
-| `key` | TextInput | **Sí** | Único (la clave del setting) |
+| `key` | TextInput | **Sí** | Único; deshabilitado en edición para `PROTECTED_KEYS` (`site_title`, `site_description`, `contact_email`) |
 | `display_name` | TextInput | **Sí** | Nombre descriptivo para mostrar en el panel |
-| `value` | Textarea | No | Valor actual del setting |
+| `type` | Select | Sí | Enum `SettingType`: `text`, `textarea`, `image`, `number`, `boolean`, `json` |
+| `value` | Dinámico según `type` | No | TextInput, Textarea, FileUpload (imagen), Toggle (booleano) |
 | `details` | Textarea | No | Descripción o ayuda sobre el uso del setting |
-| `type` | Select | No | text, textarea, image, number |
-| `order` | TextInput (numérico) | No | Por defecto: 0 |
-| `group` | TextInput | No | Agrupación (general, contact, social, seo) |
+| `order` | TextInput (numérico) | No | `minValue(0)`, `maxValue(2147483647)`, por defecto `0` |
+| `group` | TextInput | No | Agrupación (`general`, `contact`, `social`, `seo`) |
 
-**Ordenación por defecto**: por `group`
+**Ordenación por defecto**: por `order` ascendente (`defaultSort('order', 'asc')`)
 
-**Acciones**: EditAction (fila)
+**Acciones**: EditAction, DeleteAction (oculto en tabla y en `EditSetting` para claves de `PROTECTED_KEYS`)
 
 **Particularidades**:
 - El valor se accede en código vía `setting('key', 'default')` o `app(SettingService::class)->get('key')`
-- Los settings se cachean automáticamente 1 hora
+- Los settings se cachean automáticamente 1 hora (`settings_all`) y se invalidan en los eventos `saved` y `deleted` del modelo `Setting`
 
 ---
 
@@ -392,4 +399,4 @@ Solo `superadmin` y `admin` con cuenta activa pueden acceder.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

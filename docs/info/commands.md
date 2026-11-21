@@ -1,6 +1,6 @@
 # Módulo: Comandos Artisan
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Catálogo y especificación técnica exhaustiva de los comandos Artisan personalizados de la plataforma.
 
@@ -39,7 +39,7 @@ php artisan project:install --force
 1. **Archivo `.env`**: Si no existe `.env`, copia `.env.example`.
 2. **Dependencias PHP**: Ejecuta `composer install`.
 3. **Dependencias JS**: Ejecuta `pnpm install`.
-4. **Clave de aplicación**: Ejecuta `php artisan key:generate`.
+4. **Clave de aplicación**: Si `APP_KEY` está vacía, ejecuta `php artisan key:generate` (si ya existe una clave válida, la preserva sin sobrescribirla).
 5. **Enlace de storage**: Si no existe `public/storage`, ejecuta `php artisan storage:link`.
 6. **Migraciones**: Ejecuta `php artisan migrate` (con `--force` si se indicó).
 7. **Imágenes de muestra**: Copia `public/images/default/slides/*` a `storage/app/public/slides/`.
@@ -117,7 +117,10 @@ php artisan sitemap:generate
 
 ### Programación periódica (`routes/console.php`):
 ```php
-Schedule::command('sitemap:generate')->dailyAt('03:00');
+Schedule::command('sitemap:generate')->dailyAt('03:00')->withoutOverlapping();
+Schedule::command('llms:generate')->dailyAt('03:15')->withoutOverlapping();
+Schedule::command('model:prune')->dailyAt('03:30')->withoutOverlapping();
+Schedule::command('sanctum:prune-expired', ['--hours=24'])->dailyAt('04:00')->withoutOverlapping();
 ```
 
 ---
@@ -150,4 +153,4 @@ php artisan manual:generate-pdf
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-21

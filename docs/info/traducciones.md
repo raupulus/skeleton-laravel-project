@@ -1,6 +1,6 @@
 # Módulo: Traducciones (i18n)
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Sistema de internacionalización bilingüe (español/inglés) para textos de la interfaz y contenido de modelos, con cambio de idioma persistido en sesión.
 
@@ -35,7 +35,7 @@ La plataforma soporta dos idiomas: español (por defecto) e inglés. Hay dos mec
 | Middleware | `app/Http/Middleware/SetLocale.php` |
 | Controlador cambio idioma | `app/Http/Controllers/Web/LanguageController.php` |
 | Componente selector | `resources/views/components/language-switcher.blade.php` |
-| Config de idiomas | `config/locales.php` |
+| Config de idiomas | `config/locales.php` (`available`, `default`, `og_locales`) |
 
 ---
 
@@ -53,7 +53,7 @@ Los archivos de idioma se encuentran en:
 | Archivo | Español (ES) | Inglés (EN) | Propósito |
 |---------|:---:|:---:|-----------|
 | `messages.php` | ✅ `lang/es/messages.php` | ✅ `lang/en/messages.php` | Textos generales del frontend, emails y SEO |
-| `filament.php` | ✅ `lang/es/filament.php` | ✅ `lang/en/filament.php` | Labels de Enums (`Role`, `ContentStatus`, `EmailStatus`) y panel Filament |
+| `filament.php` | ✅ `lang/es/filament.php` | ✅ `lang/en/filament.php` | Labels de Enums (`Role`, `ContentStatus`, `EmailStatus`, `SettingType`, `TokenAbility`) y paneles Filament |
 | `auth.php` | ✅ `lang/es/auth.php` | ✅ `lang/en/auth.php` | Mensajes de autenticación y throttle |
 | `validation.php` | ✅ `lang/es/validation.php` | ✅ `lang/en/validation.php` | Mensajes y atributos de validación de formularios |
 | `pagination.php` | ✅ `lang/es/pagination.php` | ✅ `lang/en/pagination.php` | Paginación |
@@ -94,7 +94,7 @@ $post->getTranslation('title', app()->getLocale()); // Idioma actual
 |--------|-----|--------|
 | GET | `/lang/{locale}` | `language.switch` |
 
-El `LanguageController` valida que el locale esté en `config('locales.available')`, lo guarda en sesión y redirige a la página anterior.
+El `LanguageController` valida que el locale esté en `config('locales.available')`, lo guarda en sesión y redirige de forma segura inspeccionando la cabecera `Referer` (bloquea Open Redirect y esquemas peligrosos como `javascript:`, con respaldo a `route('home')`).
 
 ### Componente Blade
 
@@ -133,4 +133,4 @@ Tabs::make('Traducciones')->tabs([
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-21

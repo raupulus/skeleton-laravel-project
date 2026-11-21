@@ -1,6 +1,6 @@
 # AGENTS.md — Guía completa del proyecto para agentes de IA
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 Este archivo proporciona el contexto y las directrices obligatorias del proyecto para que los agentes de IA
 puedan trabajar de forma autónoma, consistente y precisa. Léelo completamente antes de realizar cualquier modificación.
@@ -17,16 +17,18 @@ puedan trabajar de forma autónoma, consistente y precisa. Léelo completamente 
 
 - **PHP 8.5** — Tipado estricto en parámetros y retornos, backed enums, readonly properties, typed properties.
 - **Laravel 13** — Framework principal.
-- **Base de datos — PostgreSQL 18+** — **OBLIGATORIO**: La base de datos que se usará es SIEMPRE PostgreSQL 18 o superior (`DB_CONNECTION=pgsql`). No utilizar MySQL ni SQLite salvo en tests en memoria si aplica.
-- **Filament 5** — Panel admin (`/admin`) y panel de usuario (`/panel`). Completamente traducido al español.
-- **Tailwind CSS 4** — Motor de estilos CSS utilitarios configurado con `@theme` en `resources/css/app.css`.
-- **Alpine.js 3** — Interactividad reactiva ligera y modales.
+- **Base de datos — PostgreSQL 18+** — **OBLIGATORIO**: La base de datos que se usará es SIEMPRE PostgreSQL 18 o superior (`DB_CONNECTION=pgsql`), incluida la suite automatizada de tests (`DB_DATABASE=skeleton_laravel_testing` en `phpunit.xml`). No utilizar MySQL ni SQLite.
+- **Filament 5** — Panel admin (`/admin`) y panel de usuario (`/panel`) con tema compilado Vite (`resources/css/filament/admin/theme.css`). Completamente traducido al español.
+- **Tailwind CSS 4** — Motor de estilos CSS utilitarios configurado con `@theme` y fuente `@fontsource/figtree` autoalojada en `resources/css/app.css`.
+- **Alpine.js 3** — Interactividad reactiva ligera, carrusel y modales.
 - **Vue 3** — Preparado en el frontend para componentes enriquecidos (no requerido en producción aún).
-- **pnpm + Vite 8** — Gestor de paquetes frontend y bundler de assets (`pnpm install`, `pnpm run build`).
-- **Laravel Sanctum** — Autenticación API mediante Bearer tokens personales.
-- **spatie/laravel-translatable** — Gestión de traducciones en campos de modelos Eloquent.
-- **spatie/laravel-sitemap** — Generación automatizada de sitemaps XML.
-- **knuckleswtf/scribe** — Documentación de la API REST accesible en `/docs`.
+- **pnpm 11 + Vite 8** — Gestor de paquetes frontend (`packageManager: pnpm@11.7.0`) y bundler de assets (`pnpm install`, `pnpm run build`).
+- **Laravel Sanctum 4** — Autenticación API mediante Bearer tokens personales y alcances (`TokenAbility`).
+- **spatie/laravel-translatable 6** — Gestión de traducciones en campos JSON de modelos Eloquent.
+- **spatie/laravel-sitemap 8** — Generación atómica automatizada de sitemaps XML.
+- **knuckleswtf/scribe 5** — Documentación interactiva y OpenAPI de la API REST accesible en `/docs`.
+- **intervention/image 4 & symfony/html-sanitizer 8** — Procesamiento seguro de imágenes en servidor (WebP, miniaturas, borrado EXIF/GPS) y saneamiento HTML.
+- **Larastan 3 & Laravel Pint** — Análisis estático PHPStan (`composer run analyse`) y formateo PSR-12 (`composer run check`).
 
 ---
 
@@ -35,10 +37,10 @@ puedan trabajar de forma autónoma, consistente y precisa. Léelo completamente 
 Los siguientes directorios y archivos están estrictamente excluidos del repositorio git y **NUNCA** deben añadirse al control de versiones:
 - `node_modules/`, `vendor/`, `template/` (y `/template`).
 - Entornos y secretos: `.env`, `.env.backup`, `.env.production` (solo se versionan `.env.example` y `.env.example.production`, sin contraseñas ni datos privados).
-- Carpetas internas y de agentes: `.junie/`, `docs/planning/`, `pnpm-store/`, `docs/auditorias/`.
+- Carpetas internas y de agentes: `.junie/`, `/skills/`, `docs/planning/`, `pnpm-store/`, `docs/auditorias/`, `.docker/`.
 - IDEs y editores: `.idea/`, `.vscode/`, `*.sublime-*`, `.DS_Store`, `Thumbs.db`.
 - Logs y cachés: `/storage/logs/*.log`, `bootstrap/cache/*.php`, `storage/framework/cache/`.
-- Artefactos generados: `public/build/`, `public/sitemap.xml`, `public/docs/api/`, `.scribe/endpoints.cache/`.
+- Artefactos generados: `public/build/`, `public/sitemap.xml`, `public/docs/api/`, `.scribe/endpoints.cache/`, `storage/app/private/scribe/`.
 
 ### ⚠️ Política de commits — OBLIGATORIO
 - **Commits atómicos o agrupados por funcionalidad**: cada commit debe agrupar únicamente cambios relacionados que compartan un mismo contexto (una funcionalidad, un fix, una refactorización, una actualización de dependencias, la documentación de un módulo...). Se cierra el commit de un contexto **antes** de pasar al siguiente.
@@ -138,8 +140,8 @@ Consulte la especificación completa en [COMPONENTS.md](docs/info/COMPONENTS.md)
 > - Botones: `<x-primary-button>`, `<x-secondary-button>`, `<x-danger-button>`
 > - Formulario: `<x-text-input>`, `<x-input-label>`, `<x-input-error>`, `<x-recaptcha-script>`
 > - Mensajes: `<x-flash-messages>`, `<x-auth-session-status>`
-> - Navegación: `<x-nav-link>`, `<x-responsive-nav-link>`, `<x-dropdown>`, `<x-modal>`, `<x-language-switcher>`
-> - Contenido: `<x-post-card>`, `<x-section-block>`, `<x-slide-carousel>`, `<x-pagination>`
+> - Navegación: `<x-nav-link>`, `<x-responsive-nav-link>`, `<x-dropdown>`, `<x-dropdown-link>`, `<x-modal>`, `<x-language-switcher>`, `<x-breadcrumbs>`
+> - Contenido y estructura: `<x-post-card>`, `<x-section-block>`, `<x-slide-carousel>`, `<x-pagination>`, `<x-content-blocks>`, `<x-static-page-layout>`, `<x-error-page>`, `<x-application-logo>`
 
 ---
 
@@ -149,11 +151,11 @@ Consulte la especificación detallada en [commands.md](docs/info/commands.md).
 
 | Comando | Función Principal |
 |---------|-------------------|
-| `php artisan project:install {--force}` | Instalación guiada o desatendida del entorno, migraciones, seeders y assets |
-| `php artisan project:clear {--force}` | Limpieza profunda de cachés, reinicio de colas, rotación segura de `APP_KEY` y `composer dump-autoload` |
-| `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (para clientes y desarrollo) |
-| `php artisan sitemap:generate` | Generación de `public/sitemap.xml` con alternates hreflang para todas las rutas públicas |
-| `php artisan llms:generate` | Generación de `public/llms.txt` siguiendo la especificación oficial de llmstxt.org |
+| `php artisan project:install {--force}` | Instalación guiada o desatendida del entorno, migraciones, seeders y assets preservando `APP_KEY` existente |
+| `php artisan project:clear {--force} {--key}` | Limpieza profunda de cachés, reinicio de colas, rotación segura opcional de `APP_KEY` (solo con `--key`) y `composer dump-autoload` |
+| `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
+| `php artisan sitemap:generate` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
+| `php artisan llms:generate {--path=}` | Generación atómica de `public/llms.txt` siguiendo la especificación oficial de `llmstxt.org` |
 | `php artisan manual:generate-pdf` | Compilación de los manuales Markdown a PDFs corporativos |
 
 ---
@@ -246,13 +248,15 @@ skeleton-laravel-project/
 │   │   │   ├── Pages/            # ClearCache, RegenerateSitemap, RegenerateLlmsTxt, ViewLogs
 │   │   │   ├── Resources/        # User, Post, Page, Category, Slide, Section, Setting, SentEmail
 │   │   │   └── Widgets/          # StatsOverviewWidget, PostsChartWidget, LatestEmailsWidget, LogDownloadWidget
+│   │   ├── Auth/                 # Login personalizado Filament (con normalización de email y reCAPTCHA)
 │   │   ├── Components/           # ImageCropField, ContentFormComponents
 │   │   └── Panel/                # Panel Usuario (/panel): EditProfile, ApiTokens, WelcomeWidget
 │   ├── Helpers/                  # helpers.php (setting, media_url, media_thumb_url, storage_image, format_date)
 │   ├── Http/
-│   │   ├── Controllers/          # Controladores Web (incl. RobotsController), Auth y API v1
-│   │   ├── Middleware/           # SetLocale, SecurityHeaders
-│   │   └── Requests/             # FormRequests Web, Auth y Api/V1
+│   │   ├── Controllers/          # Controladores Web (incl. RobotsController), Auth y API v1 (BaseApiController)
+│   │   ├── Middleware/           # SetLocale, SecurityHeaders, EnsureUserIsActive
+│   │   ├── Requests/             # FormRequests Web, Auth, Api/V1 y Concerns/NormalizesEmailInput
+│   │   └── Resources/            # CategoryResource, PageResource, PostResource, TokenResource, UserResource
 │   ├── Jobs/                     # SendTrackedEmailJob
 │   ├── Mail/                     # ContactMail, WelcomeMail, GenericMail
 │   ├── Models/                   # User, Post, Page, Category, Slide, Section, Setting, SentEmail
@@ -262,7 +266,8 @@ skeleton-laravel-project/
 │   ├── Rules/                    # Reglas de validación personalizadas (Recaptcha)
 │   ├── Services/                 # EmailService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, ManualPdfService, SeoService, SettingService, SitemapService
 │   ├── Support/                  # ApiResponse
-│   └── Traits/                   # HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
+│   ├── Traits/                   # HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
+│   └── View/Components/          # GuestLayout
 ├── bootstrap/                    # Arranque del framework y configuración de proveedores
 ├── config/                       # Archivos de configuración (app, database, locales, trustedproxy, services, scribe, etc.)
 ├── database/
@@ -305,7 +310,7 @@ skeleton-laravel-project/
 - `GET  /terms` (`terms`): Términos y condiciones de uso.
 - `GET  /robots.txt` (`robots`): Directivas dinámicas de rastreo y URL del sitemap adaptadas a `APP_URL`.
 - `GET  /lang/{locale}` (`language.switch`): Cambio de idioma activo en sesión.
-- `GET  /admin/logs/download/{filename}` (`admin.logs.download`): Descarga segura de archivo de log (solo admin activo).
+- `GET  /admin/logs/download/{filename}` (`admin.logs.download`): Descarga segura de archivo de log (`auth`, `throttle:20,1`, solo admin activo).
 - `GET  /up`: Health check nativo de Laravel.
 
 ### Rutas de Autenticación Web (`routes/auth.php`)
@@ -313,7 +318,7 @@ skeleton-laravel-project/
 - `POST /login`: Procesamiento de login (`throttle:10,1`, reCAPTCHA v3, requiere `is_active = true`).
 - `POST /logout` (`logout`): Cierre de sesión y revocación.
 - `GET  /register` (`register`): Pantalla de registro de usuario.
-- `POST /register`: Registro de nuevo usuario (`throttle:10,1`, reCAPTCHA v3).
+- `POST /register`: Registro de nuevo usuario (`throttle:10,1`, reCAPTCHA v3, aceptación RGPD obligatoria).
 - `GET  /forgot-password` (`password.request`): Solicitud de recuperación de contraseña.
 - `POST /forgot-password` (`password.email`): Envío del enlace de recuperación (`throttle:10,1`, reCAPTCHA v3).
 - `GET  /reset-password/{token}` (`password.reset`): Formulario de restablecimiento.
@@ -322,8 +327,8 @@ skeleton-laravel-project/
 - `GET  /verify-email/{id}/{hash}` (`verification.verify`): Confirmación de email firmado (`signed`, `throttle:6,1`).
 - `POST /email/verification-notification` (`verification.send`): Reenvío de confirmación (`throttle:6,1`).
 - `GET  /confirm-password` (`password.confirm`): Pantalla de confirmación de contraseña.
-- `POST /confirm-password`: Validación de contraseña actual.
-- `PUT  /password` (`password.update`): Actualización de contraseña autenticada.
+- `POST /confirm-password`: Validación de contraseña actual (`throttle:6,1`).
+- `PUT  /password` (`password.update`): Actualización de contraseña autenticada (`throttle:6,1`).
 
 ### Rutas Panel Admin Filament (`/admin`)
 - `GET  /admin` (`filament.admin.pages.dashboard`): Dashboard del administrador con estadísticas y widgets.
@@ -351,7 +356,7 @@ skeleton-laravel-project/
 - `GET  /panel/login`: Login de usuarios al panel.
 
 ### Rutas API REST (`/api/v1`)
-- **Públicas**:
+- **Públicas** (`throttle:60,1` en contenido; rate limit específico en auth):
   - `GET  /api/v1/posts` (`api.v1.posts.index`): Listado de posts publicados.
   - `GET  /api/v1/posts/{slug}` (`api.v1.posts.show`): Detalle de post.
   - `GET  /api/v1/pages` (`api.v1.pages.index`): Listado de páginas.
@@ -363,14 +368,14 @@ skeleton-laravel-project/
   - `POST /api/v1/auth/forgot-password` (`api.v1.auth.forgot-password`, `throttle:3,1`): Recuperación de password vía API.
   - `POST /api/v1/auth/reset-password` (`api.v1.auth.reset-password`, `throttle:5,1`): Restablecimiento de password vía API.
 - **Autenticadas (Bearer token, `auth:sanctum`)**:
-  - `GET    /api/v1/auth/user` (`api.v1.auth.user`): Datos del usuario autenticado.
-  - `POST   /api/v1/auth/logout` (`api.v1.auth.logout`): Revocación del token activo.
-  - `GET    /api/v1/user/tokens` (`api.v1.tokens.index`): Listado de tokens propios.
-  - `POST   /api/v1/user/tokens` (`api.v1.tokens.store`): Generación de nuevo token API.
-  - `DELETE /api/v1/user/tokens/{tokenId}` (`api.v1.tokens.destroy`): Eliminación de token.
+  - `GET    /api/v1/auth/user` (`api.v1.auth.user`, `ability:session,profile:read`, `throttle:60,1`): Datos del usuario autenticado.
+  - `POST   /api/v1/auth/logout` (`api.v1.auth.logout`, `throttle:60,1`): Revocación del token activo.
+  - `GET    /api/v1/user/tokens` (`api.v1.tokens.index`, `ability:session`, `throttle:20,1`): Listado de tokens propios.
+  - `POST   /api/v1/user/tokens` (`api.v1.tokens.store`, `ability:session`, `throttle:20,1`): Generación de nuevo token API.
+  - `DELETE /api/v1/user/tokens/{tokenId}` (`api.v1.tokens.destroy`, `ability:session`, `throttle:20,1`): Eliminación de token (`204 No Content`).
 - **Documentación API**:
-  - `GET  /docs`: Documentación interactiva de la API (Scribe).
+  - `GET  /docs`: Documentación interactiva de la API (Scribe, `throttle:60,1`).
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

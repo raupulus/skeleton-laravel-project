@@ -1,6 +1,6 @@
 # Módulo: Slides
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Carruseles de imágenes agrupados por zona, con texto traducible (es/en), editor de recorte integrado y soporte para imágenes horizontales (16:9) y verticales (8:12).
 
@@ -12,7 +12,7 @@ El módulo de slides gestiona los carruseles visuales que se muestran en las dis
 
 Los slides se agrupan por zonas (ej: `home`, `about`, `services`), de modo que cada página del frontend puede tener su propio carrusel independiente. Cada slide incluye una imagen principal obligatoria en formato 16:9 (con editor de recorte integrado en Filament), una imagen vertical opcional en formato 8:12 para versiones responsive/móvil, título y contenido traducibles (español e inglés), una URL de enlace opcional, y controles de orden y visibilidad.
 
-En el frontend, el componente Blade `<x-slide-carousel zone="home" />` renderiza el carrusel de la zona indicada usando Alpine.js para la navegación entre slides. El componente carga automáticamente solo los slides activos de la zona solicitada, ordenados según el campo `order`.
+En el frontend, el componente Blade `<x-slide-carousel zone="home" :slides="$slides" />` renderiza el carrusel de la zona indicada usando Alpine.js (con gestos táctiles, botón de pausa y `prefers-reduced-motion`). Si recibe `:slides` precargados desde caché (como en `HomeController`), evita consultas adicionales; si se omite `:slides`, carga automáticamente `Slide::forZone($zone)->get()`.
 
 ---
 
@@ -50,7 +50,7 @@ Los slides alimentan los carruseles visuales del frontend. Se agrupan por `zone`
 | `is_active` | boolean | — | Visibilidad en el frontend. Activo por defecto |
 | `deleted_at` | datetime (nullable) | — | Soft delete |
 
-**Accessor disponible**: `$slide->image_url` (`getImageUrlAttribute()`) devuelve la URL pública de la imagen principal vía `Storage::disk('public')->url($this->image)` o `null` si no tiene imagen.
+**Accessors disponibles**: `$slide->image_url` (`imageUrl()`) y `$slide->image_vertical_url` (`imageVerticalUrl()`) resuelven las URLs públicas mediante `media_url()` o `null` si no tienen imagen.
 
 ---
 
@@ -65,6 +65,7 @@ Los slides alimentan los carruseles visuales del frontend. Se agrupan por `zone`
 ## Traits
 
 - `HasTranslations` — Campos traducibles (spatie/laravel-translatable)
+- `CleansUpStorageFiles` — Limpieza física de `image`, `image_vertical` y miniaturas tras reemplazo o `forceDelete`
 - `SoftDeletes` — Borrado lógico
 - `HasFactory` — Factory para tests
 
@@ -72,7 +73,7 @@ Los slides alimentan los carruseles visuales del frontend. Se agrupan por `zone`
 
 ## Uso en el frontend
 
-El componente Blade `<x-slide-carousel zone="home" />` renderiza el carrusel de la zona indicada usando Alpine.js para la navegación. Carga los slides activos de la zona, ordenados por `order`.
+El componente Blade `<x-slide-carousel zone="home" :slides="$slides" />` renderiza el carrusel de la zona indicada usando Alpine.js. En `HomeController`, los slides de `home` se almacenan en caché como filas escalares (compatibles con `serializable_classes = false`) y se hidratan mediante `Slide::hydrate()`.
 
 ---
 
@@ -86,13 +87,13 @@ El componente Blade `<x-slide-carousel zone="home" />` renderiza el carrusel de 
   3. **Tabs de traducción** (título y contenido en ES/EN)
   4. **URL** — enlace de destino al hacer clic
   5. **Zona** — TextInput con `datalist()` que sugiere zonas existentes y permite crear nuevas
-  6. **Orden** — numérico, por defecto 0
+  6. **Orden** — numérico (`minValue(0)`, `maxValue(2147483647)`), por defecto 0
   7. **Activo** — toggle
 - **Listado**: imagen (miniatura), título, zona, orden, activo. Ordenado por zona por defecto.
 - **Filtros**: Zona (select dinámico), Activo (ternario), Papelera (TrashedFilter)
 - **Acciones**: Editar, Eliminar, Restaurar, Eliminar permanentemente
 - **Cropper**: Usa `imageAspectRatio()` + `automaticallyCropImagesToAspectRatio()` de Filament 5 para forzar las proporciones
-- **Invalidación de caché**: Al guardar/eliminar un slide, se invalida la caché `slides_{zone}_ids`
+- **Invalidación de caché**: Al guardar, eliminar o restaurar un slide, se invalidan `slides_{zone}` y `slides_{zone}_ids` tanto de la zona actual como de la zona original si cambió
 
 ---
 
@@ -106,4 +107,4 @@ las copia automáticamente en `storage/app/public/slides/` para que el carrusel 
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-21

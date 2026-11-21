@@ -1,9 +1,31 @@
-# Skeleton Laravel Project
+<p align="center">
+  <img src="public/images/logos/logo.svg" alt="Skeleton Laravel Project" width="680">
+</p>
 
-*Última actualización: 2026-11-01*
+<h1 align="center">Skeleton Laravel Project</h1>
 
-Plantilla base profesional para aplicaciones Laravel con arquitectura modular, robusta y lista para producción.
-Incluye autenticación web y API, panel de administración Filament, sistema de contenidos bilingüe (posts, páginas, slides, secciones), configuraciones dinámicas, registro de auditoría de emails, SEO automatizado, Docker y suite de tests.
+<p align="center">
+  Plantilla base profesional para aplicaciones Laravel con arquitectura modular, robusta y lista para producción.
+</p>
+
+<p align="center">
+  <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.5-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.5"></a>
+  <a href="https://laravel.com/"><img src="https://img.shields.io/badge/Laravel-13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13"></a>
+  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-18+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 18+"></a>
+  <a href="https://filamentphp.com/"><img src="https://img.shields.io/badge/Filament-5.x-FDAE4B?style=for-the-badge&logo=laravel&logoColor=111827" alt="Filament 5"></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-4.x-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4"></a>
+  <a href="https://alpinejs.dev/"><img src="https://img.shields.io/badge/Alpine.js-3.x-8BC0D0?style=for-the-badge&logo=alpinedotjs&logoColor=111827" alt="Alpine.js 3"></a>
+  <a href="https://vuejs.org/"><img src="https://img.shields.io/badge/Vue-3.x-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue 3"></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-8.x-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8"></a>
+  <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-11.x-F69220?style=for-the-badge&logo=pnpm&logoColor=white" alt="pnpm 11"></a>
+  <a href="https://laravel.com/docs/sanctum"><img src="https://img.shields.io/badge/Sanctum-4.x-0EA5E9?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Sanctum 4"></a>
+  <a href="https://phpstan.org/"><img src="https://img.shields.io/badge/Larastan-3.x-2563EB?style=for-the-badge&logo=php&logoColor=white" alt="Larastan / PHPStan"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-10B981?style=for-the-badge" alt="Licencia MIT"></a>
+</p>
+
+*Última actualización: 2026-11-21*
+
+Incluye autenticación web y API REST estandarizada, paneles Filament (`/admin` y `/panel`), sistema de contenidos bilingüe ES/EN (posts, páginas, categorías, slides, secciones), configuraciones dinámicas, registro de auditoría de emails, SEO técnico automatizado (`sitemap.xml`, `robots.txt` dinámico, `llms.txt`), Docker Compose completo y suite de tests sobre PostgreSQL 18.
 
 ---
 
@@ -13,16 +35,20 @@ Incluye autenticación web y API, panel de administración Filament, sistema de 
 |-----------|---------|--------------------------|
 | **PHP** | 8.5 | Lenguaje base con tipado estricto, backed enums y readonly properties |
 | **Laravel** | 13.x | Framework principal |
-| **PostgreSQL** | 18+ | **Motor de base de datos obligatorio** (`DB_CONNECTION=pgsql`) |
-| **Filament** | 5.x | Panel de administración (`/admin`) y panel de usuario (`/panel`) |
-| **Tailwind CSS** | 4.x | Estilos frontend utilitarios configurados con `@theme` |
-| **Alpine.js** | 3.x | Interactividad ligera, dropdowns y modales |
+| **PostgreSQL** | 18+ | **Motor de base de datos obligatorio** (`DB_CONNECTION=pgsql`, incluidos tests) |
+| **Filament** | 5.x | Panel de administración (`/admin`) y panel de usuario (`/panel`) con tema Vite |
+| **Tailwind CSS** | 4.x | Estilos frontend utilitarios configurados con `@theme` y `@fontsource/figtree` autoalojada |
+| **Alpine.js** | 3.x | Interactividad ligera, carrusel accesible, dropdowns y modales |
 | **Vue 3** | 3.x | Preparado en el frontend para componentes enriquecidos |
-| **Vite + pnpm** | 8.x / 10.x | Bundler de assets y gestor de paquetes frontend |
-| **Laravel Sanctum** | 4.x | Autenticación API con Bearer tokens personales |
-| **spatie/laravel-translatable** | 6.x | Traducciones directas en campos de modelos |
-| **spatie/laravel-sitemap** | 8.x | Generación automática del sitemap XML multi-idioma |
-| **knuckleswtf/scribe** | 5.x | Documentación interactiva de la API REST (`/docs`) |
+| **Vite + pnpm** | 8.x / 11.x | Bundler de assets y gestor de paquetes frontend |
+| **Laravel Sanctum** | 4.x | Autenticación API con Bearer tokens personales y alcances (`TokenAbility`) |
+| **spatie/laravel-translatable** | 6.x | Traducciones directas en campos JSON de modelos Eloquent |
+| **spatie/laravel-sitemap** | 8.x | Generación atómica del sitemap XML multi-idioma |
+| **knuckleswtf/scribe** | 5.x | Documentación interactiva y OpenAPI de la API REST (`/docs`) |
+| **intervention/image** | 4.x | Procesamiento en servidor de imágenes, WebP, miniaturas y borrado EXIF/GPS |
+| **symfony/html-sanitizer** | 8.x | Saneamiento seguro de contenido HTML rico y bloques embebidos |
+| **barryvdh/laravel-dompdf** | 3.x | Generación de manuales corporativos en PDF (`manual:generate-pdf`) |
+| **Larastan + Pint + PHPUnit** | 3.x / 1.x / 12–13 | Análisis estático, formateo PSR-12 y tests automatizados (`composer check`) |
 
 ---
 
@@ -31,7 +57,7 @@ Incluye autenticación web y API, panel de administración Filament, sistema de 
 - **PHP 8.5** o superior con extensiones: `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `curl`, `gd` / `imagick`, `fileinfo`, `xml`, `intl`, `zip`.
 - **PostgreSQL 18** o superior instalado y corriendo localmente o mediante Docker.
 - **Composer 2.7+**
-- **Node.js 20.19+ / 22.12+** y **pnpm 10+**
+- **Node.js 20.19+ / 22.12+** y **pnpm 11+** (`packageManager: pnpm@11.7.0`)
 
 ---
 
@@ -61,7 +87,7 @@ php artisan project:install
 # 5. Poblar con contenido corporativo de muestra
 php artisan project:dummy
 
-# 6. Iniciar entorno de desarrollo concurrente (servidor, vite, colas, logs)
+# 6. Iniciar entorno de desarrollo concurrente (servidor, colas, logs, vite)
 composer run dev
 ```
 
@@ -95,14 +121,16 @@ pnpm run dev
 
 ## Despliegue con Docker
 
-El proyecto incluye configuración Docker lista para desarrollo y pruebas de despliegue:
+El proyecto incluye configuración Docker Compose lista para desarrollo y pruebas de despliegue:
 
-| Servicio | Imagen | Puerto | Descripción |
-|----------|--------|--------|-------------|
-| **app** | PHP 8.5-FPM personalizada | - | Aplicación Laravel |
-| **nginx** | Alpine Nginx | 8000 | Servidor web y reverse proxy |
-| **db** | `postgres:18-alpine` | 5432 | Base de datos PostgreSQL 18 |
-| **redis** | `redis:7-alpine` | 6379 | Caché y colas en segundo plano |
+| Servicio | Imagen / Build | Puerto | Descripción |
+|----------|----------------|--------|-------------|
+| **app** | PHP 8.5-FPM (`Dockerfile`, target `dev`) | - | Aplicación Laravel |
+| **nginx** | `nginx:alpine` | `8000` (`APP_PORT`) | Servidor web y reverse proxy |
+| **db** | `postgres:18-alpine` | `5432` (`DB_EXTERNAL_PORT`) | Base de datos PostgreSQL 18 |
+| **redis** | `redis:7-alpine` | `6379` (`REDIS_EXTERNAL_PORT`) | Caché y colas en segundo plano |
+| **queue** | PHP 8.5-FPM (`queue:work`) | - | Worker de colas en segundo plano |
+| **scheduler** | PHP 8.5-FPM (`schedule:work`) | - | Planificador de tareas programadas (`sitemap`, `llms`, poda) |
 
 ```bash
 # 1. Iniciar los contenedores
@@ -116,17 +144,18 @@ docker compose exec app php artisan project:install --force
 docker compose exec app php artisan project:dummy
 
 # 4. Acceso web
-# Aplicación: http://localhost:8000
+# Aplicación:  http://localhost:8000
 # Panel Admin: http://localhost:8000/admin
+# Panel User:  http://localhost:8000/panel
 ```
 
 ---
 
 ## Despliegue en Servidor de Producción
 
-Consulte las configuraciones de servidor en `docs/deploys/` (`nginx.conf`, `apache.conf`, `deploy.sh`).
+Consulte las configuraciones de servidor en [docs/deploys/](docs/deploys/) (`nginx.conf`, `apache.conf`, `deploy.sh`).
 
-### Guía de Despliegue Paso a Paso:
+### Guía de Despliegue Paso a Paso
 
 ```bash
 # 1. Clonar el código en el directorio del servidor
@@ -167,35 +196,40 @@ php artisan view:cache
 php artisan event:cache
 php artisan optimize
 
-# 8. Generar sitemap inicial
+# 8. Generar sitemap y llms.txt iniciales
 php artisan sitemap:generate
+php artisan llms:generate
 
 # 9. Configurar permisos de almacenamiento
 sudo chown -R www-data:www-data storage bootstrap/cache
 sudo chmod -R 775 storage bootstrap/cache
 ```
 
-### Automatización con `deploy.sh`:
+### Automatización con `deploy.sh`
 
 Para despliegues continuos posteriores, puede utilizar el script incluido:
+
 ```bash
 bash docs/deploys/deploy.sh
 ```
 
 ---
 
-## Scripts de Calidad y Formateo (Composer)
+## Scripts de Calidad, Análisis y Tests (Composer)
 
-El archivo `composer.json` provee atajos estandarizados para validación de código:
+El archivo `composer.json` provee atajos estandarizados para validación de código y ejecución de la suite sobre PostgreSQL 18 (`skeleton_laravel_testing`):
 
 ```bash
-# Formatear el código con Laravel Pint
+# Formatear el código con Laravel Pint (PSR-12)
 composer run pint
 
-# Comprobar si el código cumple los estándares PSR-12 sin modificarlo
+# Comprobar formato sin modificar archivos
 composer run pint:test
 
-# Verificación completa (formato + tests automatizados compactos)
+# Ejecutar análisis estático con PHPStan / Larastan
+composer run analyse
+
+# Verificación completa (Pint + PHPStan + PHPUnit compacto sobre PostgreSQL 18)
 composer run check
 ```
 
@@ -205,34 +239,34 @@ composer run check
 
 | Comando | Descripción |
 |---------|-------------|
-| `php artisan project:install {--force}` | Instalación paso a paso o desatendida del proyecto |
-| `php artisan project:clear {--force}` | Limpieza integral de cachés, colas, rotación opcional/confirmada de `APP_KEY` y recomposición de autoload |
-| `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (Users, Settings, Categories, Pages, Posts, Slides, Sections) |
-| `php artisan sitemap:generate` | Genera `public/sitemap.xml` con alternates hreflang para todas las páginas y artículos publicados |
+| `php artisan project:install {--force}` | Instalación paso a paso o desatendida del proyecto preservando `APP_KEY` existente |
+| `php artisan project:clear {--force} {--key}` | Limpieza integral de cachés y colas, rotación segura opcional de `APP_KEY` (solo con `--key`) y recomposición de autoload |
+| `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
+| `php artisan sitemap:generate` | Genera atómicamente `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
+| `php artisan llms:generate {--path=}` | Genera atómicamente `public/llms.txt` según la especificación oficial de `llmstxt.org` |
 | `php artisan manual:generate-pdf` | Compila los manuales de usuario Markdown a PDFs corporativos |
 
-Especificación detallada de cada comando en [docs/info/commands.md](docs/info/commands.md).
+Especificación detallada de cada comando y tareas programadas (`routes/console.php`) en [docs/info/commands.md](docs/info/commands.md).
 
 ---
 
 ## Seguridad y Formularios Públicos
 
-- **Rate Limiting**: Todos los formularios públicos (`/contact`, `/login`, `/register`, `/forgot-password`, `/reset-password`) tienen activado rate limiting estricto (`throttle:10,1`).
-- **Google reCAPTCHA v3**: Integrado en formularios públicos mediante la regla `App\Rules\Recaptcha`.
-  - **Comprobación condicional**: Si las variables `RECAPTCHA_SITE_KEY` o `RECAPTCHA_SECRET_KEY` no están definidas en `.env`, la validación se ignora automáticamente para permitir desarrollo local y tests sin bloqueos.
-  - Sin campos honeypot innecesarios.
+- **Rate Limiting**: Todos los formularios públicos (`/contact`, `/login`, `/register`, `/forgot-password`, `/reset-password`) aplican `throttle:10,1`, y los endpoints de la API REST aplican límites diferenciados por grupo (`throttle:3,1` a `throttle:60,1`).
+- **Google reCAPTCHA v3**: Integrado mediante `App\Rules\Recaptcha` y `<x-recaptcha-script>`. Si `RECAPTCHA_SITE_KEY` o `RECAPTCHA_SECRET_KEY` no están definidas en `.env`, la validación se omite automáticamente para facilitar desarrollo local y tests.
+- **Cabeceras de seguridad y saneamiento**: `SecurityHeaders` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`, `CSP-Report-Only` y `HSTS` en HTTPS producción), `EnsureUserIsActive` y saneamiento HTML servidor con `HtmlSanitizerService`.
 
 ---
 
 ## Paneles Filament
 
 - **Panel Administrador (`/admin`)**:
-  - Acceso restringido a usuarios con rol `admin` o `superadmin` e `is_active = true`.
-  - Gestión integral de usuarios, categorías, páginas, artículos de blog, carruseles de diapositivas, secciones dinámicas, configuraciones y auditoría de emails enviados.
-  - Acciones de mantenimiento integradas: regenerar sitemap, limpiar caché y visualizador de logs.
+  - Acceso restringido a usuarios activos (`is_active = true`) con rol `admin` o `superadmin`.
+  - Gestión integral de usuarios, páginas, artículos de blog, categorías, carruseles de diapositivas, secciones dinámicas, configuraciones (con protección `PROTECTED_KEYS`) y auditoría de emails enviados (aislados en `<iframe sandbox="">`).
+  - Acciones de mantenimiento integradas: regenerar sitemap, regenerar `llms.txt`, limpiar caché y visor/descarga segura de logs.
 - **Panel de Usuario (`/panel`)**:
-  - Acceso para cualquier usuario registrado con cuenta activa (`is_active = true`).
-  - Gestión de perfil de usuario y generación/revocación de tokens personales de API (Sanctum).
+  - Acceso para cualquier usuario registrado con cuenta activa (`is_active = true`) y email verificado.
+  - Gestión de perfil personal (con verificación de contraseña actual y revocación de tokens al cambiarla) y gestión de tokens personales de API Sanctum con alcances mínimos (`TokenAbility`).
 
 ---
 
@@ -240,10 +274,11 @@ Especificación detallada de cada comando en [docs/info/commands.md](docs/info/c
 
 Toda la documentación técnica del proyecto se mantiene viva y actualizada bajo `docs/`:
 
-- **[Índice de Módulos Técnicos](docs/info/README.md)**: Explicación de modelos, servicios, controladores y paneles.
-- **[Catálogo de Componentes UI](docs/info/COMPONENTS.md)**: Componentes Blade normalizados (`<x-primary-button>`, `<x-text-input>`, `<x-modal>`, etc.).
-- **[Guía de Diseño Visual](docs/info/DESIGN.md)**: Esquema de colores, tipografía Figtree y Tailwind CSS v4.
-- **[Comandos Artisan](docs/info/commands.md)**: Documentación exhaustiva de comandos propios y su ejecución periódica.
+- **[Guía para Agentes y Arquitectura](AGENTS.md)**: Directrices obligatorias, estructura del repositorio y mapa completo de rutas.
+- **[Índice de Módulos Técnicos](docs/info/README.md)**: Especificación detallada de modelos, servicios, controladores, API REST y paneles.
+- **[Catálogo de Componentes UI](docs/info/COMPONENTS.md)**: Componentes Blade normalizados (`<x-primary-button>`, `<x-text-input>`, `<x-modal>`, `<x-content-blocks>`, etc.).
+- **[Guía de Diseño Visual](docs/info/DESIGN.md)**: Tokens Tailwind CSS v4, tipografía Figtree autoalojada y layout accesible WCAG 2.2 AA.
+- **[Comandos Artisan](docs/info/commands.md)**: Documentación exhaustiva de comandos propios y tareas programadas.
 - **[Manuales de Usuario](docs/manual/)**: Documentación orientada al cliente final con PDFs descargables (`admin.pdf`, `user_backend.pdf`, `user.pdf`).
 
 ---
@@ -267,3 +302,7 @@ Desarrollador Full Stack Senior con más de 15 años de experiencia creando solu
 ## Licencia
 
 Este proyecto es software de código abierto bajo la licencia [MIT](LICENSE).
+
+---
+
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

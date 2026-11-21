@@ -1,6 +1,6 @@
 # Módulo: Categorías
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > Taxonomía compartida entre posts y páginas, con nombres traducibles (es/en), slug único y ordenación personalizada.
 
@@ -12,7 +12,7 @@ El módulo de categorías proporciona un sistema de taxonomía para organizar el
 
 Las categorías funcionan como entidades independientes con nombre y descripción traducibles (español e inglés), imagen representativa opcional, estado activo/inactivo y un campo de orden para controlar su posición en los listados. Se relacionan con posts y páginas mediante relaciones muchos a muchos (tablas pivot `category_post` y `category_page`), lo que permite que un mismo contenido pertenezca a varias categorías simultáneamente.
 
-Desde el panel de administración se pueden crear, editar y desactivar categorías. En el frontend, las categorías asignadas se muestran en las tarjetas de post y en las vistas de detalle. La API expone endpoints públicos para listar y consultar categorías.
+Desde el panel de administración se pueden crear, editar y desactivar categorías. En el frontend, las categorías asignadas se muestran en las tarjetas de post y en las vistas de detalle, y permiten filtrar el listado del blog mediante `/blog?category={slug}`. La API expone endpoints públicos cacheados (invalidación determinista por versión `categories_cache_version`) para listar y consultar categorías.
 
 ---
 
@@ -48,7 +48,7 @@ Las categorías permiten organizar el contenido (posts y páginas) temáticament
 | `order` | integer | — | Posición en los listados (menor = primero). Por defecto: 0 |
 | `deleted_at` | datetime (nullable) | — | Soft delete |
 
-**Accessor disponible**: `$category->image_url` (`getImageUrlAttribute()`) devuelve la URL pública de la imagen vía `Storage::disk('public')->url($this->image)` o `null` si no tiene imagen.
+**Accessor disponible**: `$category->image_url` (`imageUrl()` vía `Attribute`) devuelve la URL pública de la imagen mediante `media_url()` o `null` si no tiene imagen.
 
 ---
 
@@ -72,10 +72,13 @@ Las categorías permiten organizar el contenido (posts y páginas) temáticament
 
 ## Traits
 
-- `HasSlug` — Genera slug único desde el campo `name`
+- `HasSlug` — Genera slug único desde el campo `name` (`saving` y `restoring`)
 - `HasTranslations` — Campos traducibles vía spatie/laravel-translatable
+- `CleansUpStorageFiles` — Limpieza física de imagen y miniatura al reemplazar o ejecutar `forceDelete`
 - `SoftDeletes` — Borrado lógico
 - `HasFactory` — Factory para tests
+
+Al guardar, eliminar o restaurar una categoría se incrementa la clave de caché `categories_cache_version` para invalidar los listados cacheados de la API.
 
 ---
 
@@ -97,7 +100,7 @@ Las categorías permiten organizar el contenido (posts y páginas) temáticament
 - **Formulario** (orden de campos):
   1. **Imagen** con cropper 16:9 (`ImageCropField::make16x9`) — ancho completo, primer campo
   2. **Tabs de traducción** (nombre y descripción en ES/EN)
-  3. **Slug** + **Orden** — en la misma fila (50%-50%)
+  3. **Slug** + **Orden** (`minValue(0)`, `maxValue(2147483647)`) — en la misma fila (50%-50%)
   4. **Activo** (toggle) — debajo, ancho completo
 - **Listado**: slug, nombre, activo (icono), orden
 - **Filtros**: Activo (ternario), Papelera (TrashedFilter)
@@ -112,4 +115,4 @@ El `CategorySeeder` crea 5 categorías con traducciones es/en. Es idempotente.
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-21

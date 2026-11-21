@@ -1,6 +1,6 @@
 # Documentación técnica de módulos
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 Este directorio contiene la documentación técnica viva y detallada de cada módulo implementado en la plataforma. Cada archivo describe el objetivo, la arquitectura, los archivos involucrados, los campos, las relaciones, qué es editable desde el panel y el comportamiento de un módulo concreto.
 
@@ -23,10 +23,12 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 
 | Módulo | Archivo | Descripción |
 |--------|---------|-------------|
-| [EmailService](servicio-email.md) | `servicio-email.md` | Envío centralizado de emails con registro automático |
-| [SeoService](servicio-seo.md) | `servicio-seo.md` | Gestión dinámica de meta tags SEO |
-| [SettingService y Helpers](servicio-settings.md) | `servicio-settings.md` | Acceso cacheado a configuración y helpers globales (`setting`, `media_url`, `storage_image`, `format_date`) |
-| [SitemapService](servicio-sitemap.md) | `servicio-sitemap.md` | Generación automática del sitemap XML |
+| [EmailService](servicio-email.md) | `servicio-email.md` | Envío centralizado síncrono y encolado (`SendTrackedEmailJob`) con registro automático |
+| [SeoService](servicio-seo.md) | `servicio-seo.md` | Gestión dinámica de meta tags SEO, `hreflang`, JSON-LD y breadcrumbs |
+| [SettingService y Helpers](servicio-settings.md) | `servicio-settings.md` | Acceso cacheado a configuración y helpers globales (`setting`, `media_url`, `media_thumb_url`, `storage_image`, `format_date`) |
+| [SitemapService](servicio-sitemap.md) | `servicio-sitemap.md` | Generación atómica automática del sitemap XML |
+
+> Otros servicios de soporte transversales se documentan en sus módulos correspondientes: `LlmsTxtService` ([commands.md](commands.md) y [acciones-admin.md](acciones-admin.md)), `ManualPdfService` ([commands.md](commands.md)), `HtmlSanitizerService` ([traits.md](traits.md) y [panel-admin.md](panel-admin.md)) e `ImageProcessingService` ([traits.md](traits.md) y [servicio-settings.md](servicio-settings.md)).
 
 ### Estándares y Constructor Modular
 
@@ -55,6 +57,6 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21
 
 
