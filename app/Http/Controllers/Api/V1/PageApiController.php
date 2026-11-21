@@ -21,6 +21,11 @@ class PageApiController extends BaseApiController
      *
      * @unauthenticated
      *
+     * @queryParam page int Número de página. Example: 1
+     * @queryParam per_page int Elementos por página (entre 1 y 50). Example: 12
+     *
+     * @response 200 scenario="Listado paginado de páginas" {"success":true,"message":"","data":[{"id":1,"slug":"servicios","title":"Servicios","excerpt":"Resumen de servicios corporativos.","content":"<p>Contenido de la página de ejemplo.</p>","image":"pages/servicios.webp","image_url":"http://localhost:8000/storage/pages/servicios.webp","status":"published","published_at":"2026-01-15T10:00:00.000000Z","seo_title":"Servicios","seo_description":"Descripción SEO de servicios.","seo_keywords":"servicios, desarrollo","categories":[{"id":1,"slug":"corporativo","name":"Corporativo"}],"created_at":"2026-01-15T09:00:00.000000Z","updated_at":"2026-01-15T10:00:00.000000Z"}],"meta":{"current_page":1,"per_page":12,"total":1,"last_page":1}}
+     *
      * @param  Request  $request  La petición HTTP con parámetros de paginación
      * @return JsonResponse Listado paginado de páginas con sus categorías
      */
@@ -46,6 +51,11 @@ class PageApiController extends BaseApiController
      * Devuelve 404 si la página no existe, no está publicada o no está activa.
      *
      * @unauthenticated
+     *
+     * @urlParam slug string required Slug único de la página. Example: servicios
+     *
+     * @response 200 scenario="Detalle de página" {"success":true,"message":"","data":{"id":1,"slug":"servicios","title":"Servicios","excerpt":"Resumen de servicios corporativos.","content":"<p>Contenido de la página de ejemplo.</p>","image":"pages/servicios.webp","image_url":"http://localhost:8000/storage/pages/servicios.webp","status":"published","published_at":"2026-01-15T10:00:00.000000Z","seo_title":"Servicios","seo_description":"Descripción SEO de servicios.","seo_keywords":"servicios, desarrollo","categories":[{"id":1,"slug":"corporativo","name":"Corporativo"}],"created_at":"2026-01-15T09:00:00.000000Z","updated_at":"2026-01-15T10:00:00.000000Z"},"meta":null}
+     * @response 404 scenario="Página no encontrada" {"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}
      *
      * @param  Request  $request  La petición HTTP actual
      * @param  string  $slug  El slug único de la página

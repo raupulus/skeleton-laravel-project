@@ -37,10 +37,12 @@ php artisan migrate --force
 php artisan optimize
 php artisan filament:optimize
 
-# 8. Regenerar sitemap, llms.txt y documentación API
+# 8. Regenerar sitemap y llms.txt
+# Nota de seguridad: scribe:generate NO se ejecuta en producción para evitar
+# exposición accidental de datos reales; la documentación API se genera en local
+# con ejemplos sintéticos y se despliega ya versionada.
 php artisan sitemap:generate
 php artisan llms:generate
-php artisan scribe:generate
 
 # 9. Reiniciar workers de colas
 php artisan queue:restart

@@ -39,14 +39,15 @@ grep -c "prefers-color-scheme: dark" public/build/assets/app-*.css || true
 - **Criterio de paso**: compilación limpia de `app` y `filament/admin/theme.css`, y `0` reglas `prefers-color-scheme: dark` en `app-*.css`.
 
 ### Paso 4: Artefactos Generados (Scribe OpenAPI, `llms.txt` y `sitemap.xml`)
-Si cambiaron endpoints API v1, rutas públicas o contenidos base, regenerar siempre contra la base de datos de pruebas aislada (nunca contra la BD local de desarrollo para evitar contaminar `.scribe/`):
+Confirmar que `config/scribe.php` mantiene desactivados `ResponseCalls`, `databaseFirst` y `factoryCreate` (verificado por `ArchitectureTest`) y que todos los endpoints API v1 usan `@response` sintéticos sin datos reales de BD ni de usuarios. Si cambiaron endpoints o rutas públicas, regenerar en local:
 ```bash
+php artisan scribe:generate --force
 DB_DATABASE=skeleton_laravel_testing php artisan migrate:fresh --seed --no-interaction
-DB_DATABASE=skeleton_laravel_testing php artisan scribe:generate --force
 DB_DATABASE=skeleton_laravel_testing php artisan llms:generate
 php artisan sitemap:generate
 ```
-- Verificar que `storage/app/private/scribe/openapi.yaml` no expone campos internos (`user_id`, `deleted_at`, `password`) y que `public/llms.txt` refleja las rutas actuales.
+- Verificar que `.scribe/endpoints/*.yaml`, `resources/views/scribe/index.blade.php` y `storage/app/private/scribe/openapi.yaml` contienen **cero datos reales** de usuarios o BD local y no exponen campos internos (`user_id`, `deleted_at`, `password`).
+- Confirmar que `docs/deploys/deploy.sh` **no** ejecuta `scribe:generate` en producción.
 
 ### Paso 5: Verificación de Documentación Viva y Enlaces
 Validar que `README.md`, `AGENTS.md` y todos los archivos de `docs/info/` tengan cabecera `*Última actualización: YYYY-MM-DD*`, pie `> Creado: YYYY-MM-DD · Última revisión: YYYY-MM-DD` y **cero enlaces relativos rotos**:

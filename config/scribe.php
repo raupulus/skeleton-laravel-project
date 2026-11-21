@@ -2,10 +2,10 @@
 
 use Knuckles\Scribe\Config\AuthIn;
 use Knuckles\Scribe\Config\Defaults;
-use Knuckles\Scribe\Extracting\Strategies;
 
-use function Knuckles\Scribe\Config\configureStrategy;
 use function Knuckles\Scribe\Config\removeStrategies;
+
+use Knuckles\Scribe\Extracting\Strategies;
 
 // Only the most common configs are shown. See the https://scribe.knuckles.wtf/laravel/reference/config for all.
 
@@ -203,10 +203,9 @@ return [
         // Set this to any number to generate the same example values for parameters on each run,
         'faker_seed' => 1234,
 
-        // With API resources and transformers, Scribe tries to generate example models to use in your API responses.
-        // By default, Scribe will try the model's factory, and if that fails, try fetching the first from the database.
-        // You can reorder or remove strategies here.
-        'models_source' => ['factoryCreate', 'factoryMake', 'databaseFirst'],
+        // SEGURIDAD OBLIGATORIA: Nunca incluir 'databaseFirst' ni 'factoryCreate'.
+        // Scribe jamás debe leer registros reales de BD (ni en local ni en producción).
+        'models_source' => ['factoryMake'],
     ],
 
     // The strategies Scribe will use to extract information about your routes at each stage.
@@ -232,25 +231,20 @@ return [
         'bodyParameters' => [
             ...Defaults::BODY_PARAMETERS_STRATEGIES,
         ],
-        'responses' => configureStrategy(
+        // SEGURIDAD OBLIGATORIA: ResponseCalls desactivado permanentemente para evitar peticiones
+        // reales contra la BD activa (incluidos volcados de producción en local).
+        // Todos los endpoints deben documentar ejemplos sintéticos con @response.
+        'responses' => removeStrategies(
             Defaults::RESPONSES_STRATEGIES,
-            Strategies\Responses\ResponseCalls::withSettings(
-                only: ['GET *'],
-                // Recommended: disable debug mode in response calls to avoid error stack traces in responses
-                config: [
-                    'app.debug' => false,
-                ]
-            )
+            [Strategies\Responses\ResponseCalls::class]
         ),
         'responseFields' => [
             ...Defaults::RESPONSE_FIELDS_STRATEGIES,
         ],
     ],
 
-    // For response calls, API resource responses and transformer responses,
-    // Scribe will try to start database transactions, so no changes are persisted to your database.
-    // Tell Scribe which connections should be transacted here. If you only use one db connection, you can leave this as is.
-    'database_connections_to_transact' => [env('DB_CONNECTION', 'pgsql')],
+    // Sin transacciones sobre BD al estar desactivados ResponseCalls y factoryCreate.
+    'database_connections_to_transact' => [],
 
     'fractal' => [
         // If you are using a custom serializer with league/fractal, you can specify it here.

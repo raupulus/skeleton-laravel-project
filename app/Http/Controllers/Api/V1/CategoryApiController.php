@@ -22,6 +22,11 @@ class CategoryApiController extends BaseApiController
      *
      * @unauthenticated
      *
+     * @queryParam page int Número de página. Example: 1
+     * @queryParam per_page int Elementos por página (entre 1 y 100). Example: 50
+     *
+     * @response 200 scenario="Listado paginado de categorías" {"success":true,"message":"","data":[{"id":1,"slug":"tecnologia","name":"Tecnología","description":"Artículos sobre desarrollo y tecnología.","image":"categories/tecnologia.webp","image_url":"http://localhost:8000/storage/categories/tecnologia.webp","order":1}],"meta":{"current_page":1,"per_page":50,"total":1,"last_page":1}}
+     *
      * @return JsonResponse Listado paginado de categorías activas
      */
     public function index(Request $request): JsonResponse
@@ -60,6 +65,11 @@ class CategoryApiController extends BaseApiController
      * Devuelve 404 si la categoría no existe o no está activa.
      *
      * @unauthenticated
+     *
+     * @urlParam slug string required Slug único de la categoría. Example: tecnologia
+     *
+     * @response 200 scenario="Detalle de categoría" {"success":true,"message":"","data":{"id":1,"slug":"tecnologia","name":"Tecnología","description":"Artículos sobre desarrollo y tecnología.","image":"categories/tecnologia.webp","image_url":"http://localhost:8000/storage/categories/tecnologia.webp","order":1},"meta":null}
+     * @response 404 scenario="Categoría no encontrada" {"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}
      *
      * @param  Request  $request  La petición HTTP actual
      * @param  string  $slug  El slug único de la categoría

@@ -23,12 +23,15 @@ use App\Policies\UserPolicy;
 use App\Services\SeoService;
 use App\Services\SettingService;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -67,5 +70,16 @@ class AppServiceProvider extends ServiceProvider
                 ? $rule->mixedCase()->numbers()->symbols()->uncompromised()
                 : $rule;
         });
+
+        // Bloquear scribe:generate en producción para impedir generación con datos reales
+        if ($this->app->runningInConsole()) {
+            Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+                if ($event->command === 'scribe:generate' && $this->app->isProduction()) {
+                    throw new RuntimeException(
+                        'El comando scribe:generate está bloqueado en producción. Genera y versiona la documentación API desde local con ejemplos sintéticos.'
+                    );
+                }
+            });
+        }
     }
 }

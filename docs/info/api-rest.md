@@ -130,10 +130,12 @@ Todas las respuestas JSON siguen la estructura estandarizada por `App\Support\Ap
 
 ---
 
-## Documentación Scribe
+## Documentación Scribe (Sin Datos Reales)
+
+Por seguridad, `config/scribe.php` mantiene **desactivados permanentemente** `ResponseCalls`, `databaseFirst` y `factoryCreate` (`models_source => ['factoryMake']`, `database_connections_to_transact => []`). Todos los endpoints de `app/Http/Controllers/Api/V1/` documentan sus respuestas mediante anotaciones `@response` sintéticas explícitas, por lo que Scribe jamás consulta la base de datos activa (ni siquiera si en local hay un volcado real). Además, `AppServiceProvider` bloquea la ejecución de `scribe:generate` cuando `APP_ENV=production` y `docs/deploys/deploy.sh` no lo invoca.
 
 ```bash
-php artisan scribe:generate
+php artisan scribe:generate --force
 # Accesible en: /docs (throttle:60,1, sin fuentes externas)
 ```
 

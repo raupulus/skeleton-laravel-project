@@ -31,6 +31,8 @@ class TokenController extends BaseApiController
      * Lista todos los tokens de API del usuario autenticado.
      * Los tokens se ordenan del más reciente al más antiguo.
      *
+     * @response 200 scenario="Listado de tokens del usuario" {"success":true,"message":"","data":[{"id":1,"name":"Integración móvil","abilities":["content:read"],"last_used_at":"2026-01-16T08:30:00.000000Z","expires_at":null,"created_at":"2026-01-15T10:00:00.000000Z"}],"meta":null}
+     *
      * @param  Request  $request  La petición con el usuario autenticado
      * @return JsonResponse Colección de tokens del usuario
      */
@@ -44,6 +46,9 @@ class TokenController extends BaseApiController
     /**
      * Crea un nuevo token de API con alcances acotados para el usuario autenticado.
      * El token en texto plano solo se devuelve en esta respuesta, no se puede recuperar después.
+     *
+     * @response 201 scenario="Token creado" {"success":true,"message":"Token creado correctamente.","data":{"id":2,"name":"Integración externa","abilities":["content:read"],"token":"2|ejemploTokenPersonalSintetico"},"meta":null}
+     * @response 422 scenario="Límite máximo de tokens alcanzado" {"success":false,"message":"Has alcanzado el límite máximo de 20 tokens activos.","errors":{"tokens":["Has alcanzado el límite máximo de 20 tokens activos."]}}
      *
      * @param  TokenCreateRequest  $request  Datos validados con el nombre y alcances del token
      * @param  CreateUserTokenAction  $createUserTokenAction  Acción atómica con control de cuota
@@ -82,6 +87,11 @@ class TokenController extends BaseApiController
     /**
      * Elimina un token de API específico del usuario autenticado.
      * Devuelve 204 No Content si se eliminó o 404 si no pertenece al usuario.
+     *
+     * @urlParam tokenId int required Identificador numérico del token. Example: 2
+     *
+     * @response 204 scenario="Token eliminado" {}
+     * @response 404 scenario="Token no encontrado" {"success":false,"message":"Token no encontrado.","data":null,"meta":null}
      *
      * @param  Request  $request  La petición con el usuario autenticado
      * @param  int  $tokenId  El ID del token a eliminar

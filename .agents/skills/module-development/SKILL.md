@@ -183,6 +183,7 @@ public function published(): static
 2. **API REST v1 (`app/Http/Controllers/Api/V1/`, si el módulo expone API)**:
    - Heredar de `App\Http\Controllers\Api\BaseApiController` y responder con el envelope uniforme de `App\Support\ApiResponse` (`{success, message, data, meta}` y `204 No Content` en `DELETE`).
    - Serializar siempre con un `JsonResource` en `app/Http/Resources/` ocultando campos internos (`user_id`, `deleted_at`) y exponiendo `image_url`.
+   - Documentar obligatoriamente cada endpoint con anotaciones `@response` **sintéticas** (`@example.com`, textos ficticios); **nunca** reactivar `ResponseCalls` ni `databaseFirst` en `config/scribe.php`.
    - Aplicar `throttle:60,1` en endpoints públicos y `auth:sanctum` + `ability:` (`App\Enums\TokenAbility`) en endpoints privados.
 3. **Vistas Blade (`resources/views/`)**:
    - Extender `layouts.app` con rutas nombradas (`route(...)`, jamás URLs hardcodeadas) y textos 100% traducibles (`__('messages.key')` en `lang/{es,en}/messages.php` + `$model->getTranslation('campo', app()->getLocale())`).
@@ -214,10 +215,9 @@ Crear los tests correspondientes (`declare(strict_types=1);` + `RefreshDatabase`
    - Actualizar `App\Services\SitemapService` y ejecutar `php artisan sitemap:generate`.
    - Actualizar `App\Services\LlmsTxtService` y ejecutar `php artisan llms:generate`.
 5. **Si el módulo añade endpoints API v1**:
-   - Regenerar Scribe de forma aislada sobre la BD de pruebas para evitar fugas de datos locales:
+   - Asegurar anotaciones `@response` sintéticas en el controlador y regenerar Scribe en local (sin acceder a datos reales de BD, ya que `ResponseCalls` y `databaseFirst` están desactivados):
      ```bash
-     DB_DATABASE=skeleton_laravel_testing php artisan migrate:fresh --seed --no-interaction
-     DB_DATABASE=skeleton_laravel_testing php artisan scribe:generate --force
+     php artisan scribe:generate --force
      ```
 
 ---

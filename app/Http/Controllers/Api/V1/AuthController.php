@@ -40,6 +40,9 @@ class AuthController extends BaseApiController
      *
      * @unauthenticated
      *
+     * @response 201 scenario="Registro completado" {"success":true,"message":"Usuario registrado correctamente.","data":{"user":{"id":1,"name":"Usuario Ejemplo","email":"usuario@example.com","email_verified_at":null,"avatar":null,"avatar_url":null,"created_at":"2026-01-15T10:00:00.000000Z"},"token":"1|ejemploTokenSanctumSintetico"},"meta":null}
+     * @response 422 scenario="Error de validación" {"success":false,"message":"Los datos proporcionados no son válidos.","errors":{"email":["El campo email ya ha sido registrado."]}}
+     *
      * @param  RegisterRequest  $request  Datos validados del registro
      * @param  EmailService  $emailService  Servicio para envío de emails
      * @return JsonResponse Usuario creado y token de acceso
@@ -80,6 +83,9 @@ class AuthController extends BaseApiController
      * Evita revelar si la cuenta existe o está desactivada devolviendo el mismo error genérico.
      *
      * @unauthenticated
+     *
+     * @response 200 scenario="Sesión iniciada" {"success":true,"message":"Sesión iniciada correctamente.","data":{"user":{"id":1,"name":"Usuario Ejemplo","email":"usuario@example.com","email_verified_at":"2026-01-15T10:05:00.000000Z","avatar":null,"avatar_url":null,"created_at":"2026-01-15T10:00:00.000000Z"},"token":"2|ejemploTokenSanctumSintetico"},"meta":null}
+     * @response 422 scenario="Credenciales inválidas" {"success":false,"message":"Estas credenciales no coinciden con nuestros registros.","errors":{"email":["Estas credenciales no coinciden con nuestros registros."]}}
      *
      * @param  LoginRequest  $request  Credenciales de acceso validadas
      * @param  CreateUserTokenAction  $createUserTokenAction  Acción atómica de creación de tokens
@@ -137,6 +143,8 @@ class AuthController extends BaseApiController
      *
      * @authenticated
      *
+     * @response 200 scenario="Sesión cerrada" {"success":true,"message":"Sesión cerrada correctamente.","data":null,"meta":null}
+     *
      * @param  Request  $request  La petición HTTP con el usuario autenticado
      * @return JsonResponse Confirmación de cierre de sesión
      */
@@ -155,6 +163,8 @@ class AuthController extends BaseApiController
      *
      * @authenticated
      *
+     * @response 200 scenario="Perfil del usuario" {"success":true,"message":"","data":{"id":1,"name":"Usuario Ejemplo","email":"usuario@example.com","email_verified_at":"2026-01-15T10:05:00.000000Z","avatar":null,"avatar_url":null,"created_at":"2026-01-15T10:00:00.000000Z"},"meta":null}
+     *
      * @param  Request  $request  La petición HTTP con el usuario autenticado
      * @return JsonResponse Datos del usuario autenticado
      */
@@ -168,6 +178,8 @@ class AuthController extends BaseApiController
      * Devuelve siempre una respuesta genérica 200 para evitar enumeración de usuarios (OWASP).
      *
      * @unauthenticated
+     *
+     * @response 200 scenario="Enlace enviado" {"success":true,"message":"Te hemos enviado por correo electrónico el enlace para restablecer tu contraseña.","data":null,"meta":null}
      *
      * @param  ForgotPasswordRequest  $request  Email validado del usuario
      * @return JsonResponse Confirmación genérica de envío
@@ -183,6 +195,9 @@ class AuthController extends BaseApiController
      * Restablece la contraseña del usuario usando el token de restablecimiento.
      *
      * @unauthenticated
+     *
+     * @response 200 scenario="Contraseña restablecida" {"success":true,"message":"Tu contraseña ha sido restablecida.","data":null,"meta":null}
+     * @response 422 scenario="Token inválido o expirado" {"success":false,"message":"El token de restablecimiento de contraseña no es válido.","errors":{"email":["El token de restablecimiento de contraseña no es válido."]}}
      *
      * @param  ResetPasswordRequest  $request  Datos validados del restablecimiento
      * @return JsonResponse Confirmación del restablecimiento o error

@@ -21,8 +21,32 @@ endpoints:
       Accept: application/json
     urlParameters: []
     cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
+    queryParameters:
+      page:
+        custom: []
+        name: page
+        description: 'Número de página.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Elementos por página (entre 1 y 100).'
+        required: false
+        example: 50
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      page: 1
+      per_page: 50
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
@@ -30,21 +54,9 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"","data":[{"id":1,"slug":"documentacion","name":"Documentaci\u00f3n","description":"Gu\u00edas y documentaci\u00f3n del proyecto skeleton.","image":null,"image_url":null,"order":1},{"id":2,"slug":"desarrollo","name":"Desarrollo","description":"Art\u00edculos sobre desarrollo con el stack del proyecto.","image":null,"image_url":null,"order":2},{"id":3,"slug":"despliegue","name":"Despliegue","description":"Gu\u00edas de despliegue en Docker y producci\u00f3n.","image":null,"image_url":null,"order":3},{"id":4,"slug":"tecnologia","name":"Tecnolog\u00eda","description":"Art\u00edculos sobre tecnolog\u00eda.","image":null,"image_url":null,"order":4},{"id":5,"slug":"tutoriales","name":"Tutoriales","description":"Gu\u00edas y tutoriales.","image":null,"image_url":null,"order":5}],"meta":{"current_page":1,"per_page":50,"total":5,"last_page":1}}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-ratelimit-limit: '60'
-          x-ratelimit-remaining: '55'
-          x-frame-options: SAMEORIGIN
-          x-content-type-options: nosniff
-          referrer-policy: strict-origin-when-cross-origin
-          permissions-policy: 'camera=(), microphone=(), geolocation=()'
-          cross-origin-opener-policy: same-origin
-          cross-origin-resource-policy: same-origin
-          content-security-policy-report-only: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; frame-src 'self'; connect-src 'self'"
-          access-control-allow-origin: 'http://localhost:8000'
-        description: null
+        content: '{"success":true,"message":"","data":[{"id":1,"slug":"tecnologia","name":"Tecnología","description":"Artículos sobre desarrollo y tecnología.","image":"categories/tecnologia.webp","image_url":"http://localhost:8000/storage/categories/tecnologia.webp","order":1}],"meta":{"current_page":1,"per_page":50,"total":1,"last_page":1}}'
+        headers: []
+        description: 'Listado paginado de categorías'
     responseFields: []
     auth: []
     controller: null
@@ -72,16 +84,16 @@ endpoints:
       slug:
         custom: []
         name: slug
-        description: 'The slug of the category.'
+        description: 'Slug único de la categoría.'
         required: true
-        example: 2
-        type: integer
+        example: tecnologia
+        type: string
         enumValues: []
-        exampleWasSpecified: false
+        exampleWasSpecified: true
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      slug: 2
+      slug: tecnologia
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -90,22 +102,16 @@ endpoints:
     responses:
       -
         custom: []
+        status: 200
+        content: '{"success":true,"message":"","data":{"id":1,"slug":"tecnologia","name":"Tecnología","description":"Artículos sobre desarrollo y tecnología.","image":"categories/tecnologia.webp","image_url":"http://localhost:8000/storage/categories/tecnologia.webp","order":1},"meta":null}'
+        headers: []
+        description: 'Detalle de categoría'
+      -
+        custom: []
         status: 404
         content: '{"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-ratelimit-limit: '60'
-          x-ratelimit-remaining: '54'
-          x-frame-options: SAMEORIGIN
-          x-content-type-options: nosniff
-          referrer-policy: strict-origin-when-cross-origin
-          permissions-policy: 'camera=(), microphone=(), geolocation=()'
-          cross-origin-opener-policy: same-origin
-          cross-origin-resource-policy: same-origin
-          content-security-policy-report-only: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; frame-src 'self'; connect-src 'self'"
-          access-control-allow-origin: 'http://localhost:8000'
-        description: null
+        headers: []
+        description: 'Categoría no encontrada'
     responseFields: []
     auth: []
     controller: null

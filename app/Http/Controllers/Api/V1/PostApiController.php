@@ -22,6 +22,11 @@ class PostApiController extends BaseApiController
      *
      * @unauthenticated
      *
+     * @queryParam page int Número de página. Example: 1
+     * @queryParam per_page int Elementos por página (entre 1 y 50). Example: 12
+     *
+     * @response 200 scenario="Listado paginado de posts" {"success":true,"message":"","data":[{"id":1,"slug":"articulo-ejemplo","title":"Artículo de ejemplo","excerpt":"Resumen breve del artículo.","content":"<p>Contenido HTML de ejemplo.</p>","image":"posts/ejemplo.webp","image_url":"http://localhost:8000/storage/posts/ejemplo.webp","status":"published","published_at":"2026-01-15T10:00:00.000000Z","seo_title":"Artículo de ejemplo","seo_description":"Descripción SEO de ejemplo.","seo_keywords":"laravel, api","categories":[{"id":1,"slug":"tecnologia","name":"Tecnología"}],"created_at":"2026-01-15T09:00:00.000000Z","updated_at":"2026-01-15T10:00:00.000000Z"}],"meta":{"current_page":1,"per_page":12,"total":1,"last_page":1}}
+     *
      * @param  Request  $request  La petición HTTP con parámetros de paginación
      * @return JsonResponse Listado paginado de posts con sus categorías
      */
@@ -48,6 +53,11 @@ class PostApiController extends BaseApiController
      * Devuelve 404 si el post no existe, no está publicado o no está activo.
      *
      * @unauthenticated
+     *
+     * @urlParam slug string required Slug único del artículo. Example: articulo-ejemplo
+     *
+     * @response 200 scenario="Detalle de post" {"success":true,"message":"","data":{"id":1,"slug":"articulo-ejemplo","title":"Artículo de ejemplo","excerpt":"Resumen breve del artículo.","content":"<p>Contenido HTML de ejemplo.</p>","image":"posts/ejemplo.webp","image_url":"http://localhost:8000/storage/posts/ejemplo.webp","status":"published","published_at":"2026-01-15T10:00:00.000000Z","seo_title":"Artículo de ejemplo","seo_description":"Descripción SEO de ejemplo.","seo_keywords":"laravel, api","categories":[{"id":1,"slug":"tecnologia","name":"Tecnología"}],"author":{"id":1,"name":"Autor Ejemplo"},"created_at":"2026-01-15T09:00:00.000000Z","updated_at":"2026-01-15T10:00:00.000000Z"},"meta":null}
+     * @response 404 scenario="Post no encontrado" {"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}
      *
      * @param  Request  $request  La petición HTTP actual
      * @param  string  $slug  El slug único del post

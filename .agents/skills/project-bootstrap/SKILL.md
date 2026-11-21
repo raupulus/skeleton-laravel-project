@@ -60,10 +60,10 @@ ls -la CLAUDE.md .claude
 ```
 
 ### Paso 6: Regeneración de Artefactos de Descubrimiento y API
-Regenerar de forma limpia y aislada sobre la base de datos de pruebas (evitando contaminar `.scribe/` con datos locales):
+Regenerar la documentación API con ejemplos sintéticos (Scribe mantiene desactivados `ResponseCalls` y `databaseFirst` para no leer nunca datos reales de BD) y actualizar `public/llms.txt` y `public/sitemap.xml`:
 ```bash
+php artisan scribe:generate --force
 DB_DATABASE=<bd_testing> php artisan migrate:fresh --seed --no-interaction
-DB_DATABASE=<bd_testing> php artisan scribe:generate --force
 DB_DATABASE=<bd_testing> php artisan llms:generate
 php artisan sitemap:generate
 ```
