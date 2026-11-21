@@ -1,6 +1,6 @@
 # <ICONO> <NOMBRE DE LA API> — Referencia técnica
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 <Una frase: qué es esta API y de quién.>
 
@@ -13,7 +13,7 @@
 - **Última verificación contra la API real:** **<AAAA-MM-DD>** (`<N>` de `<TOTAL>` endpoints)
 
 > [!TIP]
-> Este directorio documenta **la API oficial de \<PROVEEDOR\>**. Para saber **cómo la usa Sansimar**
+> Este directorio documenta **la API oficial de \<PROVEEDOR\>**. Para saber **cómo la usa la aplicación**
 > (servicios, comandos, modelos, caché), ver `docs/info/apis/`. Ver la
 > [distinción entre ambos](../README.md#no-confundir-con-docsinfoapis).
 
@@ -97,4 +97,4 @@ Si no hay nada verificado todavía, escribe eso y no rellenes con generalidades.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21

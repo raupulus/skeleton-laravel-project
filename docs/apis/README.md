@@ -1,6 +1,6 @@
 # 📡 Documentación de APIs Externas
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-21*
 
 > [!IMPORTANT]
 > **Consulta este directorio SOLO cuando necesites referencia de una API externa de terceros.**
@@ -8,7 +8,7 @@
 > externa, ignóralo por completo: leerlo gasta contexto sin aportar nada.
 
 Este directorio contiene la **documentación técnica destilada de las APIs oficiales de terceros**
-que consume (o consumirá) Sansimar, para que una persona o un agente de IA pueda resolver una duda
+que consume (o consumirá) la aplicación, para que una persona o un agente de IA pueda resolver una duda
 concreta sin leer especificaciones enteras ni navegar por webs oficiales.
 
 ---
@@ -20,21 +20,14 @@ desincronizada:
 
 | | `docs/apis/` (este directorio) | `docs/info/apis/` |
 |---|---|---|
-| **Qué documenta** | La API **oficial de un tercero**: qué endpoints existen, qué devuelven, qué límites tiene | **Cómo la usamos nosotros** dentro de Sansimar: servicios, comandos, modelos, caché, configuración |
-| **De quién es la verdad** | De AEMET, Brevo, Google… Nosotros solo la transcribimos y verificamos | Nuestra. Es nuestro código |
+| **Qué documenta** | La API **oficial de un tercero**: qué endpoints existen, qué devuelven, qué límites tiene | **Cómo la usamos nosotros** en la aplicación: servicios, comandos, modelos, caché, configuración |
+| **De quién es la verdad** | Del proveedor externo (Google, Stripe, Brevo…). Nosotros solo la transcribimos y verificamos | Nuestra. Es nuestro código |
 | **Cuándo cambia** | Cuando el tercero cambia su API | Cuando cambiamos nuestro código |
-| **Ejemplo de contenido** | "El endpoint `X` devuelve un `tar` sin comprimir en ISO-8859-15" | "`AemetService::getAvisos()` cachea 5 min y descomprime el `tar`" |
+| **Ejemplo de contenido** | "El endpoint `siteverify` devuelve `score` entre `0.0` y `1.0` y valida `action`" | "`App\Rules\Recaptcha` aplica `timeout(5)` y omite la validación si faltan claves" |
 
 **Regla de referencia cruzada:** cuando un documento de `docs/info/apis/` aluda a algo de la API
 oficial (una ruta, un código, un límite), **debe enlazar al archivo concreto de `docs/apis/`** en
 vez de repetir la información. Así el dato oficial vive en un único sitio.
-
-Ejemplo correcto en `docs/info/apis/aemet.md`:
-
-```markdown
-El comando cachea 30 min porque AEMET actualiza este producto dos veces al día
-(ver [flujo y límites](../../apis/aemet/00-fundamentos.md#flujo-de-dos-pasos)).
-```
 
 ---
 
@@ -42,7 +35,7 @@ El comando cachea 30 min porque AEMET actualiza este producto dos veces al día
 
 | API | Directorio | Estado | Descripción |
 |---|---|---|---|
-| **AEMET OpenData** | [aemet/](aemet/README.md) | 🟢 Documentada · **los 64 endpoints verificados (100 %)** · 2026-08-26 | Datos meteorológicos y climatológicos oficiales de España. 64 endpoints REST. |
+| *(Plantilla base)* | [_PLANTILLA_API/](_PLANTILLA_API/README.md) | 🔵 Plantilla lista | Estructura estándar para documentar cualquier proveedor externo nuevo |
 
 ---
 
@@ -63,12 +56,7 @@ docs/apis/<api>/
 ```
 
 Para crear la documentación de una API nueva, parte de
-**[_PLANTILLA_API/](_PLANTILLA_API/COMO_USAR_LA_PLANTILLA.md)**.
-
-Para **llevar este directorio a otro proyecto**, usa el prompt de
-**[_PROMPT-IMPORTAR-EN-OTRO-PROYECTO.md](_PROMPT-IMPORTAR-EN-OTRO-PROYECTO.md)**: registra
-`docs/apis/` en las instrucciones del proyecto destino y le da el contexto crítico de la API sin
-que tenga que leerse todo.
+**[_PLANTILLA_API/](_PLANTILLA_API/COMO_USAR_LA_PLANTILLA.md)** y sigue la skill `external-api-integration`.
 
 ---
 
@@ -76,8 +64,7 @@ que tenga que leerse todo.
 
 1. **Nunca confiar en la especificación oficial sin verificar.** La especificación declara
    intenciones; la API devuelve realidades. Todo dato relevante se comprueba con una petición real
-   antes de darlo por bueno. En AEMET, por ejemplo, el spec declara `application/json` en los 64
-   endpoints y **34 % devuelven texto plano**.
+   antes de darlo por bueno.
 2. **Marcar la fiabilidad de cada afirmación** con la escala común (ver más abajo) y **fechar** lo
    verificado. Una afirmación sin marca de fiabilidad es una afirmación inservible.
 3. **`src/` es de solo lectura.** Contiene las fuentes originales tal cual se publicaron. No se
@@ -88,7 +75,7 @@ que tenga que leerse todo.
 5. **Erratas y limitaciones van a sus archivos dedicados**, no dispersas por los módulos. Los
    módulos enlazan a ellos.
 6. **Nunca escribir credenciales aquí.** Las claves van en `.env`. En la documentación se referencia
-   la variable de entorno (`AEMET_API_KEY`), jamás su valor.
+   la variable de entorno (`PROVIDER_API_KEY`), jamás su valor.
 7. **Cada archivo declara sus fuentes al principio**, con un bloque
    `> **Fuentes de este archivo:**` que nombra los ficheros concretos de `src/` de los que sale su
    contenido y, si hubo verificación en vivo, su fecha. Es lo que permite saber **qué hay que volver a
@@ -107,4 +94,4 @@ que tenga que leerse todo.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-20
+> Creado: 2026-08-26 · Última revisión: 2026-11-21
