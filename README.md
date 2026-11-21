@@ -47,7 +47,6 @@ Incluye autenticación web y API REST estandarizada, paneles Filament (`/admin` 
 | **knuckleswtf/scribe** | 5.x | Documentación interactiva y OpenAPI de la API REST (`/docs`) |
 | **intervention/image** | 4.x | Procesamiento en servidor de imágenes, WebP, miniaturas y borrado EXIF/GPS |
 | **symfony/html-sanitizer** | 8.x | Saneamiento seguro de contenido HTML rico y bloques embebidos |
-| **barryvdh/laravel-dompdf** | 3.x | Generación de manuales corporativos en PDF (`manual:generate-pdf`) |
 | **Larastan + Pint + PHPUnit** | 3.x / 1.x / 12–13 | Análisis estático, formateo PSR-12 y tests automatizados (`composer check`) |
 
 ---
@@ -244,7 +243,6 @@ composer run check
 | `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
 | `php artisan sitemap:generate` | Genera atómicamente `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
 | `php artisan llms:generate {--path=}` | Genera atómicamente `public/llms.txt` según la especificación oficial de `llmstxt.org` |
-| `php artisan manual:generate-pdf` | Compila los manuales de usuario Markdown a PDFs corporativos |
 
 Especificación detallada de cada comando y tareas programadas (`routes/console.php`) en [docs/info/commands.md](docs/info/commands.md).
 
@@ -270,7 +268,7 @@ Especificación detallada de cada comando y tareas programadas (`routes/console.
 
 ---
 
-## Documentación Técnica y Manuales
+## Documentación Técnica
 
 Toda la documentación técnica del proyecto se mantiene viva y actualizada bajo `docs/`:
 
@@ -279,7 +277,6 @@ Toda la documentación técnica del proyecto se mantiene viva y actualizada bajo
 - **[Catálogo de Componentes UI](docs/info/COMPONENTS.md)**: Componentes Blade normalizados (`<x-primary-button>`, `<x-text-input>`, `<x-modal>`, `<x-content-blocks>`, etc.).
 - **[Guía de Diseño Visual](docs/info/DESIGN.md)**: Tokens Tailwind CSS v4, tipografía Figtree autoalojada y layout accesible WCAG 2.2 AA.
 - **[Comandos Artisan](docs/info/commands.md)**: Documentación exhaustiva de comandos propios y tareas programadas.
-- **[Manuales de Usuario](docs/manual/)**: Documentación orientada al cliente final con PDFs descargables (`admin.pdf`, `user_backend.pdf`, `user.pdf`).
 
 ---
 

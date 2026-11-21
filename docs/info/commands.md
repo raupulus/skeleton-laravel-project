@@ -8,7 +8,7 @@
 
 ## Resumen
 
-La plataforma incluye 6 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML, la generación de `public/llms.txt` y la compilación de los manuales de usuario en PDF.
+La plataforma incluye 5 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML y la generación de `public/llms.txt`.
 
 | Comando | Firma | Archivo | Propósito |
 |---------|-------|---------|-----------|
@@ -17,7 +17,6 @@ La plataforma incluye 6 comandos Artisan personalizados en `app/Console/Commands
 | **project:dummy** | `project:dummy {--fresh}` | `app/Console/Commands/ProjectDummy.php` | Población de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
 | **sitemap:generate** | `sitemap:generate` | `app/Console/Commands/GenerateSitemap.php` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para rutas públicas |
 | **llms:generate** | `llms:generate {--path=}` | `app/Console/Commands/GenerateLlmsTxt.php` | Generación atómica de `public/llms.txt` (o `--path` alternativo para tests) según `llmstxt.org` |
-| **manual:generate-pdf** | `manual:generate-pdf` | `app/Console/Commands/GenerateManualPdf.php` | Compilación de los manuales Markdown (`docs/manual/`) a PDFs corporativos mediante `ManualPdfService` |
 
 ---
 
@@ -134,21 +133,6 @@ Genera atómicamente `public/llms.txt` siguiendo la especificación oficial de `
 
 ```bash
 php artisan llms:generate
-```
-
----
-
-## 6. `php artisan manual:generate-pdf`
-
-**Archivo**: `app/Console/Commands/GenerateManualPdf.php`
-
-Compila los manuales Markdown de `docs/manual/{admin,user_backend,user}/` y genera:
-- `docs/manual/admin.pdf`
-- `docs/manual/user_backend.pdf`
-- `docs/manual/user.pdf`
-
-```bash
-php artisan manual:generate-pdf
 ```
 
 ---

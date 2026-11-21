@@ -156,7 +156,6 @@ Consulte la especificación detallada en [commands.md](docs/info/commands.md).
 | `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
 | `php artisan sitemap:generate` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
 | `php artisan llms:generate {--path=}` | Generación atómica de `public/llms.txt` siguiendo la especificación oficial de `llmstxt.org` |
-| `php artisan manual:generate-pdf` | Compilación de los manuales Markdown a PDFs corporativos |
 
 ---
 
@@ -241,7 +240,7 @@ skeleton-laravel-project/
 ├── README.md                     # Documentación de instalación y despliegue
 ├── app/
 │   ├── Actions/                  # CreateUserTokenAction, ResolveLogFileAction
-│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt, GenerateManualPdf
+│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt
 │   ├── Enums/                    # Role, ContentStatus, EmailStatus, SettingType, TokenAbility
 │   ├── Filament/
 │   │   ├── Admin/                # Panel Admin (/admin): Resources, Pages, Widgets
@@ -264,7 +263,7 @@ skeleton-laravel-project/
 │   ├── Providers/
 │   │   └── Filament/             # AdminPanelProvider (/admin), PanelUserProvider (/panel)
 │   ├── Rules/                    # Reglas de validación personalizadas (Recaptcha)
-│   ├── Services/                 # EmailService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, ManualPdfService, SeoService, SettingService, SitemapService
+│   ├── Services/                 # EmailService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, SeoService, SettingService, SitemapService
 │   ├── Support/                  # ApiResponse
 │   ├── Traits/                   # HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
 │   └── View/Components/          # GuestLayout
@@ -280,7 +279,6 @@ skeleton-laravel-project/
 │   ├── deploys/                  # Configuraciones de Nginx, Apache y script deploy.sh
 │   ├── info/                     # Documentación técnica viva de módulos, DESIGN.md, COMPONENTS.md, commands.md
 │   │   └── apis/                 # Documentación de integración de APIs en la aplicación
-│   ├── manual/                   # Manuales de usuario Markdown (admin, user, user_backend) y PDFs generados
 │   └── planning/                 # Historial de planificación y dudas/ (gitignored)
 │       └── dudas/                # Registro de dudas y decisiones técnicas
 ├── lang/                         # Archivos de idioma es/, en/ y lang/es.json

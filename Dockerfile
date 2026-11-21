@@ -15,7 +15,7 @@ COPY public ./public
 RUN pnpm run build
 
 # ==============================================================================
-# Stage 2: Base PHP 8.5 FPM con extensiones requeridas por Laravel/Filament/DomPDF
+# Stage 2: Base PHP 8.5 FPM con extensiones requeridas por Laravel y Filament
 # ==============================================================================
 FROM php:8.5-fpm-alpine AS base
 

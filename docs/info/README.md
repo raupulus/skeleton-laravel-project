@@ -28,7 +28,7 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 | [SettingService y Helpers](servicio-settings.md) | `servicio-settings.md` | Acceso cacheado a configuración y helpers globales (`setting`, `media_url`, `media_thumb_url`, `storage_image`, `format_date`) |
 | [SitemapService](servicio-sitemap.md) | `servicio-sitemap.md` | Generación atómica automática del sitemap XML |
 
-> Otros servicios de soporte transversales se documentan en sus módulos correspondientes: `LlmsTxtService` ([commands.md](commands.md) y [acciones-admin.md](acciones-admin.md)), `ManualPdfService` ([commands.md](commands.md)), `HtmlSanitizerService` ([traits.md](traits.md) y [panel-admin.md](panel-admin.md)) e `ImageProcessingService` ([traits.md](traits.md) y [servicio-settings.md](servicio-settings.md)).
+> Otros servicios de soporte transversales se documentan en sus módulos correspondientes: `LlmsTxtService` ([commands.md](commands.md) y [acciones-admin.md](acciones-admin.md)), `HtmlSanitizerService` ([traits.md](traits.md) y [panel-admin.md](panel-admin.md)) e `ImageProcessingService` ([traits.md](traits.md) y [servicio-settings.md](servicio-settings.md)).
 
 ### Estándares y Constructor Modular
 
@@ -52,7 +52,7 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 | [Frontend público](frontend.md) | `frontend.md` | Vistas Blade, layout, componentes y páginas públicas |
 | [Traits](traits.md) | `traits.md` | Traits reutilizables: `HasSlug`, `HasStatus`, `HasSeo`, `BelongsToUser`, `CleansUpStorageFiles`, `InvalidatesAdminDashboardCache`, `SanitizesHtmlContent` |
 | [Enums](enums.md) | `enums.md` | Enums PHP: `Role`, `ContentStatus`, `EmailStatus`, `SettingType`, `TokenAbility` |
-| [Comandos Artisan](commands.md) | `commands.md` | Comandos personalizados: `project:install`, `project:clear`, `project:dummy`, `sitemap:generate`, `llms:generate`, `manual:generate-pdf` |
+| [Comandos Artisan](commands.md) | `commands.md` | Comandos personalizados: `project:install`, `project:clear`, `project:dummy`, `sitemap:generate`, `llms:generate` |
 | [Acciones Admin](acciones-admin.md) | `acciones-admin.md` | Acciones del panel admin (Sitemap, llms.txt, Caché, Logs) |
 
 ---

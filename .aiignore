@@ -30,7 +30,6 @@ public/vendor/
 public/js/filament/
 public/css/filament/
 resources/views/scribe/
-docs/manual/*.pdf
 
 # Lockfiles
 composer.lock
