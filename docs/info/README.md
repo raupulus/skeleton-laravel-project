@@ -53,7 +53,7 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 | [API de Ingesta de Contenidos](content-ingestion-api.md) | `content-ingestion-api.md` | Contrato extensible `/api/v1/content/*` para subir entradas Markdown y multimedia |
 | [Integración de APIs](apis/README.md) | `apis/README.md` | Arquitectura de consumo de APIs externas ([Google reCAPTCHA v3](apis/recaptcha.md)) |
 | [Frontend público](frontend.md) | `frontend.md` | Vistas Blade, layout, componentes y páginas públicas |
-| [Traits](traits.md) | `traits.md` | Traits reutilizables: `HasSlug`, `HasStatus`, `HasSeo`, `BelongsToUser`, `CleansUpStorageFiles`, `InvalidatesAdminDashboardCache`, `SanitizesHtmlContent` |
+| [Traits](traits.md) | `traits.md` | Traits reutilizables: `HasSlug`, `HasStatus`, `HasSeo`, `HasFiles`, `HasTags`, `HasGenericImages`, `BelongsToUser`, `CleansUpStorageFiles`, `InvalidatesAdminDashboardCache`, `SanitizesHtmlContent` |
 | [Enums](enums.md) | `enums.md` | Enums PHP: `Role`, `ContentStatus`, `EmailStatus`, `SettingType`, `TokenAbility` |
 | [Comandos Artisan](commands.md) | `commands.md` | Comandos personalizados: `project:install`, `project:clear`, `project:dummy`, `sitemap:generate`, `llms:generate` |
 | [Acciones Admin](acciones-admin.md) | `acciones-admin.md` | Acciones del panel admin (Sitemap, llms.txt, Caché, Logs) |

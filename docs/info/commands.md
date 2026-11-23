@@ -1,6 +1,6 @@
 # Módulo: Comandos Artisan
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
 > Catálogo y especificación técnica exhaustiva de los comandos Artisan personalizados de la plataforma.
 
@@ -8,7 +8,7 @@
 
 ## Resumen
 
-La plataforma incluye 5 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML y la generación de `public/llms.txt`.
+La plataforma incluye 6 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML, la generación de `public/llms.txt` y la emisión segura de tokens API desde CLI.
 
 | Comando | Firma | Archivo | Propósito |
 |---------|-------|---------|-----------|
@@ -17,6 +17,7 @@ La plataforma incluye 5 comandos Artisan personalizados en `app/Console/Commands
 | **project:dummy** | `project:dummy {--fresh}` | `app/Console/Commands/ProjectDummy.php` | Población de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
 | **sitemap:generate** | `sitemap:generate` | `app/Console/Commands/GenerateSitemap.php` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para rutas públicas |
 | **llms:generate** | `llms:generate {--path=}` | `app/Console/Commands/GenerateLlmsTxt.php` | Generación atómica de `public/llms.txt` (o `--path` alternativo para tests) según `llmstxt.org` |
+| **api:token:create** | `api:token:create {email} {name} {--abilities=content:write} {--expires-days=}` | `app/Console/Commands/CreateApiTokenCommand.php` | Emisión desde consola de tokens Sanctum personales respetando estado activo, límites y alcances por rol |
 
 ---
 
@@ -137,4 +138,26 @@ php artisan llms:generate
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-21
+## 6. `php artisan api:token:create`
+
+**Archivo**: `app/Console/Commands/CreateApiTokenCommand.php`  
+**Acción atómica**: `App\Actions\CreateUserTokenAction`
+
+Emite un token personal Laravel Sanctum desde línea de comandos para automatizaciones, integraciones CI/CD o el sincronizador de ingesta `/api/v1/content/*`. Muestra el texto plano del token una única vez en consola.
+
+```bash
+# Token administrativo de ingesta de contenidos:
+php artisan api:token:create admin@example.com "Sync Hub" --abilities=content:write
+
+# Token de solo lectura con caducidad de 90 días:
+php artisan api:token:create user@example.com "Reader App" --abilities=content:read,profile:read --expires-days=90
+```
+
+### Validaciones aplicadas:
+1. Verifica que el usuario existe, tiene `is_active = true` y no está eliminado (`! isDeleted()`).
+2. Comprueba los alcances solicitados frente a `TokenAbility::allowedPersonalValuesFor($user)`: `content:write` únicamente es válido para usuarios con rol `admin` o `superadmin` activos.
+3. Valida `--expires-days` (`>= 1` si se indica) y delega en `CreateUserTokenAction` respetando el máximo de 20 tokens activos por usuario con bloqueo atómico.
+
+---
+
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

@@ -1,6 +1,6 @@
 # Módulo: Panel Admin (Filament)
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
 > Panel de administración completo en `/admin` con CRUD de todos los modelos, dashboard con widgets y navegación organizada por grupos.
 
@@ -32,22 +32,24 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | Resources | `app/Filament/Admin/Resources/` |
 | Pages | `app/Filament/Admin/Pages/` |
 | Widgets | `app/Filament/Admin/Widgets/` |
-| Componentes de formulario | `app/Filament/Components/ContentFormComponents.php`, `ImageCropField.php` |
+| Componentes y concerns | `app/Filament/Components/ContentFormComponents.php`, `ImageCropField.php` (`makeFileRecord16x9`), `app/Filament/Concerns/SyncsCoverFileUpload.php` |
 
 ---
 
-## Resources disponibles
+## Resources y Pages disponibles
 
-| Resource | Modelo | Grupo de navegación | Icono |
+| Resource / Page | Modelo / Destino | Grupo de navegación | Icono |
 |----------|--------|:-------------------:|-------|
 | `UserResource` | User | Sistema | `heroicon-o-users` |
 | `PageResource` | Page | Contenido | `heroicon-o-document-text` |
 | `PostResource` | Post | Contenido | `heroicon-o-newspaper` |
-| `CategoryResource` | Category | Contenido | `heroicon-o-tag` |
+| `CategoryResource` | Category | Contenido | `heroicon-o-folder` |
+| `TagResource` | Tag | Contenido | `heroicon-o-tag` |
 | `SlideResource` | Slide | Media | `heroicon-o-photo` |
 | `SectionResource` | Section | Frontend | `heroicon-o-squares-2x2` |
 | `SettingResource` | Setting | Sistema | `heroicon-o-cog-6-tooth` |
 | `SentEmailResource` | SentEmail | Sistema | `heroicon-o-envelope` |
+| `ApiTokens` | `/admin/api-tokens` | Sistema | `heroicon-o-key` |
 
 ---
 
@@ -55,10 +57,10 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Grupo | Resources / Pages |
 |-------|-----------|
-| **Contenido** | Páginas, Posts, Categorías |
+| **Contenido** | Páginas, Posts, Categorías, Etiquetas |
 | **Media** | Slides |
 | **Frontend** | Secciones |
-| **Sistema** | Usuarios, Configuración, Emails Enviados |
+| **Sistema** | Usuarios, Configuración, Tokens API (`/admin/api-tokens`), Emails Enviados |
 | **Acciones** | Comandos (`/admin/commands`: Limpiar Caché, Regenerar Sitemap, Regenerar `llms.txt`), Ver Logs (`/admin/view-logs`) |
 
 **Orden en el menú**: Contenido → Media → Frontend → Sistema → Acciones
@@ -154,16 +156,18 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Campo | Tipo | Obligatorio | Idiomas / Notas |
 |-------|------|-------------|-----------------|
-| `image` | `ImageCropField::make16x9` | No | Imagen 16:9 con editor, directorio `posts/` |
+| `cover_file_id` | `ImageCropField::makeFileRecord16x9` | No | Portada 16:9 polimórfica en `files` (`SyncsCoverFileUpload` en `CreatePost`/`EditPost`) |
 | `title` | TextInput | Sí (ES) | ES, EN |
-| `content` | RichEditor | No | ES, EN (saneado al guardar vía `SanitizesHtmlContent`) |
+| `content` | `MarkdownEditor` | No | ES, EN (almacena Markdown nativo vía `SanitizesHtmlContent`) |
 | `excerpt` | Textarea | No | ES, EN |
 | `seo_title` | TextInput | No | ES, EN (sección SEO colapsable) |
 | `seo_description` | Textarea | No | ES, EN (sección SEO colapsable) |
 | `seo_keywords` | TextInput | No | ES, EN (sección SEO colapsable) |
 | `slug` | TextInput | No | Único, normalizado con `Str::slug()` (auto-generado desde título si vacío) |
+| `type` | TextInput | No | Tipo editorial opcional (máx. 64 caracteres) |
 | `status` | Select | Sí | Opciones del enum `ContentStatus` (`draft`, `published`) |
 | `categories` | Select múltiple | No | Relación many-to-many con Category y creación rápida segura (`createOptionForm`) |
+| `tags` | Select múltiple | No | Relación polimórfica con Tag y creación rápida segura |
 | `is_active` | Toggle | No | Por defecto: `true` |
 | `featured` | Toggle | No | Por defecto: `false` |
 | `published_at` | DateTimePicker | No | Fecha/hora de publicación (fechas futuras se ocultan en público) |
@@ -200,16 +204,18 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 
 | Campo | Tipo | Obligatorio | Idiomas / Notas |
 |-------|------|-------------|-----------------|
-| `image` | `ImageCropField::make16x9` | No | Imagen 16:9 con editor, directorio `pages/` |
+| `cover_file_id` | `ImageCropField::makeFileRecord16x9` | No | Portada 16:9 polimórfica en `files` (`SyncsCoverFileUpload` en `CreatePage`/`EditPage`) |
 | `title` | TextInput | Sí (ES) | ES, EN |
-| `content` | RichEditor | No | ES, EN (saneado vía `SanitizesHtmlContent`) |
+| `content` | `MarkdownEditor` | No | ES, EN (almacena Markdown nativo vía `SanitizesHtmlContent`) |
 | `excerpt` | Textarea | No | ES, EN |
 | `seo_title` | TextInput | No | ES, EN (sección SEO colapsable) |
 | `seo_description` | Textarea | No | ES, EN (sección SEO colapsable) |
 | `seo_keywords` | TextInput | No | ES, EN (sección SEO colapsable) |
 | `slug` | TextInput | No | Único, normalizado con `Str::slug()` |
+| `type` | TextInput | No | Tipo editorial opcional (máx. 64 caracteres) |
 | `status` | Select | Sí | `ContentStatus` (`draft` / `published`) |
 | `categories` | Select múltiple | No | Relación many-to-many con Category y creación rápida segura |
+| `tags` | Select múltiple | No | Relación polimórfica con Tag y creación rápida segura |
 | `is_active` | Toggle | No | Por defecto: `true` |
 | `featured` | Toggle | No | Por defecto: `false` |
 | `published_at` | DateTimePicker | No | Fecha de publicación |
@@ -399,4 +405,4 @@ Solo `superadmin` y `admin` con cuenta activa pueden acceder.
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-21
+> Creado: 2026-08-26 · Última revisión: 2026-11-23

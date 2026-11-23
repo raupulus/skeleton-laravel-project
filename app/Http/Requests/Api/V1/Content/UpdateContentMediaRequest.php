@@ -26,4 +26,21 @@ class UpdateContentMediaRequest extends FormRequest
             'title' => ['nullable', 'string', 'max:255'],
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'alt' => [
+                'description' => 'Nuevo texto alternativo accesible del archivo (máx. 255 caracteres; enviar `null` para limpiar).',
+                'example' => 'Esquema de antena exterior actualizado',
+            ],
+            'title' => [
+                'description' => 'Nuevo título descriptivo del archivo (máx. 255 caracteres; enviar `null` para limpiar).',
+                'example' => 'Antena exterior 868 MHz',
+            ],
+        ];
+    }
 }

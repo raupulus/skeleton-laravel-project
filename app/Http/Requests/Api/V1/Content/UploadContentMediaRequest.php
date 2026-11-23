@@ -35,4 +35,32 @@ class UploadContentMediaRequest extends FormRequest
             'is_private' => ['nullable', 'boolean'],
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'file' => [
+                'description' => 'Archivo binario (`multipart/form-data`, máx. 20 MB). Acepta JPEG, PNG, GIF, WebP, BMP, HEIC/HEIF/AVIF (Imagick) o PDF; las imágenes se optimizan a WebP sin EXIF y generan 5 miniaturas.',
+            ],
+            'module' => [
+                'description' => 'Subcarpeta lógica de destino en `files` (`[a-z0-9_-]+`, máx. 64 caracteres). Por defecto `content`.',
+                'example' => 'blog',
+            ],
+            'alt' => [
+                'description' => 'Texto alternativo accesible de la imagen (máx. 255 caracteres).',
+                'example' => 'Diagrama de antena LoRa',
+            ],
+            'title' => [
+                'description' => 'Título descriptivo opcional del archivo (máx. 255 caracteres).',
+                'example' => 'Esquema RF 868 MHz',
+            ],
+            'is_private' => [
+                'description' => 'Si es `true`, almacena el archivo en el disco `local` privado protegido por `FilePolicy`. Por defecto `false`.',
+                'example' => false,
+            ],
+        ];
+    }
 }

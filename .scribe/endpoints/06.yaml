@@ -202,9 +202,9 @@ endpoints:
       alt:
         custom: []
         name: alt
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Nuevo texto alternativo accesible del archivo (máx. 255 caracteres; enviar `null` para limpiar). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: b
+        example: 'Esquema de antena exterior actualizado'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -213,17 +213,17 @@ endpoints:
       title:
         custom: []
         name: title
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Nuevo título descriptivo del archivo (máx. 255 caracteres; enviar `null` para limpiar). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: 'n'
+        example: 'Antena exterior 868 MHz'
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         deprecated: false
     cleanBodyParameters:
-      alt: b
-      title: 'n'
+      alt: 'Esquema de antena exterior actualizado'
+      title: 'Antena exterior 868 MHz'
     fileParameters: []
     responses:
       -
@@ -461,9 +461,9 @@ endpoints:
       locale:
         custom: []
         name: locale
-        description: ''
+        description: 'Idioma objetivo de la traducción enviada (`es` o `en`). Por defecto `es`; nunca sobrescribe otros idiomas ya almacenados.'
         required: false
-        example: en
+        example: es
         type: string
         enumValues:
           - es
@@ -474,9 +474,9 @@ endpoints:
       slug:
         custom: []
         name: slug
-        description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
+        description: 'Identificador URL amigable único en kebab-case (obligatorio en POST). Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: b
+        example: guia-antenas-lora
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -485,9 +485,9 @@ endpoints:
       title:
         custom: []
         name: title
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Título de la entrada en el idioma indicado (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: 'n'
+        example: 'Guía práctica de antenas LoRa'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -496,9 +496,9 @@ endpoints:
       type:
         custom: []
         name: type
-        description: 'El campo value no debe tener más de 64 caracteres.'
+        description: 'Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. `guide-novice`, `tech-news`). El campo value no debe tener más de 64 caracteres.'
         required: false
-        example: g
+        example: guide-novice
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -507,9 +507,9 @@ endpoints:
       status:
         custom: []
         name: status
-        description: ''
+        description: 'Estado de publicación (`draft` o `published`). Por defecto `draft`.'
         required: false
-        example: architecto
+        example: draft
         type: string
         enumValues:
           - draft
@@ -520,9 +520,9 @@ endpoints:
       is_active:
         custom: []
         name: is_active
-        description: ''
+        description: 'Indica si la entrada está habilitada para mostrarse cuando su estado sea `published`. Por defecto `true`.'
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -531,7 +531,7 @@ endpoints:
       featured:
         custom: []
         name: featured
-        description: ''
+        description: 'Marca si la entrada es destacada en listados. Por defecto `false`.'
         required: false
         example: false
         type: boolean
@@ -542,9 +542,9 @@ endpoints:
       description:
         custom: []
         name: description
-        description: 'El campo value no debe tener más de 1000 caracteres.'
+        description: 'Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres). El campo value no debe tener más de 1000 caracteres.'
         required: false
-        example: 'Et animi quos velit et fugiat.'
+        example: 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -553,9 +553,12 @@ endpoints:
       content:
         custom: []
         name: content
-        description: ''
+        description: 'Cuerpo principal en Markdown puro (se almacena nativo y se sanea al renderizar).'
         required: true
-        example: architecto
+        example: |-
+          ## Introducción
+
+          Contenido en **Markdown** nativo.
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -564,9 +567,9 @@ endpoints:
       category:
         custom: []
         name: category
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la categoría principal (`is_primary = true`, `position = 0`). El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: 'n'
+        example: antenas
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -575,9 +578,9 @@ endpoints:
       subcategory:
         custom: []
         name: subcategory
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre. El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: g
+        example: radiofrecuencia
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -586,10 +589,10 @@ endpoints:
       categories:
         custom: []
         name: categories
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de cada categoría adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.'
         required: false
         example:
-          - z
+          - lora
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -598,9 +601,9 @@ endpoints:
       tag:
         custom: []
         name: tag
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la etiqueta principal (`is_primary = true`, `position = 0`). El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: m
+        example: lora
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -609,10 +612,10 @@ endpoints:
       tags:
         custom: []
         name: tags
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de cada etiqueta adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.'
         required: false
         example:
-          - i
+          - dbi
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -621,9 +624,9 @@ endpoints:
       cover_file_id:
         custom: []
         name: cover_file_id
-        description: ''
+        description: 'ID de un archivo de imagen subido previamente vía `POST /api/v1/content/media` (`role = cover`).'
         required: false
-        example: 16
+        example: 41
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -632,10 +635,10 @@ endpoints:
       inline_file_ids:
         custom: []
         name: inline_file_ids
-        description: ''
+        description: 'ID numérico de un registro `File` existente en disco y autorizado para el actor.'
         required: false
         example:
-          - 16
+          - 42
         type: 'integer[]'
         enumValues: []
         exampleWasSpecified: false
@@ -644,9 +647,14 @@ endpoints:
       gallery:
         custom: []
         name: gallery
-        description: 'El campo value no debe tener más de 30 elementos.'
+        description: 'Imágenes adicionales ordenadas para la galería (`role = gallery`, máx. 30 elementos). El campo value no debe tener más de 30 elementos.'
         required: false
-        example: null
+        example:
+          -
+            file_id: 43
+            alt: 'Vista lateral de la instalación'
+            caption: 'Mástil en azotea despejada'
+            position: 0
         type: 'object[]'
         enumValues: []
         exampleWasSpecified: false
@@ -655,9 +663,12 @@ endpoints:
       seo:
         custom: []
         name: seo
-        description: ''
+        description: 'Metadatos SEO explícitos para el `locale` indicado (con fallback automático a `title`, `description` y `tag/tags`).'
         required: false
-        example: null
+        example:
+          title: 'Guía de antenas LoRa | Skeleton'
+          description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
+          keywords: 'lora, antenas, dbi'
         type: object
         enumValues: []
         exampleWasSpecified: false
@@ -666,9 +677,9 @@ endpoints:
       seo.title:
         custom: []
         name: seo.title
-        description: 'El campo value no debe tener más de 160 caracteres.'
+        description: 'Título SEO personalizado (máx. 160 caracteres). El campo value no debe tener más de 160 caracteres.'
         required: false
-        example: 'n'
+        example: 'Guía de antenas LoRa | Skeleton'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -677,9 +688,9 @@ endpoints:
       seo.description:
         custom: []
         name: seo.description
-        description: 'El campo value no debe tener más de 320 caracteres.'
+        description: 'Meta descripción SEO personalizada (máx. 320 caracteres). El campo value no debe tener más de 320 caracteres.'
         required: false
-        example: 'Animi quos velit et fugiat.'
+        example: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -688,9 +699,9 @@ endpoints:
       seo.keywords:
         custom: []
         name: seo.keywords
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Palabras clave SEO separadas por comas (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: d
+        example: 'lora, antenas, dbi'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -699,9 +710,9 @@ endpoints:
       published_at:
         custom: []
         name: published_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-23T10:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -710,9 +721,9 @@ endpoints:
       created_at:
         custom: []
         name: created_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-20T09:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -721,9 +732,9 @@ endpoints:
       updated_at:
         custom: []
         name: updated_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-23T10:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -732,10 +743,10 @@ endpoints:
       related_files:
         custom: []
         name: related_files
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Identificador o ruta relativa declarativa (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
         example:
-          - l
+          - media/shared/esquema.webp
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -744,9 +755,9 @@ endpoints:
       extra:
         custom: []
         name: extra
-        description: ''
+        description: 'Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).'
         required: false
-        example: null
+        example: []
         type: object
         enumValues: []
         exampleWasSpecified: false
@@ -755,9 +766,9 @@ endpoints:
       'gallery[].file_id':
         custom: []
         name: 'gallery[].file_id'
-        description: ''
+        description: 'ID de un registro `File` de tipo imagen válido en BD y disco.'
         required: true
-        example: 16
+        example: 43
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -766,9 +777,9 @@ endpoints:
       'gallery[].alt':
         custom: []
         name: 'gallery[].alt'
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: 'n'
+        example: 'Vista lateral de la instalación'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -777,9 +788,9 @@ endpoints:
       'gallery[].caption':
         custom: []
         name: 'gallery[].caption'
-        description: 'El campo value no debe tener más de 500 caracteres.'
+        description: 'Pie de foto opcional en la galería (máx. 500 caracteres). El campo value no debe tener más de 500 caracteres.'
         required: false
-        example: g
+        example: 'Mástil en azotea despejada'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -788,49 +799,53 @@ endpoints:
       'gallery[].position':
         custom: []
         name: 'gallery[].position'
-        description: 'El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
+        description: 'Posición de ordenación en la galería (`0` a `1000`). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
         required: false
-        example: 16
+        example: 0
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         deprecated: false
     cleanBodyParameters:
-      locale: en
-      slug: b
-      title: 'n'
-      type: g
-      status: architecto
-      is_active: false
+      locale: es
+      slug: guia-antenas-lora
+      title: 'Guía práctica de antenas LoRa'
+      type: guide-novice
+      status: draft
+      is_active: true
       featured: false
-      description: 'Et animi quos velit et fugiat.'
-      content: architecto
-      category: 'n'
-      subcategory: g
+      description: 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.'
+      content: |-
+        ## Introducción
+
+        Contenido en **Markdown** nativo.
+      category: antenas
+      subcategory: radiofrecuencia
       categories:
-        - z
-      tag: m
+        - lora
+      tag: lora
       tags:
-        - i
-      cover_file_id: 16
+        - dbi
+      cover_file_id: 41
       inline_file_ids:
-        - 16
-      seo:
-        title: 'n'
-        description: 'Animi quos velit et fugiat.'
-        keywords: d
-      published_at: '2026-11-23T11:27:15'
-      created_at: '2026-11-23T11:27:15'
-      updated_at: '2026-11-23T11:27:15'
-      related_files:
-        - l
+        - 42
       gallery:
         -
-          file_id: 16
-          alt: 'n'
-          caption: g
-          position: 16
+          file_id: 43
+          alt: 'Vista lateral de la instalación'
+          caption: 'Mástil en azotea despejada'
+          position: 0
+      seo:
+        title: 'Guía de antenas LoRa | Skeleton'
+        description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
+        keywords: 'lora, antenas, dbi'
+      published_at: '2026-11-23T10:00:00+01:00'
+      created_at: '2026-11-20T09:00:00+01:00'
+      updated_at: '2026-11-23T10:00:00+01:00'
+      related_files:
+        - media/shared/esquema.webp
+      extra: []
     fileParameters: []
     responses:
       -
@@ -904,9 +919,9 @@ endpoints:
       locale:
         custom: []
         name: locale
-        description: ''
+        description: 'Idioma objetivo de la traducción enviada (`es` o `en`). Por defecto `es`; nunca sobrescribe otros idiomas ya almacenados.'
         required: false
-        example: en
+        example: es
         type: string
         enumValues:
           - es
@@ -917,9 +932,9 @@ endpoints:
       slug:
         custom: []
         name: slug
-        description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
+        description: 'Slug URL opcional; por defecto se conserva el identificador de la ruta. Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: b
+        example: guia-antenas-lora
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -928,9 +943,9 @@ endpoints:
       title:
         custom: []
         name: title
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Título de la entrada en el idioma indicado (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: 'n'
+        example: 'Guía práctica de antenas LoRa'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -939,9 +954,9 @@ endpoints:
       type:
         custom: []
         name: type
-        description: 'El campo value no debe tener más de 64 caracteres.'
+        description: 'Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. `guide-novice`, `tech-news`). El campo value no debe tener más de 64 caracteres.'
         required: false
-        example: g
+        example: guide-novice
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -950,9 +965,9 @@ endpoints:
       status:
         custom: []
         name: status
-        description: ''
+        description: 'Estado de publicación (`draft` o `published`). Por defecto `draft`.'
         required: false
-        example: architecto
+        example: draft
         type: string
         enumValues:
           - draft
@@ -963,7 +978,7 @@ endpoints:
       is_active:
         custom: []
         name: is_active
-        description: ''
+        description: 'Indica si la entrada está habilitada para mostrarse cuando su estado sea `published`. Por defecto `true`.'
         required: false
         example: true
         type: boolean
@@ -974,9 +989,9 @@ endpoints:
       featured:
         custom: []
         name: featured
-        description: ''
+        description: 'Marca si la entrada es destacada en listados. Por defecto `false`.'
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -985,9 +1000,9 @@ endpoints:
       description:
         custom: []
         name: description
-        description: 'El campo value no debe tener más de 1000 caracteres.'
+        description: 'Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres). El campo value no debe tener más de 1000 caracteres.'
         required: false
-        example: 'Et animi quos velit et fugiat.'
+        example: 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -996,9 +1011,12 @@ endpoints:
       content:
         custom: []
         name: content
-        description: ''
+        description: 'Cuerpo principal en Markdown puro (se almacena nativo y se sanea al renderizar).'
         required: true
-        example: architecto
+        example: |-
+          ## Introducción
+
+          Contenido en **Markdown** nativo.
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1007,9 +1025,9 @@ endpoints:
       category:
         custom: []
         name: category
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la categoría principal (`is_primary = true`, `position = 0`). El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: 'n'
+        example: antenas
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1018,9 +1036,9 @@ endpoints:
       subcategory:
         custom: []
         name: subcategory
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre. El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: g
+        example: radiofrecuencia
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1029,10 +1047,10 @@ endpoints:
       categories:
         custom: []
         name: categories
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de cada categoría adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.'
         required: false
         example:
-          - z
+          - lora
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1041,9 +1059,9 @@ endpoints:
       tag:
         custom: []
         name: tag
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la etiqueta principal (`is_primary = true`, `position = 0`). El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: m
+        example: lora
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1052,10 +1070,10 @@ endpoints:
       tags:
         custom: []
         name: tags
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de cada etiqueta adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.'
         required: false
         example:
-          - i
+          - dbi
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1064,9 +1082,9 @@ endpoints:
       cover_file_id:
         custom: []
         name: cover_file_id
-        description: ''
+        description: 'ID de un archivo de imagen subido previamente vía `POST /api/v1/content/media` (`role = cover`).'
         required: false
-        example: 16
+        example: 41
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -1075,10 +1093,10 @@ endpoints:
       inline_file_ids:
         custom: []
         name: inline_file_ids
-        description: ''
+        description: 'ID numérico de un registro `File` existente en disco y autorizado para el actor.'
         required: false
         example:
-          - 16
+          - 42
         type: 'integer[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1087,9 +1105,14 @@ endpoints:
       gallery:
         custom: []
         name: gallery
-        description: 'El campo value no debe tener más de 30 elementos.'
+        description: 'Imágenes adicionales ordenadas para la galería (`role = gallery`, máx. 30 elementos). El campo value no debe tener más de 30 elementos.'
         required: false
-        example: null
+        example:
+          -
+            file_id: 43
+            alt: 'Vista lateral de la instalación'
+            caption: 'Mástil en azotea despejada'
+            position: 0
         type: 'object[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1098,9 +1121,12 @@ endpoints:
       seo:
         custom: []
         name: seo
-        description: ''
+        description: 'Metadatos SEO explícitos para el `locale` indicado (con fallback automático a `title`, `description` y `tag/tags`).'
         required: false
-        example: null
+        example:
+          title: 'Guía de antenas LoRa | Skeleton'
+          description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
+          keywords: 'lora, antenas, dbi'
         type: object
         enumValues: []
         exampleWasSpecified: false
@@ -1109,9 +1135,9 @@ endpoints:
       seo.title:
         custom: []
         name: seo.title
-        description: 'El campo value no debe tener más de 160 caracteres.'
+        description: 'Título SEO personalizado (máx. 160 caracteres). El campo value no debe tener más de 160 caracteres.'
         required: false
-        example: 'n'
+        example: 'Guía de antenas LoRa | Skeleton'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1120,9 +1146,9 @@ endpoints:
       seo.description:
         custom: []
         name: seo.description
-        description: 'El campo value no debe tener más de 320 caracteres.'
+        description: 'Meta descripción SEO personalizada (máx. 320 caracteres). El campo value no debe tener más de 320 caracteres.'
         required: false
-        example: 'Animi quos velit et fugiat.'
+        example: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1131,9 +1157,9 @@ endpoints:
       seo.keywords:
         custom: []
         name: seo.keywords
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Palabras clave SEO separadas por comas (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: d
+        example: 'lora, antenas, dbi'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1142,9 +1168,9 @@ endpoints:
       published_at:
         custom: []
         name: published_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-23T10:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1153,9 +1179,9 @@ endpoints:
       created_at:
         custom: []
         name: created_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-20T09:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1164,9 +1190,9 @@ endpoints:
       updated_at:
         custom: []
         name: updated_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-23T10:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1175,10 +1201,10 @@ endpoints:
       related_files:
         custom: []
         name: related_files
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Identificador o ruta relativa declarativa (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
         example:
-          - l
+          - media/shared/esquema.webp
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1187,9 +1213,9 @@ endpoints:
       extra:
         custom: []
         name: extra
-        description: ''
+        description: 'Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).'
         required: false
-        example: null
+        example: []
         type: object
         enumValues: []
         exampleWasSpecified: false
@@ -1198,9 +1224,9 @@ endpoints:
       'gallery[].file_id':
         custom: []
         name: 'gallery[].file_id'
-        description: ''
+        description: 'ID de un registro `File` de tipo imagen válido en BD y disco.'
         required: true
-        example: 16
+        example: 43
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -1209,9 +1235,9 @@ endpoints:
       'gallery[].alt':
         custom: []
         name: 'gallery[].alt'
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: 'n'
+        example: 'Vista lateral de la instalación'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1220,9 +1246,9 @@ endpoints:
       'gallery[].caption':
         custom: []
         name: 'gallery[].caption'
-        description: 'El campo value no debe tener más de 500 caracteres.'
+        description: 'Pie de foto opcional en la galería (máx. 500 caracteres). El campo value no debe tener más de 500 caracteres.'
         required: false
-        example: g
+        example: 'Mástil en azotea despejada'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1231,49 +1257,53 @@ endpoints:
       'gallery[].position':
         custom: []
         name: 'gallery[].position'
-        description: 'El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
+        description: 'Posición de ordenación en la galería (`0` a `1000`). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
         required: false
-        example: 16
+        example: 0
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         deprecated: false
     cleanBodyParameters:
-      locale: en
-      slug: b
-      title: 'n'
-      type: g
-      status: architecto
+      locale: es
+      slug: guia-antenas-lora
+      title: 'Guía práctica de antenas LoRa'
+      type: guide-novice
+      status: draft
       is_active: true
-      featured: true
-      description: 'Et animi quos velit et fugiat.'
-      content: architecto
-      category: 'n'
-      subcategory: g
+      featured: false
+      description: 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.'
+      content: |-
+        ## Introducción
+
+        Contenido en **Markdown** nativo.
+      category: antenas
+      subcategory: radiofrecuencia
       categories:
-        - z
-      tag: m
+        - lora
+      tag: lora
       tags:
-        - i
-      cover_file_id: 16
+        - dbi
+      cover_file_id: 41
       inline_file_ids:
-        - 16
-      seo:
-        title: 'n'
-        description: 'Animi quos velit et fugiat.'
-        keywords: d
-      published_at: '2026-11-23T11:27:15'
-      created_at: '2026-11-23T11:27:15'
-      updated_at: '2026-11-23T11:27:15'
-      related_files:
-        - l
+        - 42
       gallery:
         -
-          file_id: 16
-          alt: 'n'
-          caption: g
-          position: 16
+          file_id: 43
+          alt: 'Vista lateral de la instalación'
+          caption: 'Mástil en azotea despejada'
+          position: 0
+      seo:
+        title: 'Guía de antenas LoRa | Skeleton'
+        description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
+        keywords: 'lora, antenas, dbi'
+      published_at: '2026-11-23T10:00:00+01:00'
+      created_at: '2026-11-20T09:00:00+01:00'
+      updated_at: '2026-11-23T10:00:00+01:00'
+      related_files:
+        - media/shared/esquema.webp
+      extra: []
     fileParameters: []
     responses:
       -
@@ -1347,9 +1377,9 @@ endpoints:
       locale:
         custom: []
         name: locale
-        description: ''
+        description: 'Idioma objetivo de la traducción enviada (`es` o `en`). Por defecto `es`; nunca sobrescribe otros idiomas ya almacenados.'
         required: false
-        example: en
+        example: es
         type: string
         enumValues:
           - es
@@ -1360,9 +1390,9 @@ endpoints:
       slug:
         custom: []
         name: slug
-        description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
+        description: 'Slug URL opcional; por defecto se conserva el identificador de la ruta. Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: b
+        example: guia-antenas-lora
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1371,9 +1401,9 @@ endpoints:
       title:
         custom: []
         name: title
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Título de la entrada en el idioma indicado (máx. 255 caracteres; opcional en PATCH). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: 'n'
+        example: 'Guía práctica de antenas LoRa'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1382,9 +1412,9 @@ endpoints:
       type:
         custom: []
         name: type
-        description: 'El campo value no debe tener más de 64 caracteres.'
+        description: 'Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. `guide-novice`, `tech-news`). El campo value no debe tener más de 64 caracteres.'
         required: false
-        example: g
+        example: guide-novice
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1393,9 +1423,9 @@ endpoints:
       status:
         custom: []
         name: status
-        description: ''
+        description: 'Estado de publicación (`draft` o `published`). Por defecto `draft`.'
         required: false
-        example: architecto
+        example: draft
         type: string
         enumValues:
           - draft
@@ -1406,7 +1436,7 @@ endpoints:
       is_active:
         custom: []
         name: is_active
-        description: ''
+        description: 'Indica si la entrada está habilitada para mostrarse cuando su estado sea `published`. Por defecto `true`.'
         required: false
         example: true
         type: boolean
@@ -1417,9 +1447,9 @@ endpoints:
       featured:
         custom: []
         name: featured
-        description: ''
+        description: 'Marca si la entrada es destacada en listados. Por defecto `false`.'
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1428,9 +1458,9 @@ endpoints:
       description:
         custom: []
         name: description
-        description: 'El campo value no debe tener más de 1000 caracteres.'
+        description: 'Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres). El campo value no debe tener más de 1000 caracteres.'
         required: false
-        example: 'Et animi quos velit et fugiat.'
+        example: 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1439,9 +1469,12 @@ endpoints:
       content:
         custom: []
         name: content
-        description: ''
+        description: 'Cuerpo principal en Markdown puro (opcional en PATCH; se almacena nativo y se sanea al renderizar).'
         required: false
-        example: architecto
+        example: |-
+          ## Introducción
+
+          Contenido en **Markdown** nativo.
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1450,9 +1483,9 @@ endpoints:
       category:
         custom: []
         name: category
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la categoría principal (`is_primary = true`, `position = 0`). El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: 'n'
+        example: antenas
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1461,9 +1494,9 @@ endpoints:
       subcategory:
         custom: []
         name: subcategory
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre. El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: g
+        example: radiofrecuencia
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1472,10 +1505,10 @@ endpoints:
       categories:
         custom: []
         name: categories
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de cada categoría adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.'
         required: false
         example:
-          - z
+          - lora
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1484,9 +1517,9 @@ endpoints:
       tag:
         custom: []
         name: tag
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la etiqueta principal (`is_primary = true`, `position = 0`). El campo value no debe tener más de 100 caracteres.'
         required: false
-        example: m
+        example: lora
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1495,10 +1528,10 @@ endpoints:
       tags:
         custom: []
         name: tags
-        description: 'El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de cada etiqueta adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.'
         required: false
         example:
-          - i
+          - dbi
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1507,9 +1540,9 @@ endpoints:
       cover_file_id:
         custom: []
         name: cover_file_id
-        description: ''
+        description: 'ID de un archivo de imagen subido previamente vía `POST /api/v1/content/media` (`role = cover`).'
         required: false
-        example: 16
+        example: 41
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -1518,10 +1551,10 @@ endpoints:
       inline_file_ids:
         custom: []
         name: inline_file_ids
-        description: ''
+        description: 'ID numérico de un registro `File` existente en disco y autorizado para el actor.'
         required: false
         example:
-          - 16
+          - 42
         type: 'integer[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1530,9 +1563,14 @@ endpoints:
       gallery:
         custom: []
         name: gallery
-        description: 'El campo value no debe tener más de 30 elementos.'
+        description: 'Imágenes adicionales ordenadas para la galería (`role = gallery`, máx. 30 elementos). El campo value no debe tener más de 30 elementos.'
         required: false
-        example: null
+        example:
+          -
+            file_id: 43
+            alt: 'Vista lateral de la instalación'
+            caption: 'Mástil en azotea despejada'
+            position: 0
         type: 'object[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1541,9 +1579,12 @@ endpoints:
       seo:
         custom: []
         name: seo
-        description: ''
+        description: 'Metadatos SEO explícitos para el `locale` indicado (con fallback automático a `title`, `description` y `tag/tags`).'
         required: false
-        example: null
+        example:
+          title: 'Guía de antenas LoRa | Skeleton'
+          description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
+          keywords: 'lora, antenas, dbi'
         type: object
         enumValues: []
         exampleWasSpecified: false
@@ -1552,9 +1593,9 @@ endpoints:
       seo.title:
         custom: []
         name: seo.title
-        description: 'El campo value no debe tener más de 160 caracteres.'
+        description: 'Título SEO personalizado (máx. 160 caracteres). El campo value no debe tener más de 160 caracteres.'
         required: false
-        example: 'n'
+        example: 'Guía de antenas LoRa | Skeleton'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1563,9 +1604,9 @@ endpoints:
       seo.description:
         custom: []
         name: seo.description
-        description: 'El campo value no debe tener más de 320 caracteres.'
+        description: 'Meta descripción SEO personalizada (máx. 320 caracteres). El campo value no debe tener más de 320 caracteres.'
         required: false
-        example: 'Animi quos velit et fugiat.'
+        example: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1574,9 +1615,9 @@ endpoints:
       seo.keywords:
         custom: []
         name: seo.keywords
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Palabras clave SEO separadas por comas (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: d
+        example: 'lora, antenas, dbi'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1585,9 +1626,9 @@ endpoints:
       published_at:
         custom: []
         name: published_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-23T10:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1596,9 +1637,9 @@ endpoints:
       created_at:
         custom: []
         name: created_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-20T09:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1607,9 +1648,9 @@ endpoints:
       updated_at:
         custom: []
         name: updated_at
-        description: 'El campo value debe ser una fecha válida.'
+        description: 'Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:27:15'
+        example: '2026-11-23T10:00:00+01:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1618,10 +1659,10 @@ endpoints:
       related_files:
         custom: []
         name: related_files
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Identificador o ruta relativa declarativa (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
         example:
-          - l
+          - media/shared/esquema.webp
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -1630,9 +1671,9 @@ endpoints:
       extra:
         custom: []
         name: extra
-        description: ''
+        description: 'Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).'
         required: false
-        example: null
+        example: []
         type: object
         enumValues: []
         exampleWasSpecified: false
@@ -1641,9 +1682,9 @@ endpoints:
       'gallery[].file_id':
         custom: []
         name: 'gallery[].file_id'
-        description: ''
+        description: 'ID de un registro `File` de tipo imagen válido en BD y disco.'
         required: true
-        example: 16
+        example: 43
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -1652,9 +1693,9 @@ endpoints:
       'gallery[].alt':
         custom: []
         name: 'gallery[].alt'
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: false
-        example: 'n'
+        example: 'Vista lateral de la instalación'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1663,9 +1704,9 @@ endpoints:
       'gallery[].caption':
         custom: []
         name: 'gallery[].caption'
-        description: 'El campo value no debe tener más de 500 caracteres.'
+        description: 'Pie de foto opcional en la galería (máx. 500 caracteres). El campo value no debe tener más de 500 caracteres.'
         required: false
-        example: g
+        example: 'Mástil en azotea despejada'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1674,49 +1715,53 @@ endpoints:
       'gallery[].position':
         custom: []
         name: 'gallery[].position'
-        description: 'El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
+        description: 'Posición de ordenación en la galería (`0` a `1000`). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
         required: false
-        example: 16
+        example: 0
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         deprecated: false
     cleanBodyParameters:
-      locale: en
-      slug: b
-      title: 'n'
-      type: g
-      status: architecto
+      locale: es
+      slug: guia-antenas-lora
+      title: 'Guía práctica de antenas LoRa'
+      type: guide-novice
+      status: draft
       is_active: true
-      featured: true
-      description: 'Et animi quos velit et fugiat.'
-      content: architecto
-      category: 'n'
-      subcategory: g
+      featured: false
+      description: 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.'
+      content: |-
+        ## Introducción
+
+        Contenido en **Markdown** nativo.
+      category: antenas
+      subcategory: radiofrecuencia
       categories:
-        - z
-      tag: m
+        - lora
+      tag: lora
       tags:
-        - i
-      cover_file_id: 16
+        - dbi
+      cover_file_id: 41
       inline_file_ids:
-        - 16
-      seo:
-        title: 'n'
-        description: 'Animi quos velit et fugiat.'
-        keywords: d
-      published_at: '2026-11-23T11:27:15'
-      created_at: '2026-11-23T11:27:15'
-      updated_at: '2026-11-23T11:27:15'
-      related_files:
-        - l
+        - 42
       gallery:
         -
-          file_id: 16
-          alt: 'n'
-          caption: g
-          position: 16
+          file_id: 43
+          alt: 'Vista lateral de la instalación'
+          caption: 'Mástil en azotea despejada'
+          position: 0
+      seo:
+        title: 'Guía de antenas LoRa | Skeleton'
+        description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
+        keywords: 'lora, antenas, dbi'
+      published_at: '2026-11-23T10:00:00+01:00'
+      created_at: '2026-11-20T09:00:00+01:00'
+      updated_at: '2026-11-23T10:00:00+01:00'
+      related_files:
+        - media/shared/esquema.webp
+      extra: []
     fileParameters: []
     responses:
       -

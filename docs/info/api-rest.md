@@ -41,7 +41,7 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | Tag Controller | `app/Http/Controllers/Api/V1/TagApiController.php` |
 | Content Ingestion | `app/Http/Controllers/Api/V1/ContentIngestionApiController.php`, `ContentMediaApiController.php` |
 | FormRequests | `app/Http/Requests/Api/V1/Auth/*`, `TokenCreateRequest.php`, `Content/*` |
-| API Resources | `app/Http/Resources/` (`CategoryResource`, `ContentEntryResource`, `FileResource`, `PageResource`, `PostResource`, `TagResource`, `TokenResource`, `UserResource`) |
+| API Resources | `app/Http/Resources/` (`CategoryResource`, `ContentEntryResource`, `FileResource`, `SocialImageResource`, `PageResource`, `PostResource`, `TagResource`, `TokenResource`, `UserResource`) |
 | Config Scribe | `config/scribe.php` (`throttle:60,1`, textos ES) |
 | Respuestas y Envelope | `app/Support/ApiResponse.php`, `app/Http/Controllers/Api/BaseApiController.php` |
 | Abilities Sanctum | `app/Enums/TokenAbility.php` |
@@ -85,8 +85,8 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 
 ### Ingesta de Contenidos (`content:write` + Administrador Activo)
 
-Ver especificación completa en [content-ingestion-api.md](content-ingestion-api.md):
-- `GET /api/v1/content/collections`, `POST /api/v1/content/media` (`throttle:30,1`), `GET /api/v1/content/{collection}/{slug}`, `POST /api/v1/content/{collection}` (`409` si existe), `PUT/PATCH /api/v1/content/{collection}/{slug}` y `DELETE /api/v1/content/{collection}/{slug}`.
+Ver contrato completo y ejemplos copiables en [content-ingestion-api.md](content-ingestion-api.md):
+- `GET /api/v1/content/collections`, `POST /api/v1/content/media` (`throttle:30,1`), `PATCH /api/v1/content/media/{file}` (`throttle:30,1`), `POST /api/v1/content/media/{file}/replace` (`throttle:30,1`), `GET /api/v1/content/{collection}/{slug}`, `POST /api/v1/content/{collection}` (`409` si existe), `PUT/PATCH /api/v1/content/{collection}/{slug}` y `DELETE /api/v1/content/{collection}/{slug}`.
 
 ---
 
@@ -113,8 +113,10 @@ Todos los grupos de endpoints de la API v1 cuentan con rate limiting configurado
 | `POST /api/v1/auth/forgot-password` | 3 peticiones/minuto (`throttle:3,1`) |
 | `POST /api/v1/auth/reset-password` | 5 peticiones/minuto (`throttle:5,1`) |
 | `GET /api/v1/auth/user`, `POST /api/v1/auth/logout` | 60 peticiones/minuto (`throttle:60,1`) |
-| Contenido público (`/posts`, `/pages`, `/categories`) | 60 peticiones/minuto (`throttle:60,1`) |
+| Contenido público (`/posts`, `/pages`, `/categories`, `/tags`) | 60 peticiones/minuto (`throttle:60,1`) |
 | Gestión de tokens (`/api/v1/user/tokens/*`) | 20 peticiones/minuto (`throttle:20,1`) |
+| Media de ingesta (`/api/v1/content/media*`) | 30 peticiones/minuto (`throttle:30,1`) |
+| Entradas y colecciones (`/api/v1/content/{collection}*`, `/collections`) | 60 peticiones/minuto (`throttle:60,1`) |
 
 ---
 
@@ -145,7 +147,7 @@ Por seguridad, `config/scribe.php` mantiene **desactivados permanentemente** `Re
 
 ```bash
 php artisan scribe:generate --force
-# Accesible en: /docs (throttle:60,1, sin fuentes externas)
+# Accesible en: /docs (HTML), /docs.openapi (OpenAPI 3.0.3) y /docs.postman (Postman v2.1), con throttle:60,1 y sin fuentes externas
 ```
 
 ---

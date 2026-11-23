@@ -1,14 +1,14 @@
 # Módulo: Traits
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> Traits reutilizables que encapsulan comportamiento compartido entre modelos: generación de slug, estados de contenido, campos SEO, asignación de autor, saneamiento HTML, limpieza física de archivos e invalidación de caché.
+> Traits reutilizables que encapsulan comportamiento compartido entre modelos: generación de slug, estados de contenido, campos SEO, archivos polimórficos, etiquetas, imágenes genéricas, asignación de autor, saneamiento HTML/Markdown, limpieza física de archivos e invalidación de caché.
 
 ---
 
 ## Resumen
 
-La plataforma utiliza siete traits para evitar duplicación de lógica entre los modelos de contenido y mantenimiento. Los traits se registran automáticamente mediante `boot{TraitName}()` en los modelos que los usan y proporcionan scopes, relaciones, eventos y métodos helper.
+La plataforma utiliza diez traits en `app/Traits/` para evitar duplicación de lógica entre modelos de contenido, multimedia y mantenimiento. Los traits con inicialización se registran automáticamente mediante `boot{TraitName}()` en los modelos que los usan y proporcionan scopes, relaciones, eventos y métodos helper.
 
 ---
 
@@ -83,9 +83,44 @@ Asigna automáticamente el usuario autenticado como autor al crear contenido.
 
 **Archivo**: `app/Traits/SanitizesHtmlContent.php`
 
-Sanea automáticamente campos HTML y bloques modulares antes de persistirse mediante `HtmlSanitizerService` (bloqueo de `<script>`, `<svg>`, atributos `on*`, esquemas peligrosos y garantía de `rel="noopener noreferrer"` en `target="_blank"`).
+Preserva cadenas en Markdown nativo (p. ej. `Post::$content` y `Page::$content`, que se renderizan de forma segura en la capa de vista con `MarkdownService::toSafeHtml()`) y sanea recursivamente estructuras de bloques modulares HTML mediante `HtmlSanitizerService` (bloqueo de `<script>`, `<svg>`, atributos `on*`, esquemas peligrosos y garantía de `rel="noopener noreferrer"` en `target="_blank"`).
 
 **Usado en**: `Post`, `Page`, `Section`
+
+---
+
+## HasFiles
+
+**Archivo**: `app/Traits/HasFiles.php`
+
+Proporciona relación polimórfica `files()` sobre `fileables` (con pivote `role`, `position`, `alt`, `caption`) y helpers para gestionar portada, galería y adjuntos inline:
+- `coverFile(): ?File` — Resuelve la portada (`role = 'cover'`).
+- `galleryFiles(): Collection` — Devuelve la galería ordenada por `position`.
+- `inlineFiles(): Collection` — Devuelve archivos incrustados en Markdown (`role = 'inline'`).
+- `syncCoverFile(?int $fileId, ?string $alt = null, ?string $caption = null)`
+- `syncGalleryFiles(array $items)` / `syncInlineFiles(array $fileIds)`
+
+**Usado en**: `Post`, `Page`
+
+---
+
+## HasTags
+
+**Archivo**: `app/Traits/HasTags.php`
+
+Proporciona la relación polimórfica `tags()` sobre `taggables` (ordenada por `is_primary DESC, position ASC`) y `syncTagsOrdered(array $tagIds)` para asignar una etiqueta principal (`is_primary = true`) y etiquetas secundarias manteniendo el orden.
+
+**Usado en**: `Post`, `Page`
+
+---
+
+## HasGenericImages
+
+**Archivo**: `app/Traits/HasGenericImages.php`
+
+Expone utilidades y catálogo de rutas hacia las imágenes WebP genéricas de respaldo en `public/images/default/errors/` (`not_found`, `not_authorized`, `not_image`, `error`) cuando un archivo solicitado no existe, no es imagen o carece de permisos.
+
+**Usado en**: `File`, `FileThumbnail`, controladores de servicio de archivos (`/file/*`)
 
 ---
 
@@ -109,4 +144,4 @@ Invalida de forma determinista las claves cacheadas del dashboard de administrac
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-21
+> Creado: 2026-08-26 · Última revisión: 2026-11-23

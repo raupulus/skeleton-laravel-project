@@ -2070,7 +2070,7 @@ genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para e
     --form "alt=Portada del artículo"\
     --form "title=Portada principal"\
     --form "is_private="\
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php7o64njlaon9h5Fj8x9s" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php3d3l8q84s21e7lQst4p" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2243,7 +2243,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php7o64njlaon9h5Fj8x9s</code></p>
+<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php3d3l8q84s21e7lQst4p</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>module</code></b>&nbsp;&nbsp;
@@ -2324,8 +2324,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"alt\": \"b\",
-    \"title\": \"n\"
+    \"alt\": \"Esquema de antena exterior actualizado\",
+    \"title\": \"Antena exterior 868 MHz\"
 }"
 </code></pre></div>
 
@@ -2342,8 +2342,8 @@ const headers = {
 };
 
 let body = {
-    "alt": "b",
-    "title": "n"
+    "alt": "Esquema de antena exterior actualizado",
+    "title": "Antena exterior 868 MHz"
 };
 
 fetch(url, {
@@ -2520,10 +2520,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="alt"                data-endpoint="PATCHapi-v1-content-media--file_id-"
-               value="b"
+               value="Esquema de antena exterior actualizado"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+<p>Nuevo texto alternativo accesible del archivo (máx. 255 caracteres; enviar <code>null</code> para limpiar). El campo value no debe tener más de 255 caracteres. Example: <code>Esquema de antena exterior actualizado</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -2532,10 +2532,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="title"                data-endpoint="PATCHapi-v1-content-media--file_id-"
-               value="n"
+               value="Antena exterior 868 MHz"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Nuevo título descriptivo del archivo (máx. 255 caracteres; enviar <code>null</code> para limpiar). El campo value no debe tener más de 255 caracteres. Example: <code>Antena exterior 868 MHz</code></p>
         </div>
         </form>
 
@@ -2558,7 +2558,7 @@ y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya pub
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpmbs0qi0mieo09SrgySn" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php90d7gpj2g2t2a0wCMAj" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2764,7 +2764,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpmbs0qi0mieo09SrgySn</code></p>
+<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php90d7gpj2g2t2a0wCMAj</code></p>
         </div>
         </form>
 
@@ -3011,47 +3011,48 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"locale\": \"en\",
-    \"slug\": \"b\",
-    \"title\": \"n\",
-    \"type\": \"g\",
-    \"status\": \"architecto\",
-    \"is_active\": false,
+    \"locale\": \"es\",
+    \"slug\": \"guia-antenas-lora\",
+    \"title\": \"Guía práctica de antenas LoRa\",
+    \"type\": \"guide-novice\",
+    \"status\": \"draft\",
+    \"is_active\": true,
     \"featured\": false,
-    \"description\": \"Et animi quos velit et fugiat.\",
-    \"content\": \"architecto\",
-    \"category\": \"n\",
-    \"subcategory\": \"g\",
+    \"description\": \"Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.\",
+    \"content\": \"## Introducción\\n\\nContenido en **Markdown** nativo.\",
+    \"category\": \"antenas\",
+    \"subcategory\": \"radiofrecuencia\",
     \"categories\": [
-        \"z\"
+        \"lora\"
     ],
-    \"tag\": \"m\",
+    \"tag\": \"lora\",
     \"tags\": [
-        \"i\"
+        \"dbi\"
     ],
-    \"cover_file_id\": 16,
+    \"cover_file_id\": 41,
     \"inline_file_ids\": [
-        16
-    ],
-    \"seo\": {
-        \"title\": \"n\",
-        \"description\": \"Animi quos velit et fugiat.\",
-        \"keywords\": \"d\"
-    },
-    \"published_at\": \"2026-11-23T11:27:15\",
-    \"created_at\": \"2026-11-23T11:27:15\",
-    \"updated_at\": \"2026-11-23T11:27:15\",
-    \"related_files\": [
-        \"l\"
+        42
     ],
     \"gallery\": [
         {
-            \"file_id\": 16,
-            \"alt\": \"n\",
-            \"caption\": \"g\",
-            \"position\": 16
+            \"file_id\": 43,
+            \"alt\": \"Vista lateral de la instalación\",
+            \"caption\": \"Mástil en azotea despejada\",
+            \"position\": 0
         }
-    ]
+    ],
+    \"seo\": {
+        \"title\": \"Guía de antenas LoRa | Skeleton\",
+        \"description\": \"Cómo elegir antenas y calcular ganancia en redes LoRa.\",
+        \"keywords\": \"lora, antenas, dbi\"
+    },
+    \"published_at\": \"2026-11-23T10:00:00+01:00\",
+    \"created_at\": \"2026-11-20T09:00:00+01:00\",
+    \"updated_at\": \"2026-11-23T10:00:00+01:00\",
+    \"related_files\": [
+        \"media\\/shared\\/esquema.webp\"
+    ],
+    \"extra\": []
 }"
 </code></pre></div>
 
@@ -3068,47 +3069,48 @@ const headers = {
 };
 
 let body = {
-    "locale": "en",
-    "slug": "b",
-    "title": "n",
-    "type": "g",
-    "status": "architecto",
-    "is_active": false,
+    "locale": "es",
+    "slug": "guia-antenas-lora",
+    "title": "Guía práctica de antenas LoRa",
+    "type": "guide-novice",
+    "status": "draft",
+    "is_active": true,
     "featured": false,
-    "description": "Et animi quos velit et fugiat.",
-    "content": "architecto",
-    "category": "n",
-    "subcategory": "g",
+    "description": "Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.",
+    "content": "## Introducción\n\nContenido en **Markdown** nativo.",
+    "category": "antenas",
+    "subcategory": "radiofrecuencia",
     "categories": [
-        "z"
+        "lora"
     ],
-    "tag": "m",
+    "tag": "lora",
     "tags": [
-        "i"
+        "dbi"
     ],
-    "cover_file_id": 16,
+    "cover_file_id": 41,
     "inline_file_ids": [
-        16
-    ],
-    "seo": {
-        "title": "n",
-        "description": "Animi quos velit et fugiat.",
-        "keywords": "d"
-    },
-    "published_at": "2026-11-23T11:27:15",
-    "created_at": "2026-11-23T11:27:15",
-    "updated_at": "2026-11-23T11:27:15",
-    "related_files": [
-        "l"
+        42
     ],
     "gallery": [
         {
-            "file_id": 16,
-            "alt": "n",
-            "caption": "g",
-            "position": 16
+            "file_id": 43,
+            "alt": "Vista lateral de la instalación",
+            "caption": "Mástil en azotea despejada",
+            "position": 0
         }
-    ]
+    ],
+    "seo": {
+        "title": "Guía de antenas LoRa | Skeleton",
+        "description": "Cómo elegir antenas y calcular ganancia en redes LoRa.",
+        "keywords": "lora, antenas, dbi"
+    },
+    "published_at": "2026-11-23T10:00:00+01:00",
+    "created_at": "2026-11-20T09:00:00+01:00",
+    "updated_at": "2026-11-23T10:00:00+01:00",
+    "related_files": [
+        "media\/shared\/esquema.webp"
+    ],
+    "extra": []
 };
 
 fetch(url, {
@@ -3278,10 +3280,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="locale"                data-endpoint="POSTapi-v1-content--collection-"
-               value="en"
+               value="es"
                data-component="body">
     <br>
-<p>Example: <code>en</code></p>
+<p>Idioma objetivo de la traducción enviada (<code>es</code> o <code>en</code>). Por defecto <code>es</code>; nunca sobrescribe otros idiomas ya almacenados. Example: <code>es</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
         </div>
@@ -3292,10 +3294,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="slug"                data-endpoint="POSTapi-v1-content--collection-"
-               value="b"
+               value="guia-antenas-lora"
                data-component="body">
     <br>
-<p>Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+<p>Identificador URL amigable único en kebab-case (obligatorio en POST). Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>guia-antenas-lora</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -3304,10 +3306,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="title"                data-endpoint="POSTapi-v1-content--collection-"
-               value="n"
+               value="Guía práctica de antenas LoRa"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Título de la entrada en el idioma indicado (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Guía práctica de antenas LoRa</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
@@ -3316,10 +3318,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-v1-content--collection-"
-               value="g"
+               value="guide-novice"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 64 caracteres. Example: <code>g</code></p>
+<p>Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. <code>guide-novice</code>, <code>tech-news</code>). El campo value no debe tener más de 64 caracteres. Example: <code>guide-novice</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -3328,10 +3330,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="status"                data-endpoint="POSTapi-v1-content--collection-"
-               value="architecto"
+               value="draft"
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Estado de publicación (<code>draft</code> o <code>published</code>). Por defecto <code>draft</code>. Example: <code>draft</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
         </div>
@@ -3355,7 +3357,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Indica si la entrada está habilitada para mostrarse cuando su estado sea <code>published</code>. Por defecto <code>true</code>. Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
@@ -3377,7 +3379,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Marca si la entrada es destacada en listados. Por defecto <code>false</code>. Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -3386,10 +3388,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="description"                data-endpoint="POSTapi-v1-content--collection-"
-               value="Et animi quos velit et fugiat."
+               value="Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM."
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 1000 caracteres. Example: <code>Et animi quos velit et fugiat.</code></p>
+<p>Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres). El campo value no debe tener más de 1000 caracteres. Example: <code>Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
@@ -3398,10 +3400,13 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="content"                data-endpoint="POSTapi-v1-content--collection-"
-               value="architecto"
+               value="## Introducción
+
+Contenido en **Markdown** nativo."
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Cuerpo principal en Markdown puro (se almacena nativo y se sanea al renderizar). Example: `## Introducción</p>
+<p>Contenido en <strong>Markdown</strong> nativo.`</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category</code></b>&nbsp;&nbsp;
@@ -3410,10 +3415,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="category"                data-endpoint="POSTapi-v1-content--collection-"
-               value="n"
+               value="antenas"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>n</code></p>
+<p>Nombre o slug de la categoría principal (<code>is_primary = true</code>, <code>position = 0</code>). El campo value no debe tener más de 100 caracteres. Example: <code>antenas</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>subcategory</code></b>&nbsp;&nbsp;
@@ -3422,10 +3427,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="subcategory"                data-endpoint="POSTapi-v1-content--collection-"
-               value="g"
+               value="radiofrecuencia"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>g</code></p>
+<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); se enlaza automáticamente con <code>category</code> como padre. El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
@@ -3439,7 +3444,7 @@ Must be one of:
                name="categories[1]"                data-endpoint="POSTapi-v1-content--collection-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres.</p>
+<p>Nombre o slug de cada categoría adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>tag</code></b>&nbsp;&nbsp;
@@ -3448,10 +3453,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="tag"                data-endpoint="POSTapi-v1-content--collection-"
-               value="m"
+               value="lora"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>m</code></p>
+<p>Nombre o slug de la etiqueta principal (<code>is_primary = true</code>, <code>position = 0</code>). El campo value no debe tener más de 100 caracteres. Example: <code>lora</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>tags</code></b>&nbsp;&nbsp;
@@ -3465,7 +3470,7 @@ Must be one of:
                name="tags[1]"                data-endpoint="POSTapi-v1-content--collection-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres.</p>
+<p>Nombre o slug de cada etiqueta adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover_file_id</code></b>&nbsp;&nbsp;
@@ -3474,10 +3479,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="cover_file_id"                data-endpoint="POSTapi-v1-content--collection-"
-               value="16"
+               value="41"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID de un archivo de imagen subido previamente vía <code>POST /api/v1/content/media</code> (<code>role = cover</code>). Example: <code>41</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
@@ -3491,7 +3496,7 @@ Must be one of:
                name="inline_file_ids[1]"                data-endpoint="POSTapi-v1-content--collection-"
                data-component="body">
     <br>
-
+<p>ID numérico de un registro <code>File</code> existente en disco y autorizado para el actor.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -3501,7 +3506,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-<p>El campo value no debe tener más de 30 elementos.</p>
+<p>Imágenes adicionales ordenadas para la galería (<code>role = gallery</code>, máx. 30 elementos). El campo value no debe tener más de 30 elementos.</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
@@ -3510,10 +3515,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="gallery.0.file_id"                data-endpoint="POSTapi-v1-content--collection-"
-               value="16"
+               value="43"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID de un registro <code>File</code> de tipo imagen válido en BD y disco. Example: <code>43</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
@@ -3522,10 +3527,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="gallery.0.alt"                data-endpoint="POSTapi-v1-content--collection-"
-               value="n"
+               value="Vista lateral de la instalación"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Vista lateral de la instalación</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>caption</code></b>&nbsp;&nbsp;
@@ -3534,10 +3539,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="gallery.0.caption"                data-endpoint="POSTapi-v1-content--collection-"
-               value="g"
+               value="Mástil en azotea despejada"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 500 caracteres. Example: <code>g</code></p>
+<p>Pie de foto opcional en la galería (máx. 500 caracteres). El campo value no debe tener más de 500 caracteres. Example: <code>Mástil en azotea despejada</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
@@ -3546,10 +3551,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="gallery.0.position"                data-endpoint="POSTapi-v1-content--collection-"
-               value="16"
+               value="0"
                data-component="body">
     <br>
-<p>El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>16</code></p>
+<p>Posición de ordenación en la galería (<code>0</code> a <code>1000</code>). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>0</code></p>
                     </div>
                                     </details>
         </div>
@@ -3561,7 +3566,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-
+<p>Metadatos SEO explícitos para el <code>locale</code> indicado (con fallback automático a <code>title</code>, <code>description</code> y <code>tag/tags</code>).</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -3570,10 +3575,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.title"                data-endpoint="POSTapi-v1-content--collection-"
-               value="n"
+               value="Guía de antenas LoRa | Skeleton"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 160 caracteres. Example: <code>n</code></p>
+<p>Título SEO personalizado (máx. 160 caracteres). El campo value no debe tener más de 160 caracteres. Example: <code>Guía de antenas LoRa | Skeleton</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -3582,10 +3587,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.description"                data-endpoint="POSTapi-v1-content--collection-"
-               value="Animi quos velit et fugiat."
+               value="Cómo elegir antenas y calcular ganancia en redes LoRa."
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 320 caracteres. Example: <code>Animi quos velit et fugiat.</code></p>
+<p>Meta descripción SEO personalizada (máx. 320 caracteres). El campo value no debe tener más de 320 caracteres. Example: <code>Cómo elegir antenas y calcular ganancia en redes LoRa.</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>keywords</code></b>&nbsp;&nbsp;
@@ -3594,10 +3599,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.keywords"                data-endpoint="POSTapi-v1-content--collection-"
-               value="d"
+               value="lora, antenas, dbi"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>d</code></p>
+<p>Palabras clave SEO separadas por comas (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>lora, antenas, dbi</code></p>
                     </div>
                                     </details>
         </div>
@@ -3608,10 +3613,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-23T10:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
@@ -3620,10 +3625,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="created_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-20T09:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
@@ -3632,10 +3637,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-23T10:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
@@ -3649,7 +3654,7 @@ Must be one of:
                name="related_files[1]"                data-endpoint="POSTapi-v1-content--collection-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres.</p>
+<p>Identificador o ruta relativa declarativa (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>extra</code></b>&nbsp;&nbsp;
@@ -3661,7 +3666,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-
+<p>Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).</p>
         </div>
         </form>
 
@@ -3684,47 +3689,48 @@ Must be one of:
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"locale\": \"en\",
-    \"slug\": \"b\",
-    \"title\": \"n\",
-    \"type\": \"g\",
-    \"status\": \"architecto\",
+    \"locale\": \"es\",
+    \"slug\": \"guia-antenas-lora\",
+    \"title\": \"Guía práctica de antenas LoRa\",
+    \"type\": \"guide-novice\",
+    \"status\": \"draft\",
     \"is_active\": true,
-    \"featured\": true,
-    \"description\": \"Et animi quos velit et fugiat.\",
-    \"content\": \"architecto\",
-    \"category\": \"n\",
-    \"subcategory\": \"g\",
+    \"featured\": false,
+    \"description\": \"Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.\",
+    \"content\": \"## Introducción\\n\\nContenido en **Markdown** nativo.\",
+    \"category\": \"antenas\",
+    \"subcategory\": \"radiofrecuencia\",
     \"categories\": [
-        \"z\"
+        \"lora\"
     ],
-    \"tag\": \"m\",
+    \"tag\": \"lora\",
     \"tags\": [
-        \"i\"
+        \"dbi\"
     ],
-    \"cover_file_id\": 16,
+    \"cover_file_id\": 41,
     \"inline_file_ids\": [
-        16
-    ],
-    \"seo\": {
-        \"title\": \"n\",
-        \"description\": \"Animi quos velit et fugiat.\",
-        \"keywords\": \"d\"
-    },
-    \"published_at\": \"2026-11-23T11:27:15\",
-    \"created_at\": \"2026-11-23T11:27:15\",
-    \"updated_at\": \"2026-11-23T11:27:15\",
-    \"related_files\": [
-        \"l\"
+        42
     ],
     \"gallery\": [
         {
-            \"file_id\": 16,
-            \"alt\": \"n\",
-            \"caption\": \"g\",
-            \"position\": 16
+            \"file_id\": 43,
+            \"alt\": \"Vista lateral de la instalación\",
+            \"caption\": \"Mástil en azotea despejada\",
+            \"position\": 0
         }
-    ]
+    ],
+    \"seo\": {
+        \"title\": \"Guía de antenas LoRa | Skeleton\",
+        \"description\": \"Cómo elegir antenas y calcular ganancia en redes LoRa.\",
+        \"keywords\": \"lora, antenas, dbi\"
+    },
+    \"published_at\": \"2026-11-23T10:00:00+01:00\",
+    \"created_at\": \"2026-11-20T09:00:00+01:00\",
+    \"updated_at\": \"2026-11-23T10:00:00+01:00\",
+    \"related_files\": [
+        \"media\\/shared\\/esquema.webp\"
+    ],
+    \"extra\": []
 }"
 </code></pre></div>
 
@@ -3741,47 +3747,48 @@ const headers = {
 };
 
 let body = {
-    "locale": "en",
-    "slug": "b",
-    "title": "n",
-    "type": "g",
-    "status": "architecto",
+    "locale": "es",
+    "slug": "guia-antenas-lora",
+    "title": "Guía práctica de antenas LoRa",
+    "type": "guide-novice",
+    "status": "draft",
     "is_active": true,
-    "featured": true,
-    "description": "Et animi quos velit et fugiat.",
-    "content": "architecto",
-    "category": "n",
-    "subcategory": "g",
+    "featured": false,
+    "description": "Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.",
+    "content": "## Introducción\n\nContenido en **Markdown** nativo.",
+    "category": "antenas",
+    "subcategory": "radiofrecuencia",
     "categories": [
-        "z"
+        "lora"
     ],
-    "tag": "m",
+    "tag": "lora",
     "tags": [
-        "i"
+        "dbi"
     ],
-    "cover_file_id": 16,
+    "cover_file_id": 41,
     "inline_file_ids": [
-        16
-    ],
-    "seo": {
-        "title": "n",
-        "description": "Animi quos velit et fugiat.",
-        "keywords": "d"
-    },
-    "published_at": "2026-11-23T11:27:15",
-    "created_at": "2026-11-23T11:27:15",
-    "updated_at": "2026-11-23T11:27:15",
-    "related_files": [
-        "l"
+        42
     ],
     "gallery": [
         {
-            "file_id": 16,
-            "alt": "n",
-            "caption": "g",
-            "position": 16
+            "file_id": 43,
+            "alt": "Vista lateral de la instalación",
+            "caption": "Mástil en azotea despejada",
+            "position": 0
         }
-    ]
+    ],
+    "seo": {
+        "title": "Guía de antenas LoRa | Skeleton",
+        "description": "Cómo elegir antenas y calcular ganancia en redes LoRa.",
+        "keywords": "lora, antenas, dbi"
+    },
+    "published_at": "2026-11-23T10:00:00+01:00",
+    "created_at": "2026-11-20T09:00:00+01:00",
+    "updated_at": "2026-11-23T10:00:00+01:00",
+    "related_files": [
+        "media\/shared\/esquema.webp"
+    ],
+    "extra": []
 };
 
 fetch(url, {
@@ -3964,10 +3971,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="locale"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="en"
+               value="es"
                data-component="body">
     <br>
-<p>Example: <code>en</code></p>
+<p>Idioma objetivo de la traducción enviada (<code>es</code> o <code>en</code>). Por defecto <code>es</code>; nunca sobrescribe otros idiomas ya almacenados. Example: <code>es</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
         </div>
@@ -3978,10 +3985,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="slug"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="b"
+               value="guia-antenas-lora"
                data-component="body">
     <br>
-<p>Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+<p>Slug URL opcional; por defecto se conserva el identificador de la ruta. Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>guia-antenas-lora</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -3990,10 +3997,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="title"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="n"
+               value="Guía práctica de antenas LoRa"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Título de la entrada en el idioma indicado (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Guía práctica de antenas LoRa</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
@@ -4002,10 +4009,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="g"
+               value="guide-novice"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 64 caracteres. Example: <code>g</code></p>
+<p>Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. <code>guide-novice</code>, <code>tech-news</code>). El campo value no debe tener más de 64 caracteres. Example: <code>guide-novice</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -4014,10 +4021,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="status"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="architecto"
+               value="draft"
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Estado de publicación (<code>draft</code> o <code>published</code>). Por defecto <code>draft</code>. Example: <code>draft</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
         </div>
@@ -4041,7 +4048,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Indica si la entrada está habilitada para mostrarse cuando su estado sea <code>published</code>. Por defecto <code>true</code>. Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
@@ -4063,7 +4070,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Marca si la entrada es destacada en listados. Por defecto <code>false</code>. Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -4072,10 +4079,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="description"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="Et animi quos velit et fugiat."
+               value="Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM."
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 1000 caracteres. Example: <code>Et animi quos velit et fugiat.</code></p>
+<p>Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres). El campo value no debe tener más de 1000 caracteres. Example: <code>Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
@@ -4084,10 +4091,13 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="content"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="architecto"
+               value="## Introducción
+
+Contenido en **Markdown** nativo."
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Cuerpo principal en Markdown puro (se almacena nativo y se sanea al renderizar). Example: `## Introducción</p>
+<p>Contenido en <strong>Markdown</strong> nativo.`</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category</code></b>&nbsp;&nbsp;
@@ -4096,10 +4106,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="category"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="n"
+               value="antenas"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>n</code></p>
+<p>Nombre o slug de la categoría principal (<code>is_primary = true</code>, <code>position = 0</code>). El campo value no debe tener más de 100 caracteres. Example: <code>antenas</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>subcategory</code></b>&nbsp;&nbsp;
@@ -4108,10 +4118,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="subcategory"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="g"
+               value="radiofrecuencia"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>g</code></p>
+<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); se enlaza automáticamente con <code>category</code> como padre. El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
@@ -4125,7 +4135,7 @@ Must be one of:
                name="categories[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres.</p>
+<p>Nombre o slug de cada categoría adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>tag</code></b>&nbsp;&nbsp;
@@ -4134,10 +4144,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="tag"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="m"
+               value="lora"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>m</code></p>
+<p>Nombre o slug de la etiqueta principal (<code>is_primary = true</code>, <code>position = 0</code>). El campo value no debe tener más de 100 caracteres. Example: <code>lora</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>tags</code></b>&nbsp;&nbsp;
@@ -4151,7 +4161,7 @@ Must be one of:
                name="tags[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres.</p>
+<p>Nombre o slug de cada etiqueta adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover_file_id</code></b>&nbsp;&nbsp;
@@ -4160,10 +4170,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="cover_file_id"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="16"
+               value="41"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID de un archivo de imagen subido previamente vía <code>POST /api/v1/content/media</code> (<code>role = cover</code>). Example: <code>41</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
@@ -4177,7 +4187,7 @@ Must be one of:
                name="inline_file_ids[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-
+<p>ID numérico de un registro <code>File</code> existente en disco y autorizado para el actor.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -4187,7 +4197,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-<p>El campo value no debe tener más de 30 elementos.</p>
+<p>Imágenes adicionales ordenadas para la galería (<code>role = gallery</code>, máx. 30 elementos). El campo value no debe tener más de 30 elementos.</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
@@ -4196,10 +4206,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="gallery.0.file_id"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="16"
+               value="43"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID de un registro <code>File</code> de tipo imagen válido en BD y disco. Example: <code>43</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
@@ -4208,10 +4218,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="gallery.0.alt"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="n"
+               value="Vista lateral de la instalación"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Vista lateral de la instalación</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>caption</code></b>&nbsp;&nbsp;
@@ -4220,10 +4230,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="gallery.0.caption"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="g"
+               value="Mástil en azotea despejada"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 500 caracteres. Example: <code>g</code></p>
+<p>Pie de foto opcional en la galería (máx. 500 caracteres). El campo value no debe tener más de 500 caracteres. Example: <code>Mástil en azotea despejada</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
@@ -4232,10 +4242,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="gallery.0.position"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="16"
+               value="0"
                data-component="body">
     <br>
-<p>El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>16</code></p>
+<p>Posición de ordenación en la galería (<code>0</code> a <code>1000</code>). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>0</code></p>
                     </div>
                                     </details>
         </div>
@@ -4247,7 +4257,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-
+<p>Metadatos SEO explícitos para el <code>locale</code> indicado (con fallback automático a <code>title</code>, <code>description</code> y <code>tag/tags</code>).</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -4256,10 +4266,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.title"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="n"
+               value="Guía de antenas LoRa | Skeleton"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 160 caracteres. Example: <code>n</code></p>
+<p>Título SEO personalizado (máx. 160 caracteres). El campo value no debe tener más de 160 caracteres. Example: <code>Guía de antenas LoRa | Skeleton</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -4268,10 +4278,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.description"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="Animi quos velit et fugiat."
+               value="Cómo elegir antenas y calcular ganancia en redes LoRa."
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 320 caracteres. Example: <code>Animi quos velit et fugiat.</code></p>
+<p>Meta descripción SEO personalizada (máx. 320 caracteres). El campo value no debe tener más de 320 caracteres. Example: <code>Cómo elegir antenas y calcular ganancia en redes LoRa.</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>keywords</code></b>&nbsp;&nbsp;
@@ -4280,10 +4290,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.keywords"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="d"
+               value="lora, antenas, dbi"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>d</code></p>
+<p>Palabras clave SEO separadas por comas (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>lora, antenas, dbi</code></p>
                     </div>
                                     </details>
         </div>
@@ -4294,10 +4304,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-23T10:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
@@ -4306,10 +4316,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="created_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-20T09:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
@@ -4318,10 +4328,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-23T10:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
@@ -4335,7 +4345,7 @@ Must be one of:
                name="related_files[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres.</p>
+<p>Identificador o ruta relativa declarativa (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>extra</code></b>&nbsp;&nbsp;
@@ -4347,7 +4357,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-
+<p>Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).</p>
         </div>
         </form>
 
@@ -4370,47 +4380,48 @@ Must be one of:
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"locale\": \"en\",
-    \"slug\": \"b\",
-    \"title\": \"n\",
-    \"type\": \"g\",
-    \"status\": \"architecto\",
+    \"locale\": \"es\",
+    \"slug\": \"guia-antenas-lora\",
+    \"title\": \"Guía práctica de antenas LoRa\",
+    \"type\": \"guide-novice\",
+    \"status\": \"draft\",
     \"is_active\": true,
-    \"featured\": true,
-    \"description\": \"Et animi quos velit et fugiat.\",
-    \"content\": \"architecto\",
-    \"category\": \"n\",
-    \"subcategory\": \"g\",
+    \"featured\": false,
+    \"description\": \"Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.\",
+    \"content\": \"## Introducción\\n\\nContenido en **Markdown** nativo.\",
+    \"category\": \"antenas\",
+    \"subcategory\": \"radiofrecuencia\",
     \"categories\": [
-        \"z\"
+        \"lora\"
     ],
-    \"tag\": \"m\",
+    \"tag\": \"lora\",
     \"tags\": [
-        \"i\"
+        \"dbi\"
     ],
-    \"cover_file_id\": 16,
+    \"cover_file_id\": 41,
     \"inline_file_ids\": [
-        16
-    ],
-    \"seo\": {
-        \"title\": \"n\",
-        \"description\": \"Animi quos velit et fugiat.\",
-        \"keywords\": \"d\"
-    },
-    \"published_at\": \"2026-11-23T11:27:15\",
-    \"created_at\": \"2026-11-23T11:27:15\",
-    \"updated_at\": \"2026-11-23T11:27:15\",
-    \"related_files\": [
-        \"l\"
+        42
     ],
     \"gallery\": [
         {
-            \"file_id\": 16,
-            \"alt\": \"n\",
-            \"caption\": \"g\",
-            \"position\": 16
+            \"file_id\": 43,
+            \"alt\": \"Vista lateral de la instalación\",
+            \"caption\": \"Mástil en azotea despejada\",
+            \"position\": 0
         }
-    ]
+    ],
+    \"seo\": {
+        \"title\": \"Guía de antenas LoRa | Skeleton\",
+        \"description\": \"Cómo elegir antenas y calcular ganancia en redes LoRa.\",
+        \"keywords\": \"lora, antenas, dbi\"
+    },
+    \"published_at\": \"2026-11-23T10:00:00+01:00\",
+    \"created_at\": \"2026-11-20T09:00:00+01:00\",
+    \"updated_at\": \"2026-11-23T10:00:00+01:00\",
+    \"related_files\": [
+        \"media\\/shared\\/esquema.webp\"
+    ],
+    \"extra\": []
 }"
 </code></pre></div>
 
@@ -4427,47 +4438,48 @@ const headers = {
 };
 
 let body = {
-    "locale": "en",
-    "slug": "b",
-    "title": "n",
-    "type": "g",
-    "status": "architecto",
+    "locale": "es",
+    "slug": "guia-antenas-lora",
+    "title": "Guía práctica de antenas LoRa",
+    "type": "guide-novice",
+    "status": "draft",
     "is_active": true,
-    "featured": true,
-    "description": "Et animi quos velit et fugiat.",
-    "content": "architecto",
-    "category": "n",
-    "subcategory": "g",
+    "featured": false,
+    "description": "Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.",
+    "content": "## Introducción\n\nContenido en **Markdown** nativo.",
+    "category": "antenas",
+    "subcategory": "radiofrecuencia",
     "categories": [
-        "z"
+        "lora"
     ],
-    "tag": "m",
+    "tag": "lora",
     "tags": [
-        "i"
+        "dbi"
     ],
-    "cover_file_id": 16,
+    "cover_file_id": 41,
     "inline_file_ids": [
-        16
-    ],
-    "seo": {
-        "title": "n",
-        "description": "Animi quos velit et fugiat.",
-        "keywords": "d"
-    },
-    "published_at": "2026-11-23T11:27:15",
-    "created_at": "2026-11-23T11:27:15",
-    "updated_at": "2026-11-23T11:27:15",
-    "related_files": [
-        "l"
+        42
     ],
     "gallery": [
         {
-            "file_id": 16,
-            "alt": "n",
-            "caption": "g",
-            "position": 16
+            "file_id": 43,
+            "alt": "Vista lateral de la instalación",
+            "caption": "Mástil en azotea despejada",
+            "position": 0
         }
-    ]
+    ],
+    "seo": {
+        "title": "Guía de antenas LoRa | Skeleton",
+        "description": "Cómo elegir antenas y calcular ganancia en redes LoRa.",
+        "keywords": "lora, antenas, dbi"
+    },
+    "published_at": "2026-11-23T10:00:00+01:00",
+    "created_at": "2026-11-20T09:00:00+01:00",
+    "updated_at": "2026-11-23T10:00:00+01:00",
+    "related_files": [
+        "media\/shared\/esquema.webp"
+    ],
+    "extra": []
 };
 
 fetch(url, {
@@ -4650,10 +4662,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="locale"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="en"
+               value="es"
                data-component="body">
     <br>
-<p>Example: <code>en</code></p>
+<p>Idioma objetivo de la traducción enviada (<code>es</code> o <code>en</code>). Por defecto <code>es</code>; nunca sobrescribe otros idiomas ya almacenados. Example: <code>es</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
         </div>
@@ -4664,10 +4676,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="slug"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="b"
+               value="guia-antenas-lora"
                data-component="body">
     <br>
-<p>Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+<p>Slug URL opcional; por defecto se conserva el identificador de la ruta. Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>guia-antenas-lora</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -4676,10 +4688,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="title"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="n"
+               value="Guía práctica de antenas LoRa"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Título de la entrada en el idioma indicado (máx. 255 caracteres; opcional en PATCH). El campo value no debe tener más de 255 caracteres. Example: <code>Guía práctica de antenas LoRa</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
@@ -4688,10 +4700,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="g"
+               value="guide-novice"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 64 caracteres. Example: <code>g</code></p>
+<p>Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. <code>guide-novice</code>, <code>tech-news</code>). El campo value no debe tener más de 64 caracteres. Example: <code>guide-novice</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -4700,10 +4712,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="status"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="architecto"
+               value="draft"
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Estado de publicación (<code>draft</code> o <code>published</code>). Por defecto <code>draft</code>. Example: <code>draft</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
         </div>
@@ -4727,7 +4739,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Indica si la entrada está habilitada para mostrarse cuando su estado sea <code>published</code>. Por defecto <code>true</code>. Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
@@ -4749,7 +4761,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Marca si la entrada es destacada en listados. Por defecto <code>false</code>. Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -4758,10 +4770,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="description"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="Et animi quos velit et fugiat."
+               value="Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM."
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 1000 caracteres. Example: <code>Et animi quos velit et fugiat.</code></p>
+<p>Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres). El campo value no debe tener más de 1000 caracteres. Example: <code>Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
@@ -4770,10 +4782,13 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="content"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="architecto"
+               value="## Introducción
+
+Contenido en **Markdown** nativo."
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Cuerpo principal en Markdown puro (opcional en PATCH; se almacena nativo y se sanea al renderizar). Example: `## Introducción</p>
+<p>Contenido en <strong>Markdown</strong> nativo.`</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>category</code></b>&nbsp;&nbsp;
@@ -4782,10 +4797,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="category"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="n"
+               value="antenas"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>n</code></p>
+<p>Nombre o slug de la categoría principal (<code>is_primary = true</code>, <code>position = 0</code>). El campo value no debe tener más de 100 caracteres. Example: <code>antenas</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>subcategory</code></b>&nbsp;&nbsp;
@@ -4794,10 +4809,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="subcategory"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="g"
+               value="radiofrecuencia"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>g</code></p>
+<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); se enlaza automáticamente con <code>category</code> como padre. El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
@@ -4811,7 +4826,7 @@ Must be one of:
                name="categories[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres.</p>
+<p>Nombre o slug de cada categoría adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>tag</code></b>&nbsp;&nbsp;
@@ -4820,10 +4835,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="tag"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="m"
+               value="lora"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres. Example: <code>m</code></p>
+<p>Nombre o slug de la etiqueta principal (<code>is_primary = true</code>, <code>position = 0</code>). El campo value no debe tener más de 100 caracteres. Example: <code>lora</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>tags</code></b>&nbsp;&nbsp;
@@ -4837,7 +4852,7 @@ Must be one of:
                name="tags[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 100 caracteres.</p>
+<p>Nombre o slug de cada etiqueta adicional (máx. 100 caracteres). El campo value no debe tener más de 100 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cover_file_id</code></b>&nbsp;&nbsp;
@@ -4846,10 +4861,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="cover_file_id"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="16"
+               value="41"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID de un archivo de imagen subido previamente vía <code>POST /api/v1/content/media</code> (<code>role = cover</code>). Example: <code>41</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
@@ -4863,7 +4878,7 @@ Must be one of:
                name="inline_file_ids[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-
+<p>ID numérico de un registro <code>File</code> existente en disco y autorizado para el actor.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -4873,7 +4888,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-<p>El campo value no debe tener más de 30 elementos.</p>
+<p>Imágenes adicionales ordenadas para la galería (<code>role = gallery</code>, máx. 30 elementos). El campo value no debe tener más de 30 elementos.</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
@@ -4882,10 +4897,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="gallery.0.file_id"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="16"
+               value="43"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID de un registro <code>File</code> de tipo imagen válido en BD y disco. Example: <code>43</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
@@ -4894,10 +4909,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="gallery.0.alt"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="n"
+               value="Vista lateral de la instalación"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+<p>Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Vista lateral de la instalación</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>caption</code></b>&nbsp;&nbsp;
@@ -4906,10 +4921,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="gallery.0.caption"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="g"
+               value="Mástil en azotea despejada"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 500 caracteres. Example: <code>g</code></p>
+<p>Pie de foto opcional en la galería (máx. 500 caracteres). El campo value no debe tener más de 500 caracteres. Example: <code>Mástil en azotea despejada</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
@@ -4918,10 +4933,10 @@ Must be one of:
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="gallery.0.position"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="16"
+               value="0"
                data-component="body">
     <br>
-<p>El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>16</code></p>
+<p>Posición de ordenación en la galería (<code>0</code> a <code>1000</code>). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>0</code></p>
                     </div>
                                     </details>
         </div>
@@ -4933,7 +4948,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-
+<p>Metadatos SEO explícitos para el <code>locale</code> indicado (con fallback automático a <code>title</code>, <code>description</code> y <code>tag/tags</code>).</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
@@ -4942,10 +4957,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.title"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="n"
+               value="Guía de antenas LoRa | Skeleton"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 160 caracteres. Example: <code>n</code></p>
+<p>Título SEO personalizado (máx. 160 caracteres). El campo value no debe tener más de 160 caracteres. Example: <code>Guía de antenas LoRa | Skeleton</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -4954,10 +4969,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.description"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="Animi quos velit et fugiat."
+               value="Cómo elegir antenas y calcular ganancia en redes LoRa."
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 320 caracteres. Example: <code>Animi quos velit et fugiat.</code></p>
+<p>Meta descripción SEO personalizada (máx. 320 caracteres). El campo value no debe tener más de 320 caracteres. Example: <code>Cómo elegir antenas y calcular ganancia en redes LoRa.</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>keywords</code></b>&nbsp;&nbsp;
@@ -4966,10 +4981,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="seo.keywords"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="d"
+               value="lora, antenas, dbi"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>d</code></p>
+<p>Palabras clave SEO separadas por comas (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>lora, antenas, dbi</code></p>
                     </div>
                                     </details>
         </div>
@@ -4980,10 +4995,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-23T10:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
@@ -4992,10 +5007,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="created_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-20T09:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
@@ -5004,10 +5019,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-23T11:27:15"
+               value="2026-11-23T10:00:00+01:00"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
+<p>Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
@@ -5021,7 +5036,7 @@ Must be one of:
                name="related_files[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres.</p>
+<p>Identificador o ruta relativa declarativa (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>extra</code></b>&nbsp;&nbsp;
@@ -5033,7 +5048,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-
+<p>Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).</p>
         </div>
         </form>
 

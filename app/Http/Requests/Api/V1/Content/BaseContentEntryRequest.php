@@ -95,6 +95,170 @@ abstract class BaseContentEntryRequest extends FormRequest
     }
 
     /**
+     * Definición descriptiva de parámetros del contrato JSON para Scribe/OpenAPI.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function contractBodyParameters(bool $isCreate, bool $isPatch): array
+    {
+        return [
+            'locale' => [
+                'description' => 'Idioma objetivo de la traducción enviada (`es` o `en`). Por defecto `es`; nunca sobrescribe otros idiomas ya almacenados.',
+                'example' => 'es',
+            ],
+            'slug' => [
+                'description' => $isCreate
+                    ? 'Identificador URL amigable único en kebab-case (obligatorio en POST).'
+                    : 'Slug URL opcional; por defecto se conserva el identificador de la ruta.',
+                'example' => 'guia-antenas-lora',
+            ],
+            'title' => [
+                'description' => $isPatch
+                    ? 'Título de la entrada en el idioma indicado (máx. 255 caracteres; opcional en PATCH).'
+                    : 'Título de la entrada en el idioma indicado (máx. 255 caracteres).',
+                'example' => 'Guía práctica de antenas LoRa',
+            ],
+            'type' => [
+                'description' => 'Subtipo o formato editorial opcional (máx. 64 caracteres, p. ej. `guide-novice`, `tech-news`).',
+                'example' => 'guide-novice',
+            ],
+            'status' => [
+                'description' => 'Estado de publicación (`draft` o `published`). Por defecto `draft`.',
+                'example' => 'draft',
+            ],
+            'is_active' => [
+                'description' => 'Indica si la entrada está habilitada para mostrarse cuando su estado sea `published`. Por defecto `true`.',
+                'example' => true,
+            ],
+            'featured' => [
+                'description' => 'Marca si la entrada es destacada en listados. Por defecto `false`.',
+                'example' => false,
+            ],
+            'description' => [
+                'description' => 'Resumen corto / extracto editorial y fallback para meta description (máx. 1000 caracteres).',
+                'example' => 'Resumen conciso sobre ganancia dBi y línea de visión en bandas ISM.',
+            ],
+            'content' => [
+                'description' => $isPatch
+                    ? 'Cuerpo principal en Markdown puro (opcional en PATCH; se almacena nativo y se sanea al renderizar).'
+                    : 'Cuerpo principal en Markdown puro (se almacena nativo y se sanea al renderizar).',
+                'example' => "## Introducción\n\nContenido en **Markdown** nativo.",
+            ],
+            'category' => [
+                'description' => 'Nombre o slug de la categoría principal (`is_primary = true`, `position = 0`).',
+                'example' => 'antenas',
+            ],
+            'subcategory' => [
+                'description' => 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre.',
+                'example' => 'radiofrecuencia',
+            ],
+            'categories' => [
+                'description' => 'Lista ordenada de categorías adicionales (máx. 20 elementos).',
+                'example' => ['lora', 'hardware'],
+            ],
+            'categories.*' => [
+                'description' => 'Nombre o slug de cada categoría adicional (máx. 100 caracteres).',
+                'example' => 'lora',
+            ],
+            'tag' => [
+                'description' => 'Nombre o slug de la etiqueta principal (`is_primary = true`, `position = 0`).',
+                'example' => 'lora',
+            ],
+            'tags' => [
+                'description' => 'Lista ordenada de etiquetas adicionales (máx. 30 elementos).',
+                'example' => ['antenas', 'dbi'],
+            ],
+            'tags.*' => [
+                'description' => 'Nombre o slug de cada etiqueta adicional (máx. 100 caracteres).',
+                'example' => 'dbi',
+            ],
+            'cover_file_id' => [
+                'description' => 'ID de un archivo de imagen subido previamente vía `POST /api/v1/content/media` (`role = cover`).',
+                'example' => 41,
+            ],
+            'inline_file_ids' => [
+                'description' => 'IDs de archivos referenciados dentro del Markdown (`role = inline`, máx. 50; admite imágenes y PDFs).',
+                'example' => [42],
+            ],
+            'inline_file_ids.*' => [
+                'description' => 'ID numérico de un registro `File` existente en disco y autorizado para el actor.',
+                'example' => 42,
+            ],
+            'gallery' => [
+                'description' => 'Imágenes adicionales ordenadas para la galería (`role = gallery`, máx. 30 elementos).',
+                'example' => [
+                    [
+                        'file_id' => 43,
+                        'alt' => 'Vista lateral de la instalación',
+                        'caption' => 'Mástil en azotea despejada',
+                        'position' => 0,
+                    ],
+                ],
+            ],
+            'gallery.*.file_id' => [
+                'description' => 'ID de un registro `File` de tipo imagen válido en BD y disco.',
+                'example' => 43,
+            ],
+            'gallery.*.alt' => [
+                'description' => 'Texto alternativo accesible para esa imagen de galería (máx. 255 caracteres).',
+                'example' => 'Vista lateral de la instalación',
+            ],
+            'gallery.*.caption' => [
+                'description' => 'Pie de foto opcional en la galería (máx. 500 caracteres).',
+                'example' => 'Mástil en azotea despejada',
+            ],
+            'gallery.*.position' => [
+                'description' => 'Posición de ordenación en la galería (`0` a `1000`).',
+                'example' => 0,
+            ],
+            'seo' => [
+                'description' => 'Metadatos SEO explícitos para el `locale` indicado (con fallback automático a `title`, `description` y `tag/tags`).',
+                'example' => [
+                    'title' => 'Guía de antenas LoRa | Skeleton',
+                    'description' => 'Cómo elegir antenas y calcular ganancia en redes LoRa.',
+                    'keywords' => 'lora, antenas, dbi',
+                ],
+            ],
+            'seo.title' => [
+                'description' => 'Título SEO personalizado (máx. 160 caracteres).',
+                'example' => 'Guía de antenas LoRa | Skeleton',
+            ],
+            'seo.description' => [
+                'description' => 'Meta descripción SEO personalizada (máx. 320 caracteres).',
+                'example' => 'Cómo elegir antenas y calcular ganancia en redes LoRa.',
+            ],
+            'seo.keywords' => [
+                'description' => 'Palabras clave SEO separadas por comas (máx. 255 caracteres).',
+                'example' => 'lora, antenas, dbi',
+            ],
+            'published_at' => [
+                'description' => 'Fecha de publicación en formato ISO 8601 (opcional).',
+                'example' => '2026-11-23T10:00:00+01:00',
+            ],
+            'created_at' => [
+                'description' => 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional).',
+                'example' => '2026-11-20T09:00:00+01:00',
+            ],
+            'updated_at' => [
+                'description' => 'Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional).',
+                'example' => '2026-11-23T10:00:00+01:00',
+            ],
+            'related_files' => [
+                'description' => 'Lista informativa de rutas relativas o referencias auxiliares declaradas por el sistema emisor (máx. 50).',
+                'example' => ['media/shared/esquema.webp'],
+            ],
+            'related_files.*' => [
+                'description' => 'Identificador o ruta relativa declarativa (máx. 255 caracteres).',
+                'example' => 'media/shared/esquema.webp',
+            ],
+            'extra' => [
+                'description' => 'Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).',
+                'example' => [],
+            ],
+        ];
+    }
+
+    /**
      * Resuelve el handler de la colección de la ruta actual sin fallar cuando Scribe inspecciona la clase.
      */
     private function resolveHandlerSafely(): ?ContentCollectionHandler

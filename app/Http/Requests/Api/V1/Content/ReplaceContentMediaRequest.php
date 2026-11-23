@@ -31,4 +31,16 @@ class ReplaceContentMediaRequest extends FormRequest
             ],
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'file' => [
+                'description' => 'Nueva imagen binaria (`multipart/form-data`, máx. 20 MB; JPEG, PNG, WebP, BMP o HEIC/HEIF/AVIF vía Imagick) que sustituirá a los archivos físicos manteniendo el mismo `id` y URLs.',
+            ],
+        ];
+    }
 }

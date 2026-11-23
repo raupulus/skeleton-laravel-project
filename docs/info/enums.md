@@ -1,6 +1,6 @@
 # Módulo: Enums
 
-*Última actualización: 2026-11-20*
+*Última actualización: 2026-11-23*
 
 > Enumeraciones PHP 8.5 backed que definen constantes del sistema: roles de usuario, estados de contenido, estados de email, tipos de configuración y alcances Sanctum.
 
@@ -71,12 +71,15 @@ Define los tipos de campo soportados por el recurso `SettingResource` para rende
 
 Define los alcances (abilities) autorizados para tokens personales Sanctum bajo el principio de mínimo privilegio:
 
-| Case | Value | Descripción | Seleccionable por usuario |
-|------|-------|-------------|:-------------------------:|
+| Case | Value | Descripción | Asignación permitida |
+|------|-------|-------------|----------------------|
 | `Session` | `session` | Token de sesión (`login`/`register`); permite administrar otros tokens | ❌ (solo sesión) |
-| `ContentRead` | `content:read` | Lectura de contenido público | ✅ (`personalTokenValues()`) |
-| `ProfileRead` | `profile:read` | Lectura del perfil propio (`/api/v1/auth/user`) | ✅ (`personalTokenValues()`) |
+| `ContentRead` | `content:read` | Lectura de contenido público | ✅ (`personalTokenValues()` y `adminPersonalTokenValues()`) |
+| `ContentWrite` | `content:write` | Ingesta, edición, borrado lógico de contenidos y gestión de media (`/api/v1/content/*`) | 🔐 Solo `admin`/`superadmin` activos (`adminPersonalTokenValues()`) |
+| `ProfileRead` | `profile:read` | Lectura del perfil propio (`/api/v1/auth/user`) | ✅ (`personalTokenValues()` y `adminPersonalTokenValues()`) |
+
+> **Helper de autorización**: `TokenAbility::allowedPersonalValuesFor(?User $user)` devuelve los alcances permitidos según el rol y estado activo del usuario.
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-20
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

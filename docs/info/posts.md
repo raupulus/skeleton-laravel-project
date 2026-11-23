@@ -105,10 +105,10 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 
 ### API
 
-| Método | URI | Nombre | Auth |
-|--------|-----|--------|:---:|
-| GET | `/api/v1/posts` | `api.v1.posts.index` | ❌ |
-| GET | `/api/v1/posts/{slug}` | `api.v1.posts.show` | ❌ |
+| Método | URI | Nombre | Auth | Notas |
+|--------|-----|--------|:---:|-------|
+| GET | `/api/v1/posts` | `api.v1.posts.index` | ❌ | Eager-loading de `categories`, `tags` y `files.thumbnails`; incluye `cover` (`SocialImageResource`) |
+| GET | `/api/v1/posts/{slug}` | `api.v1.posts.show` | ❌ | Detalle con `cover`, `tags`, `categories` e `image_url` |
 
 ---
 
@@ -116,7 +116,7 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 
 - **Grupo de navegación**: Contenido
 - **Icono**: `heroicon-o-newspaper`
-- **Formulario**: Imagen destacada con recorte 16:9 (`ImageCropField::make16x9('image', 'posts')`) + Tabs de traducción (ES/EN) con `ContentFormComponents` (`MarkdownEditor`, selector de categorías y etiquetas con creación rápida segura, campo `type`, slug y sección SEO colapsable) + estado, destacado, activo y fecha de publicación
+- **Formulario**: Portada polimórfica 16:9 en `files` (`ImageCropField::makeFileRecord16x9('cover_file_id')` sincronizada con el trait `SyncsCoverFileUpload` en `CreatePost`/`EditPost`) + Tabs de traducción (ES/EN) con `ContentFormComponents` (`MarkdownEditor`, selector de categorías y etiquetas con creación rápida segura, campo `type`, slug y sección SEO colapsable) + estado, destacado, activo y fecha de publicación
 - **Listado**: Columnas `title`, `user.name` (autor), `categories.name`, `status` (badge), `is_active`, `featured` (icono), `published_at` (`slug` toggleable oculto por defecto)
 - **Acciones**: Editar, Eliminar, Restaurar, Eliminar permanentemente
 

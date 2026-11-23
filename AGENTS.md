@@ -163,6 +163,7 @@ Consulte la especificación detallada en [commands.md](docs/info/commands.md).
 | `php artisan project:dummy {--fresh}` | Inserción de datos corporativos de muestra en todos los módulos (bloqueado en producción) |
 | `php artisan sitemap:generate` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
 | `php artisan llms:generate {--path=}` | Generación atómica de `public/llms.txt` siguiendo la especificación oficial de `llmstxt.org` |
+| `php artisan api:token:create` | Emisión segura desde CLI de tokens Sanctum personales (incl. `content:write` para administradores activos) |
 
 ---
 
@@ -266,20 +267,21 @@ skeleton-laravel-project/
 │   │   │   └── Widgets/          # StatsOverviewWidget, PostsChartWidget, LatestEmailsWidget, LogDownloadWidget
 │   │   ├── Auth/                 # Login personalizado Filament (con normalización de email y reCAPTCHA)
 │   │   ├── Components/           # ImageCropField, ContentFormComponents
+│   │   ├── Concerns/             # SyncsCoverFileUpload
 │   │   └── Panel/                # Panel Usuario (/panel): EditProfile, ApiTokens, WelcomeWidget, UserStatsWidget, RecentApiTokensWidget, LatestPostsWidget
 │   ├── Helpers/                  # helpers.php (setting, media_url, media_thumb_url, storage_image, format_date)
 │   ├── Http/
 │   │   ├── Controllers/          # Controladores Web (incl. FileController, FileThumbnailController, RobotsController), Auth y API v1 (BaseApiController)
 │   │   ├── Middleware/           # SetLocale, SecurityHeaders, EnsureUserIsActive, EnsureUserIsActiveAdmin
 │   │   ├── Requests/             # FormRequests Web, Auth, Api/V1 (incl. Content/*) y Concerns/NormalizesEmailInput
-│   │   └── Resources/            # CategoryResource, ContentEntryResource, FileResource, PageResource, PostResource, TagResource, TokenResource, UserResource
+│   │   └── Resources/            # CategoryResource, ContentEntryResource, FileResource, SocialImageResource, PageResource, PostResource, TagResource, TokenResource, UserResource
 │   ├── Jobs/                     # SendTrackedEmailJob
 │   ├── Mail/                     # ContactMail, WelcomeMail, GenericMail
 │   ├── Models/                   # User, Post, Page, Category, Tag, File, FileThumbnail, Slide, Section, Setting, SentEmail
 │   ├── Policies/                 # Políticas de autorización por modelo
 │   ├── Providers/
 │   │   └── Filament/             # AdminPanelProvider (/admin), PanelUserProvider (/panel)
-│   ├── Rules/                    # Reglas de validación personalizadas (Recaptcha)
+│   ├── Rules/                    # Reglas de validación personalizadas (Recaptcha, ValidContentFile)
 │   ├── Services/                 # ContentIngestion/*, EmailService, FileStorageService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, MarkdownService, SeoService, SettingService, SitemapService
 │   ├── Support/                  # ApiResponse
 │   ├── Traits/                   # HasSlug, HasStatus, HasSeo, HasFiles, HasTags, HasGenericImages, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
@@ -394,6 +396,8 @@ skeleton-laravel-project/
 - **Ingesta de Contenidos (`auth:sanctum`, `ability:content:write`, `admin.active`)**:
   - `GET    /api/v1/content/collections` (`api.v1.content.collections`): Descubrimiento de colecciones registradas.
   - `POST   /api/v1/content/media` (`api.v1.content.media.store`, `throttle:30,1`): Subida y optimización WebP en `files`.
+  - `PATCH  /api/v1/content/media/{file}` (`api.v1.content.media.update`, `throttle:30,1`): Edición de `alt`/`title` sin reescribir el archivo físico.
+  - `POST   /api/v1/content/media/{file}/replace` (`api.v1.content.media.replace`, `throttle:30,1`): Reemplazo in-place de píxeles manteniendo `id` y URLs.
   - `GET    /api/v1/content/{collection}/{slug}` (`api.v1.content.show`): Consulta de entrada (incluidos borradores).
   - `POST   /api/v1/content/{collection}` (`api.v1.content.store`): Creación estricta (`409` si slug duplicado).
   - `PUT    /api/v1/content/{collection}/{slug}` (`api.v1.content.update`): Actualización completa del `locale`.

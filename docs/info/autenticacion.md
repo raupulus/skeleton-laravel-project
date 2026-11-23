@@ -1,8 +1,8 @@
 # Módulo: Autenticación y Autorización
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> Autenticación web con sesiones, autenticación API con Laravel Sanctum y alcances mínimos (`TokenAbility`), protección Google reCAPTCHA v3 y rate limiting, policies de autorización por modelo, middlewares (`SetLocale`, `SecurityHeaders`, `EnsureUserIsActive`) y guards de Filament.
+> Autenticación web con sesiones, autenticación API con Laravel Sanctum y alcances mínimos (`TokenAbility`, incluido `content:write` para ingesta), protección Google reCAPTCHA v3 y rate limiting, policies de autorización por modelo, middlewares (`SetLocale`, `SecurityHeaders`, `EnsureUserIsActive`, `EnsureUserIsActiveAdmin`) y guards de Filament.
 
 ---
 
@@ -96,6 +96,8 @@ Registradas en `app/Providers/AppServiceProvider.php` vía `Gate::policy()`:
 | `PostPolicy` | Post | Acceso completo (incluyendo `restore` y `forceDelete`) a administradores activos (`isActiveAdmin()`) |
 | `PagePolicy` | Page | Acceso completo a administradores activos (`isActiveAdmin()`) |
 | `CategoryPolicy` | Category | Acceso completo a administradores activos (`isActiveAdmin()`) |
+| `TagPolicy` | Tag | Acceso completo a administradores activos (`isActiveAdmin()`) |
+| `FilePolicy` | File | Ver públicos para todos; ver privados si propietario o `isActiveAdmin()`. Editar/borrar/forzar borrado: creador o `isActiveSuperAdmin()`, protegiendo archivos de `superadmin` frente a `admin` (`canManage()`) |
 | `SlidePolicy` | Slide | Acceso completo a administradores activos (`isActiveAdmin()`) |
 | `SectionPolicy` | Section | Acceso completo a administradores activos (`isActiveAdmin()`) |
 | `SettingPolicy` | Setting | Acceso a administradores activos (`isActiveAdmin()`); `SettingResource` protege `PROTECTED_KEYS` ocultando borrado y bloqueando cambio de `key` |
@@ -126,6 +128,9 @@ Middleware global que inyecta cabeceras de seguridad en todas las respuestas HTT
 ### 3. `EnsureUserIsActive` (`app/Http/Middleware/EnsureUserIsActive.php`)
 Verifica que el usuario autenticado permanece activo y no ha sido eliminado (`is_active && ! isDeleted()`). Si un administrador desactiva o elimina una cuenta con sesión o token activo, revoca el token Sanctum actual o invalida la sesión web y devuelve `403` JSON (API) o redirige al login (Web).
 
+### 4. `EnsureUserIsActiveAdmin` (`app/Http/Middleware/EnsureUserIsActiveAdmin.php`)
+Alias `admin.active` usado en `/api/v1/content/*` junto a `auth:sanctum` y `ability:content:write`. Comprueba que el usuario autenticado es administrador activo (`isActiveAdmin()`) y no está eliminado; en caso contrario devuelve `403` JSON (`messages.api_forbidden`).
+
 ---
 
 ## Guards de Filament (`User::canAccessPanel(Panel)`)
@@ -143,8 +148,9 @@ Verifica que el usuario autenticado permanece activo y no ha sido eliminado (`is
 - `Auth/PasswordResetLinkRequest.php`, `Auth/ResetPasswordRequest.php`, `Auth/ConfirmPasswordRequest.php`, `Auth/UpdatePasswordRequest.php` — Flujos completos de recuperación, confirmación y cambio de contraseña.
 - `Web/ContactRequest.php` — Formulario de contacto con aceptación RGPD, `Recaptcha('contact')` y mensajes traducidos (`lang/{es,en}/messages.php`).
 - `Api/V1/Auth/LoginRequest.php`, `RegisterRequest.php`, `ForgotPasswordRequest.php`, `ResetPasswordRequest.php` — Endpoints de autenticación API.
-- `Api/V1/TokenCreateRequest.php` — Creación de token personal Sanctum con validación de alcances (`TokenAbility::personalTokenValues()`).
+- `Api/V1/TokenCreateRequest.php` — Creación de token personal Sanctum con validación de alcances (`TokenAbility::allowedPersonalValuesFor()`).
+- `Api/V1/Content/{UploadContentMediaRequest,UpdateContentMediaRequest,ReplaceContentMediaRequest,BaseContentEntryRequest,StoreContentEntryRequest,UpdateContentEntryRequest}.php` — Contrato `/api/v1/content/*` con regla `ValidContentFile` y `bodyParameters()` para Scribe.
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-21
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

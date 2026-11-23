@@ -1,6 +1,6 @@
 # Changelog
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
 Todos los cambios relevantes de **Skeleton Laravel Project** se documentan en este archivo siguiendo el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
@@ -9,6 +9,11 @@ Todos los cambios relevantes de **Skeleton Laravel Project** se documentan en es
 ## [Unreleased]
 
 ### Añadido
+- Módulo polimórfico `files` + `file_thumbnails` + `fileables` con conversión segura a WebP sin EXIF/GPS (incluyendo soporte HEIC/HEIF/AVIF vía Imagick), 5 anchos de miniatura (`micro`, `small`, `medium`, `normal`, `large`), imágenes genéricas de respaldo y rutas `/file/{get,download,resize,thumbnail/get}` con control de privacidad (`FilePolicy`).
+- Soporte nativo de **Markdown** en `Post` y `Page` (`MarkdownService::toSafeHtml()`, `MarkdownEditor` en Filament y preservación segura en `SanitizesHtmlContent`).
+- Taxonomía ampliada: jerarquía de categorías (`categories.parent_id` con `is_primary` y `position`), columna `type` en `posts`/`pages` y módulo completo de etiquetas polimórficas `Tag` (`tags`, `taggables`, `HasTags`, `TagResource` y endpoints `/api/v1/tags`).
+- Gestión administrativa de tokens API: alcance `TokenAbility::ContentWrite` (`content:write`), middleware `EnsureUserIsActiveAdmin`, página `/admin/api-tokens` y comando `php artisan api:token:create`.
+- **Contrato API de ingesta (`/api/v1/content/*`)**: endpoints `/collections`, `/media`, `/media/{file}`, `/media/{file}/replace` y CRUD por `{collection}/{slug}` (`POST` con `409`, `PUT`, `PATCH` por idioma, `GET`, `DELETE`), regla `ValidContentFile`, `SocialImageResource`, portadas unificadas en Filament (`ImageCropField::makeFileRecord16x9()` + `SyncsCoverFileUpload`), metadatos `og:image:type`/`width`/`height` en `SeoService` y documentación copiable con `bodyParameters()` en Scribe.
 - Configuración explícita de Laravel Pint en `pint.json`.
 - Servicio **Mailpit** (`axllent/mailpit`) en `docker-compose.yml` para pruebas de correo local (SMTP `:1025`, UI `:8025`).
 - Plantillas de producción en `docs/deploys/`: `supervisor-worker.conf` y `crontab.example`.
@@ -37,4 +42,4 @@ Todos los cambios relevantes de **Skeleton Laravel Project** se documentan en es
 
 ---
 
-> Creado: 2026-11-21 · Última revisión: 2026-11-21
+> Creado: 2026-11-21 · Última revisión: 2026-11-23

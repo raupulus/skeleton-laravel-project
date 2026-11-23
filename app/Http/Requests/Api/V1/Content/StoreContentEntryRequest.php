@@ -16,4 +16,12 @@ class StoreContentEntryRequest extends BaseContentEntryRequest
     {
         return $this->contractRules(isCreate: true, isPatch: false);
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return $this->contractBodyParameters(isCreate: true, isPatch: false);
+    }
 }

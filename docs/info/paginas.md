@@ -76,10 +76,10 @@ Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsTo
 
 ### API
 
-| Método | URI | Nombre | Auth |
-|--------|-----|--------|:---:|
-| GET | `/api/v1/pages` | `api.v1.pages.index` | ❌ |
-| GET | `/api/v1/pages/{slug}` | `api.v1.pages.show` | ❌ |
+| Método | URI | Nombre | Auth | Notas |
+|--------|-----|--------|:---:|-------|
+| GET | `/api/v1/pages` | `api.v1.pages.index` | ❌ | Eager-loading de `categories`, `tags` y `files.thumbnails`; incluye `cover` (`SocialImageResource`) |
+| GET | `/api/v1/pages/{slug}` | `api.v1.pages.show` | ❌ | Detalle con `cover`, `tags`, `categories` e `image_url` |
 
 ---
 
@@ -88,7 +88,7 @@ Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsTo
 - **Grupo de navegación**: Contenido
 - **Icono**: `heroicon-o-document-text`
 - **Labels**: «Página» / «Páginas»
-- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'pages')`) + Tabs de traducción (ES/EN con `ContentFormComponents` y `MarkdownEditor`) + slug, campo `type`, estado, destacado, activo, categorías, etiquetas, fecha de publicación y sección SEO colapsable
+- **Formulario**: Portada polimórfica 16:9 en `files` (`ImageCropField::makeFileRecord16x9('cover_file_id')` sincronizada con el trait `SyncsCoverFileUpload` en `CreatePage`/`EditPage`) + Tabs de traducción (ES/EN con `ContentFormComponents` y `MarkdownEditor`) + slug, campo `type`, estado, destacado, activo, categorías, etiquetas, fecha de publicación y sección SEO colapsable
 - **Listado**: `title`, `user.name` (autor), `categories.name`, `status` (badge), `is_active`, `featured` (icono), `published_at` (`slug` toggleable oculto por defecto)
 - **Filtros**: Estado (select con `ContentStatus`), Papelera (`TrashedFilter`)
 

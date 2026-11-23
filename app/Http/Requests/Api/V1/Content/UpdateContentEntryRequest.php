@@ -19,4 +19,15 @@ class UpdateContentEntryRequest extends BaseContentEntryRequest
             isPatch: $this->isMethod('PATCH'),
         );
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return $this->contractBodyParameters(
+            isCreate: false,
+            isPatch: $this->isMethod('PATCH'),
+        );
+    }
 }
