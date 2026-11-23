@@ -1,6 +1,6 @@
 # Documentación técnica de módulos
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
 Este directorio contiene la documentación técnica viva y detallada de cada módulo implementado en la plataforma. Cada archivo describe el objetivo, la arquitectura, los archivos involucrados, los campos, las relaciones, qué es editable desde el panel y el comportamiento de un módulo concreto.
 
@@ -13,7 +13,9 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 | [Usuarios](usuarios.md) | `usuarios.md` | Gestión de usuarios, roles y autenticación |
 | [Posts](posts.md) | `posts.md` | Sistema de blog con artículos traducibles |
 | [Páginas](paginas.md) | `paginas.md` | Páginas de contenido estático/dinámico traducibles |
-| [Categorías](categorias.md) | `categorias.md` | Taxonomía compartida entre posts y páginas |
+| [Categorías](categorias.md) | `categorias.md` | Taxonomía jerárquica compartida entre posts y páginas |
+| [Etiquetas](tags.md) | `tags.md` | Taxonomía transversal polimórfica (`tags` y `taggables`) |
+| [Archivos](files.md) | `files.md` | Módulo polimórfico `files`, `file_thumbnails`, WebP y rutas `/file/*` |
 | [Slides](slides.md) | `slides.md` | Carruseles de imágenes agrupados por zona |
 | [Secciones](secciones.md) | `secciones.md` | Bloques de contenido dinámico del frontend |
 | [Configuración](configuracion.md) | `configuracion.md` | Ajustes globales del sistema (key-value) |
@@ -48,6 +50,7 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 | [Panel Admin Filament](panel-admin.md) | `panel-admin.md` | Panel de administración con todos los Resources |
 | [Panel Usuario Filament](panel-usuario.md) | `panel-usuario.md` | Panel de usuario con perfil y tokens API |
 | [API REST](api-rest.md) | `api-rest.md` | Endpoints públicos y autenticados de la API v1 |
+| [API de Ingesta de Contenidos](content-ingestion-api.md) | `content-ingestion-api.md` | Contrato extensible `/api/v1/content/*` para subir entradas Markdown y multimedia |
 | [Integración de APIs](apis/README.md) | `apis/README.md` | Arquitectura de consumo de APIs externas ([Google reCAPTCHA v3](apis/recaptcha.md)) |
 | [Frontend público](frontend.md) | `frontend.md` | Vistas Blade, layout, componentes y páginas públicas |
 | [Traits](traits.md) | `traits.md` | Traits reutilizables: `HasSlug`, `HasStatus`, `HasSeo`, `BelongsToUser`, `CleansUpStorageFiles`, `InvalidatesAdminDashboardCache`, `SanitizesHtmlContent` |
@@ -57,6 +60,6 @@ Este directorio contiene la documentación técnica viva y detallada de cada mó
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-21
+> Creado: 2026-08-26 · Última revisión: 2026-11-23
 
 

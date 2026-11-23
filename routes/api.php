@@ -3,6 +3,8 @@
 use App\Enums\TokenAbility;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryApiController;
+use App\Http\Controllers\Api\V1\ContentIngestionApiController;
+use App\Http\Controllers\Api\V1\ContentMediaApiController;
 use App\Http\Controllers\Api\V1\PageApiController;
 use App\Http\Controllers\Api\V1\PostApiController;
 use App\Http\Controllers\Api\V1\TagApiController;
@@ -59,5 +61,41 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{tokenId}', [TokenController::class, 'destroy'])
                 ->whereNumber('tokenId')
                 ->name('api.v1.tokens.destroy');
+        });
+
+    // --- Ingesta y sincronización de contenidos (requiere content:write y administrador activo) ---
+    Route::middleware(['auth:sanctum', 'ability:'.TokenAbility::ContentWrite->value, 'admin.active', 'throttle:60,1'])
+        ->prefix('content')
+        ->group(function () {
+            Route::get('/collections', [ContentIngestionApiController::class, 'collections'])
+                ->name('api.v1.content.collections');
+
+            Route::post('/media', [ContentMediaApiController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('api.v1.content.media.store');
+
+            Route::get('/{collection}/{slug}', [ContentIngestionApiController::class, 'show'])
+                ->where('collection', '[a-z0-9_-]+')
+                ->where('slug', '[a-z0-9-]+')
+                ->name('api.v1.content.show');
+
+            Route::post('/{collection}', [ContentIngestionApiController::class, 'store'])
+                ->where('collection', '[a-z0-9_-]+')
+                ->name('api.v1.content.store');
+
+            Route::put('/{collection}/{slug}', [ContentIngestionApiController::class, 'update'])
+                ->where('collection', '[a-z0-9_-]+')
+                ->where('slug', '[a-z0-9-]+')
+                ->name('api.v1.content.update');
+
+            Route::patch('/{collection}/{slug}', [ContentIngestionApiController::class, 'update'])
+                ->where('collection', '[a-z0-9_-]+')
+                ->where('slug', '[a-z0-9-]+')
+                ->name('api.v1.content.patch');
+
+            Route::delete('/{collection}/{slug}', [ContentIngestionApiController::class, 'destroy'])
+                ->where('collection', '[a-z0-9_-]+')
+                ->where('slug', '[a-z0-9-]+')
+                ->name('api.v1.content.destroy');
         });
 });

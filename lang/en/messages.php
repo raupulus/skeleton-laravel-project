@@ -265,6 +265,12 @@ return [
     'api_not_found' => 'Resource not found.',
     'api_method_not_allowed' => 'HTTP method not allowed.',
     'api_too_many_requests' => 'Too many requests. Please try again later.',
+    'api_content_created' => 'Content entry created successfully.',
+    'api_content_updated' => 'Content entry updated successfully.',
+    'api_content_conflict' => 'An entry with that slug already exists in the target collection.',
+    'api_content_collection_not_found' => 'The requested collection is not registered in this instance.',
+    'api_media_uploaded' => 'Media file uploaded successfully.',
+    'api_media_invalid' => 'The uploaded file does not have an allowed safe format.',
     'file_deleted' => 'File deleted successfully.',
 
     // Emails

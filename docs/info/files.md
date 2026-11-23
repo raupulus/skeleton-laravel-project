@@ -1,0 +1,80 @@
+# Módulo: Archivos y Miniaturas (`files`)
+
+*Última actualización: 2026-11-23*
+
+> Módulo transversal para subida segura, conversión a WebP sin metadatos EXIF/GPS, generación de miniaturas en 5 anchos cerrados, vinculación polimórfica (`fileables`) y servicio controlado con soporte público/privado.
+
+---
+
+## 1. Resumen del Módulo
+
+El módulo `files` centraliza la gestión de archivos e imágenes asociadas a contenidos (`Post`, `Page` y módulos derivados) mediante relación polimórfica. Valida los archivos subidos contra una lista estricta en código (`File::SAFE_MIMES`), rota y reescala imágenes hasta 1080p en WebP limpio de metadatos, genera miniaturas automáticas y expone rutas web controladas con protección de propiedad e imágenes genéricas de respaldo.
+
+---
+
+## 2. Archivos Principales Involucrados
+
+| Capa / Tipo | Ruta del Archivo | Responsabilidad Principal |
+|-------------|------------------|---------------------------|
+| **Modelos** | `app/Models/File.php`, `app/Models/FileThumbnail.php` | Definición de constantes de seguridad, miniaturas y limpieza física tras `DB::afterCommit()` |
+| **Servicio** | `app/Services/FileStorageService.php` | Validación MIME con `finfo`, orientación EXIF, conversión WebP, generación de thumbnails y resize cacheado |
+| **Traits** | `app/Traits/HasFiles.php`, `app/Traits/HasGenericImages.php` | Relación polimórfica (`cover`, `gallery`, `inline`, `attachment`) y catálogo de imágenes genéricas |
+| **Migración** | `database/migrations/2026_11_23_000010_create_files_tables.php` | Tablas `files`, `file_thumbnails` y `fileables` en PostgreSQL 18 |
+| **Factories** | `database/factories/FileFactory.php`, `database/factories/FileThumbnailFactory.php` | Factorías para tests con estado `private()` |
+| **Policy** | `app/Policies/FilePolicy.php` | Control de lectura de privados y borrado (propietario o administrador activo) |
+| **Controladores Web** | `app/Http/Controllers/Web/FileController.php`, `app/Http/Controllers/Web/FileThumbnailController.php` | Servicio controlado, descarga con nombre original, resize cerrado y borrado |
+| **Imágenes genéricas** | `public/images/default/errors/*.webp` | Marcadores de respaldo (`not_found`, `not_authorized`, `not_image`, `error`) |
+| **Tests** | `tests/Unit/Services/FileStorageServiceTest.php`, `tests/Feature/Web/FileServingTest.php` | Cobertura de almacenamiento WebP, MIME, privacidad, resize y borrado |
+
+---
+
+## 3. Esquema de Base de Datos
+
+**Tablas**: `files`, `file_thumbnails`, `fileables` (PostgreSQL 18+)
+
+| Tabla | Campos Clave | Notas |
+|-------|--------------|-------|
+| `files` | `id`, `user_id`, `disk` (`public`/`local`), `module`, `path`, `name`, `original_name`, `mime_type`, `extension`, `sha256`, `size`, `width`, `height`, `alt`, `title`, `is_private` | `user_id` con `nullOnDelete()`; índices en `['module', 'id']`, `user_id`, `is_private`, `sha256` |
+| `file_thumbnails` | `id`, `file_id`, `key`, `disk`, `module`, `path`, `name`, `mime_type`, `width`, `height`, `size` | `cascadeOnDelete()` desde `files`; único `(file_id, key)` |
+| `fileables` | `id`, `file_id`, `fileable_type`, `fileable_id`, `role`, `position`, `alt`, `caption` | Roles: `cover`, `gallery`, `inline`, `attachment`; único `(file_id, fileable_type, fileable_id, role)` |
+
+---
+
+## 4. Relaciones, Traits, Scopes y Métodos Relevantes
+
+- **`File::THUMBNAIL_WIDTHS`**: `micro` (50px), `small` (160px), `medium` (320px), `normal` (640px), `large` (1280px). No realiza upscaling sobre imágenes más pequeñas.
+- **`File::SAFE_MIMES`**: `image/jpeg`, `image/pjpeg`, `image/png`, `image/gif`, `image/webp`, `image/bmp`, `image/x-ms-bmp`, `image/x-windows-bmp`, `application/pdf` (bloquea SVG y HTML).
+- **`HasFiles`**: Proveedor de `files()`, `coverFile()`, `galleryFiles()`, `inlineFiles()`, `syncCoverFile()`, `syncGalleryFiles()`, `syncInlineFiles()` para `Post`, `Page` y modelos derivados.
+
+---
+
+## 5. Rutas Web y API
+
+### Rutas Web (`routes/web.php`)
+| Método | URI | Nombre de Ruta | Middleware | Descripción |
+|--------|-----|----------------|------------|-------------|
+| `GET` | `/file/get/{module}/{id}/{slug?}` | `file.get` | `web` | Sirve archivo público o privado autorizado (`403`/`404` con imagen genérica) |
+| `GET` | `/file/download/{module}/{id}/{slug?}` | `file.download` | `web` | Descarga con `original_name` manteniendo control de privacidad |
+| `GET` | `/file/resize/{module}/{id}/{width}/{slug?}` | `file.resize` | `web`, `throttle:60,1` | Redimensiona contra catálogo cerrado y cachea variante en disco |
+| `GET` | `/file/thumbnail/get/{module}/{id}/{slug?}` | `file.thumbnail.get` | `web` | Sirve miniatura heredando privacidad del `File` padre |
+| `DELETE` | `/file/{id}` | `file.destroy` | `auth`, `throttle:30,1` | Elimina registro, miniaturas y archivos físicos en disco |
+
+### Rutas API (`routes/api.php`)
+- `POST /api/v1/content/media` (`api.v1.content.media.store`): subida autenticada con `content:write` y `admin.active` (ver [content-ingestion-api.md](content-ingestion-api.md)).
+
+---
+
+## 6. Configuración en Filament (`/admin`)
+
+El módulo `files` opera de forma transparente como almacenamiento de respaldo para la ingesta por API y relaciones `HasFiles`, conviviendo con `ImageCropField` (`ImageProcessingService`) en los formularios actuales de Filament.
+
+---
+
+## 7. Contenido Gestionable
+
+- **Imágenes públicas**: Servidas con `Cache-Control: public, max-age=300, must-revalidate`.
+- **Imágenes privadas (`is_private = true`)**: Almacenadas en disco `local` (`storage/app/private`) y servidas con `Cache-Control: private, max-age=300, must-revalidate` únicamente al propietario (`user_id`) o administradores activos (`admin`/`superadmin`).
+
+---
+
+> Creado: 2026-11-23 · Última revisión: 2026-11-23

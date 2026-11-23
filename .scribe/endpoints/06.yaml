@@ -1,0 +1,1626 @@
+name: 'Ingesta de Contenidos'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/content/collections
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lista las colecciones habilitadas en la instancia actual junto con sus alias e idiomas.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"","data":[{"key":"blog","label":"Blog / Posts","aliases":["posts"],"content_format":"markdown","supports_translations":true,"available_locales":["es","en"]},{"key":"pages","label":"Páginas estáticas/dinámicas","aliases":[],"content_format":"markdown","supports_translations":true,"available_locales":["es","en"]}],"meta":null}'
+        headers: []
+        description: 'Colecciones habilitadas'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/content/media
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Sube una imagen o documento seguro, lo optimiza a WebP sin metadatos EXIF/GPS,
+        genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para enlazar.
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      file:
+        custom: []
+        name: file
+        description: 'Imagen o PDF válido (máx 20 MB, sin SVG).'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      module:
+        custom: []
+        name: module
+        description: 'Módulo funcional destino (por defecto content).'
+        required: false
+        example: content
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      alt:
+        custom: []
+        name: alt
+        description: 'Texto alternativo accesible de la imagen.'
+        required: false
+        example: 'Portada del artículo'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'Título descriptivo del archivo.'
+        required: false
+        example: 'Portada principal'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      is_private:
+        custom: []
+        name: is_private
+        description: 'Indica si el archivo debe restringirse a propietarios/admins.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      module: content
+      alt: 'Portada del artículo'
+      title: 'Portada principal'
+      is_private: false
+    fileParameters:
+      file: null
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"Archivo multimedia subido correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Archivo multimedia procesado'
+      -
+        custom: []
+        status: 422
+        content: '{"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}'
+        headers: []
+        description: 'Archivo inválido o no permitido'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/content/{collection}/{slug}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Consulta una entrada por colección y slug (incluyendo borradores e inactivas)
+        para comprobar su estado antes de decidir POST frente a PUT/PATCH.
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      collection:
+        custom: []
+        name: collection
+        description: 'Colección destino (p. ej. blog, posts, pages).'
+        required: true
+        example: blog
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Slug único de la entrada.'
+        required: true
+        example: guia-ejemplo-markdown
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      collection: blog
+      slug: guia-ejemplo-markdown
+    queryParameters:
+      locale:
+        custom: []
+        name: locale
+        description: 'Idioma a devolver en los campos traducibles.'
+        required: false
+        example: es
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      locale: es
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es"],"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","content":"## Introducción\n\nContenido en **Markdown**.","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","keywords":"markdown, api"},"published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Detalle de entrada'
+      -
+        custom: []
+        status: 404
+        content: '{"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}'
+        headers: []
+        description: 'Colección o entrada no encontrada'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/content/{collection}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Crea una nueva entrada en la colección indicada validando el contrato estándar.'
+      description: 'Devuelve 409 Conflict si el slug ya existe en esa colección.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      collection:
+        custom: []
+        name: collection
+        description: 'Colección destino (p. ej. blog, posts, pages).'
+        required: true
+        example: blog
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      collection: blog
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      locale:
+        custom: []
+        name: locale
+        description: ''
+        required: false
+        example: en
+        type: string
+        enumValues:
+          - es
+          - en
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: true
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'El campo value no debe tener más de 64 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues:
+          - draft
+          - published
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      featured:
+        custom: []
+        name: featured
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: 'El campo value no debe tener más de 1000 caracteres.'
+        required: false
+        example: 'Et animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      content:
+        custom: []
+        name: content
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      subcategory:
+        custom: []
+        name: subcategory
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      categories:
+        custom: []
+        name: categories
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example:
+          - z
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      tag:
+        custom: []
+        name: tag
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: m
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      tags:
+        custom: []
+        name: tags
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example:
+          - i
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      cover_file_id:
+        custom: []
+        name: cover_file_id
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      inline_file_ids:
+        custom: []
+        name: inline_file_ids
+        description: 'Must match an existing stored value.'
+        required: false
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      gallery:
+        custom: []
+        name: gallery
+        description: 'El campo value no debe tener más de 30 elementos.'
+        required: false
+        example: null
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo:
+        custom: []
+        name: seo
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.title:
+        custom: []
+        name: seo.title
+        description: 'El campo value no debe tener más de 160 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.description:
+        custom: []
+        name: seo.description
+        description: 'El campo value no debe tener más de 320 caracteres.'
+        required: false
+        example: 'Animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.keywords:
+        custom: []
+        name: seo.keywords
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: d
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      published_at:
+        custom: []
+        name: published_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      created_at:
+        custom: []
+        name: created_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      updated_at:
+        custom: []
+        name: updated_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      related_files:
+        custom: []
+        name: related_files
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example:
+          - l
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      extra:
+        custom: []
+        name: extra
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].file_id':
+        custom: []
+        name: 'gallery[].file_id'
+        description: 'Must match an existing stored value.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'gallery[].alt':
+        custom: []
+        name: 'gallery[].alt'
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].caption':
+        custom: []
+        name: 'gallery[].caption'
+        description: 'El campo value no debe tener más de 500 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].position':
+        custom: []
+        name: 'gallery[].position'
+        description: 'El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      locale: en
+      slug: b
+      title: 'n'
+      type: g
+      status: architecto
+      is_active: true
+      featured: true
+      description: 'Et animi quos velit et fugiat.'
+      content: architecto
+      category: 'n'
+      subcategory: g
+      categories:
+        - z
+      tag: m
+      tags:
+        - i
+      cover_file_id: 16
+      inline_file_ids:
+        - 16
+      seo:
+        title: 'n'
+        description: 'Animi quos velit et fugiat.'
+        keywords: d
+      published_at: '2026-11-23T11:12:51'
+      created_at: '2026-11-23T11:12:51'
+      updated_at: '2026-11-23T11:12:51'
+      related_files:
+        - l
+      gallery:
+        -
+          file_id: 16
+          alt: 'n'
+          caption: g
+          position: 16
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"Entrada creada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es"],"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","content":"## Introducción\n\nContenido en **Markdown**.","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","keywords":"markdown, api"},"published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Entrada creada'
+      -
+        custom: []
+        status: 409
+        content: '{"success":false,"message":"Ya existe una entrada con ese slug en la colección indicada.","data":null,"meta":null}'
+        headers: []
+        description: 'Slug duplicado'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/content/{collection}/{slug}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Actualiza una entrada existente (PUT reemplazo completo del idioma indicado o PATCH parcial).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      collection:
+        custom: []
+        name: collection
+        description: 'Colección destino.'
+        required: true
+        example: blog
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Slug de la entrada existente.'
+        required: true
+        example: guia-ejemplo-markdown
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      collection: blog
+      slug: guia-ejemplo-markdown
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      locale:
+        custom: []
+        name: locale
+        description: ''
+        required: false
+        example: es
+        type: string
+        enumValues:
+          - es
+          - en
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: true
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'El campo value no debe tener más de 64 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues:
+          - draft
+          - published
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      featured:
+        custom: []
+        name: featured
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: 'El campo value no debe tener más de 1000 caracteres.'
+        required: false
+        example: 'Et animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      content:
+        custom: []
+        name: content
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      subcategory:
+        custom: []
+        name: subcategory
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      categories:
+        custom: []
+        name: categories
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example:
+          - z
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      tag:
+        custom: []
+        name: tag
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: m
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      tags:
+        custom: []
+        name: tags
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example:
+          - i
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      cover_file_id:
+        custom: []
+        name: cover_file_id
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      inline_file_ids:
+        custom: []
+        name: inline_file_ids
+        description: 'Must match an existing stored value.'
+        required: false
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      gallery:
+        custom: []
+        name: gallery
+        description: 'El campo value no debe tener más de 30 elementos.'
+        required: false
+        example: null
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo:
+        custom: []
+        name: seo
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.title:
+        custom: []
+        name: seo.title
+        description: 'El campo value no debe tener más de 160 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.description:
+        custom: []
+        name: seo.description
+        description: 'El campo value no debe tener más de 320 caracteres.'
+        required: false
+        example: 'Animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.keywords:
+        custom: []
+        name: seo.keywords
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: d
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      published_at:
+        custom: []
+        name: published_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      created_at:
+        custom: []
+        name: created_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      updated_at:
+        custom: []
+        name: updated_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      related_files:
+        custom: []
+        name: related_files
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example:
+          - l
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      extra:
+        custom: []
+        name: extra
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].file_id':
+        custom: []
+        name: 'gallery[].file_id'
+        description: 'Must match an existing stored value.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'gallery[].alt':
+        custom: []
+        name: 'gallery[].alt'
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].caption':
+        custom: []
+        name: 'gallery[].caption'
+        description: 'El campo value no debe tener más de 500 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].position':
+        custom: []
+        name: 'gallery[].position'
+        description: 'El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      locale: es
+      slug: b
+      title: 'n'
+      type: g
+      status: architecto
+      is_active: false
+      featured: false
+      description: 'Et animi quos velit et fugiat.'
+      content: architecto
+      category: 'n'
+      subcategory: g
+      categories:
+        - z
+      tag: m
+      tags:
+        - i
+      cover_file_id: 16
+      inline_file_ids:
+        - 16
+      seo:
+        title: 'n'
+        description: 'Animi quos velit et fugiat.'
+        keywords: d
+      published_at: '2026-11-23T11:12:51'
+      created_at: '2026-11-23T11:12:51'
+      updated_at: '2026-11-23T11:12:51'
+      related_files:
+        - l
+      gallery:
+        -
+          file_id: 16
+          alt: 'n'
+          caption: g
+          position: 16
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"Entrada actualizada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"en","available_locales":["es","en"],"title":"Sample guide","description":"Short summary.","content":"## Introduction\n\nContent in **Markdown**.","status":"published","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Sample guide","description":"Short summary.","keywords":"markdown, api"},"published_at":"2026-11-23T12:00:00.000000Z","created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:05:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Entrada actualizada'
+      -
+        custom: []
+        status: 404
+        content: '{"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}'
+        headers: []
+        description: 'Entrada no encontrada'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/content/{collection}/{slug}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Actualiza una entrada existente (PUT reemplazo completo del idioma indicado o PATCH parcial).'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      collection:
+        custom: []
+        name: collection
+        description: 'Colección destino.'
+        required: true
+        example: blog
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Slug de la entrada existente.'
+        required: true
+        example: guia-ejemplo-markdown
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      collection: blog
+      slug: guia-ejemplo-markdown
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      locale:
+        custom: []
+        name: locale
+        description: ''
+        required: false
+        example: en
+        type: string
+        enumValues:
+          - es
+          - en
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'El campo value no debe tener más de 64 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues:
+          - draft
+          - published
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      featured:
+        custom: []
+        name: featured
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: 'El campo value no debe tener más de 1000 caracteres.'
+        required: false
+        example: 'Et animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      content:
+        custom: []
+        name: content
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      category:
+        custom: []
+        name: category
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      subcategory:
+        custom: []
+        name: subcategory
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      categories:
+        custom: []
+        name: categories
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example:
+          - z
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      tag:
+        custom: []
+        name: tag
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example: m
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      tags:
+        custom: []
+        name: tags
+        description: 'El campo value no debe tener más de 100 caracteres.'
+        required: false
+        example:
+          - i
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      cover_file_id:
+        custom: []
+        name: cover_file_id
+        description: 'Must match an existing stored value.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      inline_file_ids:
+        custom: []
+        name: inline_file_ids
+        description: 'Must match an existing stored value.'
+        required: false
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      gallery:
+        custom: []
+        name: gallery
+        description: 'El campo value no debe tener más de 30 elementos.'
+        required: false
+        example: null
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo:
+        custom: []
+        name: seo
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.title:
+        custom: []
+        name: seo.title
+        description: 'El campo value no debe tener más de 160 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.description:
+        custom: []
+        name: seo.description
+        description: 'El campo value no debe tener más de 320 caracteres.'
+        required: false
+        example: 'Animi quos velit et fugiat.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      seo.keywords:
+        custom: []
+        name: seo.keywords
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: d
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      published_at:
+        custom: []
+        name: published_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      created_at:
+        custom: []
+        name: created_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      updated_at:
+        custom: []
+        name: updated_at
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T11:12:51'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      related_files:
+        custom: []
+        name: related_files
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example:
+          - l
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      extra:
+        custom: []
+        name: extra
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].file_id':
+        custom: []
+        name: 'gallery[].file_id'
+        description: 'Must match an existing stored value.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'gallery[].alt':
+        custom: []
+        name: 'gallery[].alt'
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].caption':
+        custom: []
+        name: 'gallery[].caption'
+        description: 'El campo value no debe tener más de 500 caracteres.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'gallery[].position':
+        custom: []
+        name: 'gallery[].position'
+        description: 'El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      locale: en
+      slug: b
+      title: 'n'
+      type: g
+      status: architecto
+      is_active: false
+      featured: true
+      description: 'Et animi quos velit et fugiat.'
+      content: architecto
+      category: 'n'
+      subcategory: g
+      categories:
+        - z
+      tag: m
+      tags:
+        - i
+      cover_file_id: 16
+      inline_file_ids:
+        - 16
+      seo:
+        title: 'n'
+        description: 'Animi quos velit et fugiat.'
+        keywords: d
+      published_at: '2026-11-23T11:12:51'
+      created_at: '2026-11-23T11:12:51'
+      updated_at: '2026-11-23T11:12:51'
+      related_files:
+        - l
+      gallery:
+        -
+          file_id: 16
+          alt: 'n'
+          caption: g
+          position: 16
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"Entrada actualizada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"en","available_locales":["es","en"],"title":"Sample guide","description":"Short summary.","content":"## Introduction\n\nContent in **Markdown**.","status":"published","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Sample guide","description":"Short summary.","keywords":"markdown, api"},"published_at":"2026-11-23T12:00:00.000000Z","created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:05:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Entrada actualizada'
+      -
+        custom: []
+        status: 404
+        content: '{"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}'
+        headers: []
+        description: 'Entrada no encontrada'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/content/{collection}/{slug}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Elimina lógicamente (SoftDeletes) la entrada indicada.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      collection:
+        custom: []
+        name: collection
+        description: 'Colección destino.'
+        required: true
+        example: blog
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      slug:
+        custom: []
+        name: slug
+        description: 'Slug de la entrada a eliminar.'
+        required: true
+        example: guia-ejemplo-markdown
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      collection: blog
+      slug: guia-ejemplo-markdown
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: '{}'
+        headers: []
+        description: 'Entrada eliminada'
+      -
+        custom: []
+        status: 404
+        content: '{"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}'
+        headers: []
+        description: 'Entrada no encontrada'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

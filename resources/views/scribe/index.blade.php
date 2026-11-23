@@ -102,6 +102,49 @@
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-etiquetas" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="etiquetas">
+                    <a href="#etiquetas">Etiquetas</a>
+                </li>
+                                    <ul id="tocify-subheader-etiquetas" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="etiquetas-GETapi-v1-tags">
+                                <a href="#etiquetas-GETapi-v1-tags">Devuelve un listado paginado y cacheado de etiquetas activas ordenadas por nombre/slug.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="etiquetas-GETapi-v1-tags--slug-">
+                                <a href="#etiquetas-GETapi-v1-tags--slug-">Devuelve el detalle de una etiqueta activa identificada por su slug.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-ingesta-de-contenidos" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="ingesta-de-contenidos">
+                    <a href="#ingesta-de-contenidos">Ingesta de Contenidos</a>
+                </li>
+                                    <ul id="tocify-subheader-ingesta-de-contenidos" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-GETapi-v1-content-collections">
+                                <a href="#ingesta-de-contenidos-GETapi-v1-content-collections">Lista las colecciones habilitadas en la instancia actual junto con sus alias e idiomas.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-POSTapi-v1-content-media">
+                                <a href="#ingesta-de-contenidos-POSTapi-v1-content-media">Sube una imagen o documento seguro, lo optimiza a WebP sin metadatos EXIF/GPS,
+genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para enlazar.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-GETapi-v1-content--collection---slug-">
+                                <a href="#ingesta-de-contenidos-GETapi-v1-content--collection---slug-">Consulta una entrada por colección y slug (incluyendo borradores e inactivas)
+para comprobar su estado antes de decidir POST frente a PUT/PATCH.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-POSTapi-v1-content--collection-">
+                                <a href="#ingesta-de-contenidos-POSTapi-v1-content--collection-">Crea una nueva entrada en la colección indicada validando el contrato estándar.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-PUTapi-v1-content--collection---slug-">
+                                <a href="#ingesta-de-contenidos-PUTapi-v1-content--collection---slug-">Actualiza una entrada existente (PUT reemplazo completo del idioma indicado o PATCH parcial).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-PATCHapi-v1-content--collection---slug-">
+                                <a href="#ingesta-de-contenidos-PATCHapi-v1-content--collection---slug-">Actualiza una entrada existente (PUT reemplazo completo del idioma indicado o PATCH parcial).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-DELETEapi-v1-content--collection---slug-">
+                                <a href="#ingesta-de-contenidos-DELETEapi-v1-content--collection---slug-">Elimina lógicamente (SoftDeletes) la entrada indicada.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-posts" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="posts">
                     <a href="#posts">Posts</a>
@@ -153,7 +196,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Última actualización: 21/11/2026</li>
+        <li>Última actualización: 23/11/2026</li>
     </ul>
 </div>
 
@@ -1503,6 +1546,3191 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="url">
     <br>
 <p>Slug único de la categoría. Example: <code>tecnologia</code></p>
+            </div>
+                    </form>
+
+                <h1 id="etiquetas">Etiquetas</h1>
+
+    
+
+                                <h2 id="etiquetas-GETapi-v1-tags">Devuelve un listado paginado y cacheado de etiquetas activas ordenadas por nombre/slug.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-tags">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/tags?page=1&amp;per_page=50" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/tags"
+);
+
+const params = {
+    "page": "1",
+    "per_page": "50",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-tags">
+            <blockquote>
+            <p>Example response (200, Listado paginado de etiquetas):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 1,
+            &quot;slug&quot;: &quot;laravel&quot;,
+            &quot;name&quot;: &quot;Laravel&quot;,
+            &quot;description&quot;: &quot;Ecosistema Laravel.&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 50,
+        &quot;total&quot;: 1,
+        &quot;last_page&quot;: 1
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-tags" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-tags"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-tags"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-tags" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-tags">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-tags" data-method="GET"
+      data-path="api/v1/tags"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-tags', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-tags"
+                    onclick="tryItOut('GETapi-v1-tags');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-tags"
+                    onclick="cancelTryOut('GETapi-v1-tags');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-tags"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/tags</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-tags"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-tags"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="page"                data-endpoint="GETapi-v1-tags"
+               value="1"
+               data-component="query">
+    <br>
+<p>Número de página. Example: <code>1</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-tags"
+               value="50"
+               data-component="query">
+    <br>
+<p>Elementos por página (entre 1 y 100). Example: <code>50</code></p>
+            </div>
+                </form>
+
+                    <h2 id="etiquetas-GETapi-v1-tags--slug-">Devuelve el detalle de una etiqueta activa identificada por su slug.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-tags--slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/tags/laravel" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/tags/laravel"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-tags--slug-">
+            <blockquote>
+            <p>Example response (200, Detalle de etiqueta):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;slug&quot;: &quot;laravel&quot;,
+        &quot;name&quot;: &quot;Laravel&quot;,
+        &quot;description&quot;: &quot;Ecosistema Laravel.&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Etiqueta no encontrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-tags--slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-tags--slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-tags--slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-tags--slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-tags--slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-tags--slug-" data-method="GET"
+      data-path="api/v1/tags/{slug}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-tags--slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-tags--slug-"
+                    onclick="tryItOut('GETapi-v1-tags--slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-tags--slug-"
+                    onclick="cancelTryOut('GETapi-v1-tags--slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-tags--slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/tags/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-tags--slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-tags--slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="GETapi-v1-tags--slug-"
+               value="laravel"
+               data-component="url">
+    <br>
+<p>Slug único de la etiqueta. Example: <code>laravel</code></p>
+            </div>
+                    </form>
+
+                <h1 id="ingesta-de-contenidos">Ingesta de Contenidos</h1>
+
+    
+
+                                <h2 id="ingesta-de-contenidos-GETapi-v1-content-collections">Lista las colecciones habilitadas en la instancia actual junto con sus alias e idiomas.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-content-collections">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/content/collections" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/collections"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-content-collections">
+            <blockquote>
+            <p>Example response (200, Colecciones habilitadas):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: [
+        {
+            &quot;key&quot;: &quot;blog&quot;,
+            &quot;label&quot;: &quot;Blog / Posts&quot;,
+            &quot;aliases&quot;: [
+                &quot;posts&quot;
+            ],
+            &quot;content_format&quot;: &quot;markdown&quot;,
+            &quot;supports_translations&quot;: true,
+            &quot;available_locales&quot;: [
+                &quot;es&quot;,
+                &quot;en&quot;
+            ]
+        },
+        {
+            &quot;key&quot;: &quot;pages&quot;,
+            &quot;label&quot;: &quot;P&aacute;ginas est&aacute;ticas/din&aacute;micas&quot;,
+            &quot;aliases&quot;: [],
+            &quot;content_format&quot;: &quot;markdown&quot;,
+            &quot;supports_translations&quot;: true,
+            &quot;available_locales&quot;: [
+                &quot;es&quot;,
+                &quot;en&quot;
+            ]
+        }
+    ],
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-content-collections" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-content-collections"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-content-collections"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-content-collections" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-content-collections">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-content-collections" data-method="GET"
+      data-path="api/v1/content/collections"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-content-collections', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-content-collections"
+                    onclick="tryItOut('GETapi-v1-content-collections');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-content-collections"
+                    onclick="cancelTryOut('GETapi-v1-content-collections');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-content-collections"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/content/collections</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-content-collections"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-content-collections"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-content-collections"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="ingesta-de-contenidos-POSTapi-v1-content-media">Sube una imagen o documento seguro, lo optimiza a WebP sin metadatos EXIF/GPS,
+genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para enlazar.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-content-media">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/content/media" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "module=content"\
+    --form "alt=Portada del artículo"\
+    --form "title=Portada principal"\
+    --form "is_private="\
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpft6t2h52j1kh1r2GHPp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/media"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('module', 'content');
+body.append('alt', 'Portada del artículo');
+body.append('title', 'Portada principal');
+body.append('is_private', '');
+body.append('file', document.querySelector('input[name="file"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-content-media">
+            <blockquote>
+            <p>Example response (201, Archivo multimedia procesado):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Archivo multimedia subido correctamente.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 42,
+        &quot;module&quot;: &quot;content&quot;,
+        &quot;name&quot;: &quot;01jdemoulidwebp.webp&quot;,
+        &quot;original_name&quot;: &quot;portada.png&quot;,
+        &quot;mime_type&quot;: &quot;image/webp&quot;,
+        &quot;extension&quot;: &quot;webp&quot;,
+        &quot;size&quot;: 48210,
+        &quot;width&quot;: 1280,
+        &quot;height&quot;: 720,
+        &quot;alt&quot;: &quot;Portada del art&iacute;culo&quot;,
+        &quot;title&quot;: &quot;Portada principal&quot;,
+        &quot;is_private&quot;: false,
+        &quot;url&quot;: &quot;http://localhost/file/get/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;download_url&quot;: &quot;http://localhost/file/download/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;thumbnails&quot;: {
+            &quot;micro&quot;: &quot;http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp&quot;,
+            &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
+            &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
+            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Archivo inválido o no permitido):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;El archivo enviado no tiene un formato seguro permitido.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-content-media" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-content-media"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-content-media"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-content-media" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-content-media">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-content-media" data-method="POST"
+      data-path="api/v1/content/media"
+      data-authed="1"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-content-media', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-content-media"
+                    onclick="tryItOut('POSTapi-v1-content-media');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-content-media"
+                    onclick="cancelTryOut('POSTapi-v1-content-media');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-content-media"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/content/media</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-content-media"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-content-media"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-content-media"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="file"                data-endpoint="POSTapi-v1-content-media"
+               value=""
+               data-component="body">
+    <br>
+<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpft6t2h52j1kh1r2GHPp</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>module</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="module"                data-endpoint="POSTapi-v1-content-media"
+               value="content"
+               data-component="body">
+    <br>
+<p>Módulo funcional destino (por defecto content). Example: <code>content</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="alt"                data-endpoint="POSTapi-v1-content-media"
+               value="Portada del artículo"
+               data-component="body">
+    <br>
+<p>Texto alternativo accesible de la imagen. Example: <code>Portada del artículo</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="POSTapi-v1-content-media"
+               value="Portada principal"
+               data-component="body">
+    <br>
+<p>Título descriptivo del archivo. Example: <code>Portada principal</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_private</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-content-media" style="display: none">
+            <input type="radio" name="is_private"
+                   value="true"
+                   data-endpoint="POSTapi-v1-content-media"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-content-media" style="display: none">
+            <input type="radio" name="is_private"
+                   value="false"
+                   data-endpoint="POSTapi-v1-content-media"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Indica si el archivo debe restringirse a propietarios/admins. Example: <code>false</code></p>
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-GETapi-v1-content--collection---slug-">Consulta una entrada por colección y slug (incluyendo borradores e inactivas)
+para comprobar su estado antes de decidir POST frente a PUT/PATCH.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-content--collection---slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown?locale=es" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown"
+);
+
+const params = {
+    "locale": "es",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-content--collection---slug-">
+            <blockquote>
+            <p>Example response (200, Detalle de entrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: {
+        &quot;collection&quot;: &quot;blog&quot;,
+        &quot;id&quot;: 1,
+        &quot;slug&quot;: &quot;guia-ejemplo-markdown&quot;,
+        &quot;type&quot;: &quot;guide-novice&quot;,
+        &quot;locale&quot;: &quot;es&quot;,
+        &quot;available_locales&quot;: [
+            &quot;es&quot;
+        ],
+        &quot;title&quot;: &quot;Gu&iacute;a de ejemplo&quot;,
+        &quot;description&quot;: &quot;Resumen breve de ejemplo.&quot;,
+        &quot;content&quot;: &quot;## Introducci&oacute;n\n\nContenido en **Markdown**.&quot;,
+        &quot;status&quot;: &quot;draft&quot;,
+        &quot;is_active&quot;: true,
+        &quot;featured&quot;: false,
+        &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;cover&quot;: null,
+        &quot;gallery&quot;: [],
+        &quot;inline_files&quot;: [],
+        &quot;categories&quot;: [],
+        &quot;tags&quot;: [],
+        &quot;seo&quot;: {
+            &quot;title&quot;: &quot;Gu&iacute;a de ejemplo&quot;,
+            &quot;description&quot;: &quot;Resumen breve de ejemplo.&quot;,
+            &quot;keywords&quot;: &quot;markdown, api&quot;
+        },
+        &quot;published_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Colección o entrada no encontrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-content--collection---slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-content--collection---slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-content--collection---slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-content--collection---slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-content--collection---slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-content--collection---slug-" data-method="GET"
+      data-path="api/v1/content/{collection}/{slug}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-content--collection---slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-content--collection---slug-"
+                    onclick="tryItOut('GETapi-v1-content--collection---slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-content--collection---slug-"
+                    onclick="cancelTryOut('GETapi-v1-content--collection---slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-content--collection---slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/content/{collection}/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-content--collection---slug-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>collection</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="collection"                data-endpoint="GETapi-v1-content--collection---slug-"
+               value="blog"
+               data-component="url">
+    <br>
+<p>Colección destino (p. ej. blog, posts, pages). Example: <code>blog</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="GETapi-v1-content--collection---slug-"
+               value="guia-ejemplo-markdown"
+               data-component="url">
+    <br>
+<p>Slug único de la entrada. Example: <code>guia-ejemplo-markdown</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-v1-content--collection---slug-"
+               value="es"
+               data-component="query">
+    <br>
+<p>Idioma a devolver en los campos traducibles. Example: <code>es</code></p>
+            </div>
+                </form>
+
+                    <h2 id="ingesta-de-contenidos-POSTapi-v1-content--collection-">Crea una nueva entrada en la colección indicada validando el contrato estándar.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Devuelve 409 Conflict si el slug ya existe en esa colección.</p>
+
+<span id="example-requests-POSTapi-v1-content--collection-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/content/blog" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"locale\": \"en\",
+    \"slug\": \"b\",
+    \"title\": \"n\",
+    \"type\": \"g\",
+    \"status\": \"architecto\",
+    \"is_active\": true,
+    \"featured\": true,
+    \"description\": \"Et animi quos velit et fugiat.\",
+    \"content\": \"architecto\",
+    \"category\": \"n\",
+    \"subcategory\": \"g\",
+    \"categories\": [
+        \"z\"
+    ],
+    \"tag\": \"m\",
+    \"tags\": [
+        \"i\"
+    ],
+    \"cover_file_id\": 16,
+    \"inline_file_ids\": [
+        16
+    ],
+    \"seo\": {
+        \"title\": \"n\",
+        \"description\": \"Animi quos velit et fugiat.\",
+        \"keywords\": \"d\"
+    },
+    \"published_at\": \"2026-11-23T11:12:51\",
+    \"created_at\": \"2026-11-23T11:12:51\",
+    \"updated_at\": \"2026-11-23T11:12:51\",
+    \"related_files\": [
+        \"l\"
+    ],
+    \"gallery\": [
+        {
+            \"file_id\": 16,
+            \"alt\": \"n\",
+            \"caption\": \"g\",
+            \"position\": 16
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/blog"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "locale": "en",
+    "slug": "b",
+    "title": "n",
+    "type": "g",
+    "status": "architecto",
+    "is_active": true,
+    "featured": true,
+    "description": "Et animi quos velit et fugiat.",
+    "content": "architecto",
+    "category": "n",
+    "subcategory": "g",
+    "categories": [
+        "z"
+    ],
+    "tag": "m",
+    "tags": [
+        "i"
+    ],
+    "cover_file_id": 16,
+    "inline_file_ids": [
+        16
+    ],
+    "seo": {
+        "title": "n",
+        "description": "Animi quos velit et fugiat.",
+        "keywords": "d"
+    },
+    "published_at": "2026-11-23T11:12:51",
+    "created_at": "2026-11-23T11:12:51",
+    "updated_at": "2026-11-23T11:12:51",
+    "related_files": [
+        "l"
+    ],
+    "gallery": [
+        {
+            "file_id": 16,
+            "alt": "n",
+            "caption": "g",
+            "position": 16
+        }
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-content--collection-">
+            <blockquote>
+            <p>Example response (201, Entrada creada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Entrada creada correctamente.&quot;,
+    &quot;data&quot;: {
+        &quot;collection&quot;: &quot;blog&quot;,
+        &quot;id&quot;: 1,
+        &quot;slug&quot;: &quot;guia-ejemplo-markdown&quot;,
+        &quot;type&quot;: &quot;guide-novice&quot;,
+        &quot;locale&quot;: &quot;es&quot;,
+        &quot;available_locales&quot;: [
+            &quot;es&quot;
+        ],
+        &quot;title&quot;: &quot;Gu&iacute;a de ejemplo&quot;,
+        &quot;description&quot;: &quot;Resumen breve de ejemplo.&quot;,
+        &quot;content&quot;: &quot;## Introducci&oacute;n\n\nContenido en **Markdown**.&quot;,
+        &quot;status&quot;: &quot;draft&quot;,
+        &quot;is_active&quot;: true,
+        &quot;featured&quot;: false,
+        &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;cover&quot;: null,
+        &quot;gallery&quot;: [],
+        &quot;inline_files&quot;: [],
+        &quot;categories&quot;: [],
+        &quot;tags&quot;: [],
+        &quot;seo&quot;: {
+            &quot;title&quot;: &quot;Gu&iacute;a de ejemplo&quot;,
+            &quot;description&quot;: &quot;Resumen breve de ejemplo.&quot;,
+            &quot;keywords&quot;: &quot;markdown, api&quot;
+        },
+        &quot;published_at&quot;: null,
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Slug duplicado):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Ya existe una entrada con ese slug en la colecci&oacute;n indicada.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-content--collection-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-content--collection-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-content--collection-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-content--collection-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-content--collection-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-content--collection-" data-method="POST"
+      data-path="api/v1/content/{collection}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-content--collection-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-content--collection-"
+                    onclick="tryItOut('POSTapi-v1-content--collection-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-content--collection-"
+                    onclick="cancelTryOut('POSTapi-v1-content--collection-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-content--collection-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/content/{collection}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-content--collection-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-content--collection-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-content--collection-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>collection</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="collection"                data-endpoint="POSTapi-v1-content--collection-"
+               value="blog"
+               data-component="url">
+    <br>
+<p>Colección destino (p. ej. blog, posts, pages). Example: <code>blog</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="POSTapi-v1-content--collection-"
+               value="en"
+               data-component="body">
+    <br>
+<p>Example: <code>en</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="POSTapi-v1-content--collection-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="POSTapi-v1-content--collection-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="type"                data-endpoint="POSTapi-v1-content--collection-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 64 caracteres. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="POSTapi-v1-content--collection-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-content--collection-" style="display: none">
+            <input type="radio" name="is_active"
+                   value="true"
+                   data-endpoint="POSTapi-v1-content--collection-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-content--collection-" style="display: none">
+            <input type="radio" name="is_active"
+                   value="false"
+                   data-endpoint="POSTapi-v1-content--collection-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-content--collection-" style="display: none">
+            <input type="radio" name="featured"
+                   value="true"
+                   data-endpoint="POSTapi-v1-content--collection-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-content--collection-" style="display: none">
+            <input type="radio" name="featured"
+                   value="false"
+                   data-endpoint="POSTapi-v1-content--collection-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="POSTapi-v1-content--collection-"
+               value="Et animi quos velit et fugiat."
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 1000 caracteres. Example: <code>Et animi quos velit et fugiat.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="content"                data-endpoint="POSTapi-v1-content--collection-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="category"                data-endpoint="POSTapi-v1-content--collection-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>subcategory</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="subcategory"                data-endpoint="POSTapi-v1-content--collection-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="categories[0]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="categories[1]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tag</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tag"                data-endpoint="POSTapi-v1-content--collection-"
+               value="m"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>m</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tags</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tags[0]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="tags[1]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>cover_file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cover_file_id"                data-endpoint="POSTapi-v1-content--collection-"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="inline_file_ids[0]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="inline_file_ids[1]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>gallery</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>El campo value no debe tener más de 30 elementos.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="gallery.0.file_id"                data-endpoint="POSTapi-v1-content--collection-"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="gallery.0.alt"                data-endpoint="POSTapi-v1-content--collection-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>caption</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="gallery.0.caption"                data-endpoint="POSTapi-v1-content--collection-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 500 caracteres. Example: <code>g</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="gallery.0.position"                data-endpoint="POSTapi-v1-content--collection-"
+               value="16"
+               data-component="body">
+    <br>
+<p>El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>16</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>seo</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.title"                data-endpoint="POSTapi-v1-content--collection-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 160 caracteres. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.description"                data-endpoint="POSTapi-v1-content--collection-"
+               value="Animi quos velit et fugiat."
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 320 caracteres. Example: <code>Animi quos velit et fugiat.</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>keywords</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.keywords"                data-endpoint="POSTapi-v1-content--collection-"
+               value="d"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>d</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>published_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="published_at"                data-endpoint="POSTapi-v1-content--collection-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="created_at"                data-endpoint="POSTapi-v1-content--collection-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="updated_at"                data-endpoint="POSTapi-v1-content--collection-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="related_files[0]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="related_files[1]"                data-endpoint="POSTapi-v1-content--collection-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>extra</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="extra"                data-endpoint="POSTapi-v1-content--collection-"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-PUTapi-v1-content--collection---slug-">Actualiza una entrada existente (PUT reemplazo completo del idioma indicado o PATCH parcial).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-content--collection---slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"locale\": \"es\",
+    \"slug\": \"b\",
+    \"title\": \"n\",
+    \"type\": \"g\",
+    \"status\": \"architecto\",
+    \"is_active\": false,
+    \"featured\": false,
+    \"description\": \"Et animi quos velit et fugiat.\",
+    \"content\": \"architecto\",
+    \"category\": \"n\",
+    \"subcategory\": \"g\",
+    \"categories\": [
+        \"z\"
+    ],
+    \"tag\": \"m\",
+    \"tags\": [
+        \"i\"
+    ],
+    \"cover_file_id\": 16,
+    \"inline_file_ids\": [
+        16
+    ],
+    \"seo\": {
+        \"title\": \"n\",
+        \"description\": \"Animi quos velit et fugiat.\",
+        \"keywords\": \"d\"
+    },
+    \"published_at\": \"2026-11-23T11:12:51\",
+    \"created_at\": \"2026-11-23T11:12:51\",
+    \"updated_at\": \"2026-11-23T11:12:51\",
+    \"related_files\": [
+        \"l\"
+    ],
+    \"gallery\": [
+        {
+            \"file_id\": 16,
+            \"alt\": \"n\",
+            \"caption\": \"g\",
+            \"position\": 16
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "locale": "es",
+    "slug": "b",
+    "title": "n",
+    "type": "g",
+    "status": "architecto",
+    "is_active": false,
+    "featured": false,
+    "description": "Et animi quos velit et fugiat.",
+    "content": "architecto",
+    "category": "n",
+    "subcategory": "g",
+    "categories": [
+        "z"
+    ],
+    "tag": "m",
+    "tags": [
+        "i"
+    ],
+    "cover_file_id": 16,
+    "inline_file_ids": [
+        16
+    ],
+    "seo": {
+        "title": "n",
+        "description": "Animi quos velit et fugiat.",
+        "keywords": "d"
+    },
+    "published_at": "2026-11-23T11:12:51",
+    "created_at": "2026-11-23T11:12:51",
+    "updated_at": "2026-11-23T11:12:51",
+    "related_files": [
+        "l"
+    ],
+    "gallery": [
+        {
+            "file_id": 16,
+            "alt": "n",
+            "caption": "g",
+            "position": 16
+        }
+    ]
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-content--collection---slug-">
+            <blockquote>
+            <p>Example response (200, Entrada actualizada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Entrada actualizada correctamente.&quot;,
+    &quot;data&quot;: {
+        &quot;collection&quot;: &quot;blog&quot;,
+        &quot;id&quot;: 1,
+        &quot;slug&quot;: &quot;guia-ejemplo-markdown&quot;,
+        &quot;type&quot;: &quot;guide-novice&quot;,
+        &quot;locale&quot;: &quot;en&quot;,
+        &quot;available_locales&quot;: [
+            &quot;es&quot;,
+            &quot;en&quot;
+        ],
+        &quot;title&quot;: &quot;Sample guide&quot;,
+        &quot;description&quot;: &quot;Short summary.&quot;,
+        &quot;content&quot;: &quot;## Introduction\n\nContent in **Markdown**.&quot;,
+        &quot;status&quot;: &quot;published&quot;,
+        &quot;is_active&quot;: true,
+        &quot;featured&quot;: false,
+        &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;cover&quot;: null,
+        &quot;gallery&quot;: [],
+        &quot;inline_files&quot;: [],
+        &quot;categories&quot;: [],
+        &quot;tags&quot;: [],
+        &quot;seo&quot;: {
+            &quot;title&quot;: &quot;Sample guide&quot;,
+            &quot;description&quot;: &quot;Short summary.&quot;,
+            &quot;keywords&quot;: &quot;markdown, api&quot;
+        },
+        &quot;published_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-23T12:05:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Entrada no encontrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-content--collection---slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-content--collection---slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-content--collection---slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-content--collection---slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-content--collection---slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-content--collection---slug-" data-method="PUT"
+      data-path="api/v1/content/{collection}/{slug}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-content--collection---slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-content--collection---slug-"
+                    onclick="tryItOut('PUTapi-v1-content--collection---slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-content--collection---slug-"
+                    onclick="cancelTryOut('PUTapi-v1-content--collection---slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-content--collection---slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/content/{collection}/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>collection</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="collection"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="blog"
+               data-component="url">
+    <br>
+<p>Colección destino. Example: <code>blog</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="guia-ejemplo-markdown"
+               data-component="url">
+    <br>
+<p>Slug de la entrada existente. Example: <code>guia-ejemplo-markdown</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="es"
+               data-component="body">
+    <br>
+<p>Example: <code>es</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="type"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 64 caracteres. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="is_active"
+                   value="true"
+                   data-endpoint="PUTapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="is_active"
+                   value="false"
+                   data-endpoint="PUTapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="featured"
+                   value="true"
+                   data-endpoint="PUTapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="featured"
+                   value="false"
+                   data-endpoint="PUTapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="Et animi quos velit et fugiat."
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 1000 caracteres. Example: <code>Et animi quos velit et fugiat.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="content"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="category"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>subcategory</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="subcategory"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="categories[0]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="categories[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tag</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tag"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="m"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>m</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tags</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tags[0]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="tags[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>cover_file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cover_file_id"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="inline_file_ids[0]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="inline_file_ids[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>gallery</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>El campo value no debe tener más de 30 elementos.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="gallery.0.file_id"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="gallery.0.alt"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>caption</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="gallery.0.caption"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 500 caracteres. Example: <code>g</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="gallery.0.position"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="16"
+               data-component="body">
+    <br>
+<p>El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>16</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>seo</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.title"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 160 caracteres. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.description"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="Animi quos velit et fugiat."
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 320 caracteres. Example: <code>Animi quos velit et fugiat.</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>keywords</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.keywords"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="d"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>d</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>published_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="published_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="created_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="updated_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="related_files[0]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="related_files[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>extra</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="extra"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-PATCHapi-v1-content--collection---slug-">Actualiza una entrada existente (PUT reemplazo completo del idioma indicado o PATCH parcial).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PATCHapi-v1-content--collection---slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PATCH \
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"locale\": \"en\",
+    \"slug\": \"b\",
+    \"title\": \"n\",
+    \"type\": \"g\",
+    \"status\": \"architecto\",
+    \"is_active\": false,
+    \"featured\": true,
+    \"description\": \"Et animi quos velit et fugiat.\",
+    \"content\": \"architecto\",
+    \"category\": \"n\",
+    \"subcategory\": \"g\",
+    \"categories\": [
+        \"z\"
+    ],
+    \"tag\": \"m\",
+    \"tags\": [
+        \"i\"
+    ],
+    \"cover_file_id\": 16,
+    \"inline_file_ids\": [
+        16
+    ],
+    \"seo\": {
+        \"title\": \"n\",
+        \"description\": \"Animi quos velit et fugiat.\",
+        \"keywords\": \"d\"
+    },
+    \"published_at\": \"2026-11-23T11:12:51\",
+    \"created_at\": \"2026-11-23T11:12:51\",
+    \"updated_at\": \"2026-11-23T11:12:51\",
+    \"related_files\": [
+        \"l\"
+    ],
+    \"gallery\": [
+        {
+            \"file_id\": 16,
+            \"alt\": \"n\",
+            \"caption\": \"g\",
+            \"position\": 16
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "locale": "en",
+    "slug": "b",
+    "title": "n",
+    "type": "g",
+    "status": "architecto",
+    "is_active": false,
+    "featured": true,
+    "description": "Et animi quos velit et fugiat.",
+    "content": "architecto",
+    "category": "n",
+    "subcategory": "g",
+    "categories": [
+        "z"
+    ],
+    "tag": "m",
+    "tags": [
+        "i"
+    ],
+    "cover_file_id": 16,
+    "inline_file_ids": [
+        16
+    ],
+    "seo": {
+        "title": "n",
+        "description": "Animi quos velit et fugiat.",
+        "keywords": "d"
+    },
+    "published_at": "2026-11-23T11:12:51",
+    "created_at": "2026-11-23T11:12:51",
+    "updated_at": "2026-11-23T11:12:51",
+    "related_files": [
+        "l"
+    ],
+    "gallery": [
+        {
+            "file_id": 16,
+            "alt": "n",
+            "caption": "g",
+            "position": 16
+        }
+    ]
+};
+
+fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PATCHapi-v1-content--collection---slug-">
+            <blockquote>
+            <p>Example response (200, Entrada actualizada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Entrada actualizada correctamente.&quot;,
+    &quot;data&quot;: {
+        &quot;collection&quot;: &quot;blog&quot;,
+        &quot;id&quot;: 1,
+        &quot;slug&quot;: &quot;guia-ejemplo-markdown&quot;,
+        &quot;type&quot;: &quot;guide-novice&quot;,
+        &quot;locale&quot;: &quot;en&quot;,
+        &quot;available_locales&quot;: [
+            &quot;es&quot;,
+            &quot;en&quot;
+        ],
+        &quot;title&quot;: &quot;Sample guide&quot;,
+        &quot;description&quot;: &quot;Short summary.&quot;,
+        &quot;content&quot;: &quot;## Introduction\n\nContent in **Markdown**.&quot;,
+        &quot;status&quot;: &quot;published&quot;,
+        &quot;is_active&quot;: true,
+        &quot;featured&quot;: false,
+        &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;cover&quot;: null,
+        &quot;gallery&quot;: [],
+        &quot;inline_files&quot;: [],
+        &quot;categories&quot;: [],
+        &quot;tags&quot;: [],
+        &quot;seo&quot;: {
+            &quot;title&quot;: &quot;Sample guide&quot;,
+            &quot;description&quot;: &quot;Short summary.&quot;,
+            &quot;keywords&quot;: &quot;markdown, api&quot;
+        },
+        &quot;published_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-11-23T12:05:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Entrada no encontrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PATCHapi-v1-content--collection---slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PATCHapi-v1-content--collection---slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PATCHapi-v1-content--collection---slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PATCHapi-v1-content--collection---slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PATCHapi-v1-content--collection---slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PATCHapi-v1-content--collection---slug-" data-method="PATCH"
+      data-path="api/v1/content/{collection}/{slug}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-content--collection---slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PATCHapi-v1-content--collection---slug-"
+                    onclick="tryItOut('PATCHapi-v1-content--collection---slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PATCHapi-v1-content--collection---slug-"
+                    onclick="cancelTryOut('PATCHapi-v1-content--collection---slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PATCHapi-v1-content--collection---slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/content/{collection}/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>collection</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="collection"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="blog"
+               data-component="url">
+    <br>
+<p>Colección destino. Example: <code>blog</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="guia-ejemplo-markdown"
+               data-component="url">
+    <br>
+<p>Slug de la entrada existente. Example: <code>guia-ejemplo-markdown</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="en"
+               data-component="body">
+    <br>
+<p>Example: <code>en</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="b"
+               data-component="body">
+    <br>
+<p>Must match the regex /^[a-z0-9]+(?:-[a-z0-9]+)*$/. El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="type"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 64 caracteres. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>is_active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PATCHapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="is_active"
+                   value="true"
+                   data-endpoint="PATCHapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PATCHapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="is_active"
+                   value="false"
+                   data-endpoint="PATCHapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PATCHapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="featured"
+                   value="true"
+                   data-endpoint="PATCHapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PATCHapi-v1-content--collection---slug-" style="display: none">
+            <input type="radio" name="featured"
+                   value="false"
+                   data-endpoint="PATCHapi-v1-content--collection---slug-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>true</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="Et animi quos velit et fugiat."
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 1000 caracteres. Example: <code>Et animi quos velit et fugiat.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="content"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>category</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="category"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>subcategory</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="subcategory"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>g</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="categories[0]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="categories[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tag</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tag"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="m"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres. Example: <code>m</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>tags</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="tags[0]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="tags[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 100 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>cover_file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cover_file_id"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="inline_file_ids[0]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="inline_file_ids[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>gallery</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>El campo value no debe tener más de 30 elementos.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="gallery.0.file_id"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="16"
+               data-component="body">
+    <br>
+<p>Must match an existing stored value. Example: <code>16</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="gallery.0.alt"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>caption</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="gallery.0.caption"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="g"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 500 caracteres. Example: <code>g</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="gallery.0.position"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="16"
+               data-component="body">
+    <br>
+<p>El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>16</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>seo</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.title"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 160 caracteres. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.description"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="Animi quos velit et fugiat."
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 320 caracteres. Example: <code>Animi quos velit et fugiat.</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>keywords</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="seo.keywords"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="d"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>d</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>published_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="published_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="created_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="updated_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="2026-11-23T11:12:51"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="related_files[0]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="related_files[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>extra</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="extra"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-DELETEapi-v1-content--collection---slug-">Elimina lógicamente (SoftDeletes) la entrada indicada.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-content--collection---slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-content--collection---slug-">
+            <blockquote>
+            <p>Example response (204, Entrada eliminada):</p>
+        </blockquote>
+                <pre>
+<code>Empty response</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Entrada no encontrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-content--collection---slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-content--collection---slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-content--collection---slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-content--collection---slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-content--collection---slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-content--collection---slug-" data-method="DELETE"
+      data-path="api/v1/content/{collection}/{slug}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-content--collection---slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-content--collection---slug-"
+                    onclick="tryItOut('DELETEapi-v1-content--collection---slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-content--collection---slug-"
+                    onclick="cancelTryOut('DELETEapi-v1-content--collection---slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-content--collection---slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/content/{collection}/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEapi-v1-content--collection---slug-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-content--collection---slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>collection</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="collection"                data-endpoint="DELETEapi-v1-content--collection---slug-"
+               value="blog"
+               data-component="url">
+    <br>
+<p>Colección destino. Example: <code>blog</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="DELETEapi-v1-content--collection---slug-"
+               value="guia-ejemplo-markdown"
+               data-component="url">
+    <br>
+<p>Slug de la entrada a eliminar. Example: <code>guia-ejemplo-markdown</code></p>
             </div>
                     </form>
 

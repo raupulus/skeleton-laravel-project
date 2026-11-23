@@ -1,6 +1,6 @@
 # AGENTS.md — Guía completa del proyecto para agentes de IA
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
 Este archivo proporciona el contexto y las directrices obligatorias del proyecto para que los agentes de IA
 puedan trabajar de forma autónoma, consistente y precisa. Léelo completamente antes de realizar cualquier modificación.
@@ -212,7 +212,9 @@ La documentación de cada módulo se encuentra en `docs/info/`. **Es obligatorio
 | [usuarios.md](docs/info/usuarios.md) | Gestión de usuarios, roles y autenticación |
 | [posts.md](docs/info/posts.md) | Sistema de blog con artículos traducibles |
 | [paginas.md](docs/info/paginas.md) | Páginas de contenido estático/dinámico |
-| [categorias.md](docs/info/categorias.md) | Taxonomía compartida entre posts y páginas |
+| [categorias.md](docs/info/categorias.md) | Taxonomía jerárquica compartida entre posts y páginas |
+| [tags.md](docs/info/tags.md) | Etiquetas transversales polimórficas (`tags` y `taggables`) |
+| [files.md](docs/info/files.md) | Módulo polimórfico `files`, `file_thumbnails`, WebP y rutas `/file/*` |
 | [slides.md](docs/info/slides.md) | Carruseles de imágenes agrupados por zona |
 | [secciones.md](docs/info/secciones.md) | Bloques de contenido dinámico del frontend |
 | [configuracion.md](docs/info/configuracion.md) | Ajustes globales del sistema (key-value) |
@@ -226,8 +228,9 @@ La documentación de cada módulo se encuentra en `docs/info/`. **Es obligatorio
 | [panel-admin.md](docs/info/panel-admin.md) | Panel de administración Filament |
 | [panel-usuario.md](docs/info/panel-usuario.md) | Panel de usuario con perfil y tokens API |
 | [api-rest.md](docs/info/api-rest.md) | Endpoints públicos y autenticados de la API v1 |
+| [content-ingestion-api.md](docs/info/content-ingestion-api.md) | Contrato extensible `/api/v1/content/*` para ingesta de contenidos Markdown y media |
 | [frontend.md](docs/info/frontend.md) | Vistas Blade, layout, componentes y páginas |
-| [traits.md](docs/info/traits.md) | HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent |
+| [traits.md](docs/info/traits.md) | HasSlug, HasStatus, HasSeo, HasFiles, HasTags, HasGenericImages, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent |
 | [enums.md](docs/info/enums.md) | Role, ContentStatus, EmailStatus, SettingType, TokenAbility |
 | [acciones-admin.md](docs/info/acciones-admin.md) | Acciones del panel admin (Sitemap, llms.txt, Caché, Logs) |
 
@@ -252,32 +255,34 @@ skeleton-laravel-project/
 ├── app/
 │   ├── Actions/                  # CreateUserTokenAction, ResolveLogFileAction
 │   ├── Casts/                    # SafeRoleCast (fallback seguro a Role::User)
-│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt
+│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt, CreateApiTokenCommand
+│   ├── Contracts/                # ContentCollectionHandler
+│   ├── DTOs/                     # ContentEntryData
 │   ├── Enums/                    # Role, ContentStatus, EmailStatus, SettingType, TokenAbility
 │   ├── Filament/
 │   │   ├── Admin/                # Panel Admin (/admin): Resources, Pages, Widgets
-│   │   │   ├── Pages/            # SystemCommands (/admin/commands), ViewLogs (/admin/view-logs)
-│   │   │   ├── Resources/        # User, Post, Page, Category, Slide, Section, Setting, SentEmail
+│   │   │   ├── Pages/            # SystemCommands (/admin/commands), ViewLogs (/admin/view-logs), ApiTokens (/admin/api-tokens)
+│   │   │   ├── Resources/        # User, Post, Page, Category, Tag, Slide, Section, Setting, SentEmail
 │   │   │   └── Widgets/          # StatsOverviewWidget, PostsChartWidget, LatestEmailsWidget, LogDownloadWidget
 │   │   ├── Auth/                 # Login personalizado Filament (con normalización de email y reCAPTCHA)
 │   │   ├── Components/           # ImageCropField, ContentFormComponents
 │   │   └── Panel/                # Panel Usuario (/panel): EditProfile, ApiTokens, WelcomeWidget, UserStatsWidget, RecentApiTokensWidget, LatestPostsWidget
 │   ├── Helpers/                  # helpers.php (setting, media_url, media_thumb_url, storage_image, format_date)
 │   ├── Http/
-│   │   ├── Controllers/          # Controladores Web (incl. RobotsController), Auth y API v1 (BaseApiController)
-│   │   ├── Middleware/           # SetLocale, SecurityHeaders, EnsureUserIsActive
-│   │   ├── Requests/             # FormRequests Web, Auth, Api/V1 y Concerns/NormalizesEmailInput
-│   │   └── Resources/            # CategoryResource, PageResource, PostResource, TokenResource, UserResource
+│   │   ├── Controllers/          # Controladores Web (incl. FileController, FileThumbnailController, RobotsController), Auth y API v1 (BaseApiController)
+│   │   ├── Middleware/           # SetLocale, SecurityHeaders, EnsureUserIsActive, EnsureUserIsActiveAdmin
+│   │   ├── Requests/             # FormRequests Web, Auth, Api/V1 (incl. Content/*) y Concerns/NormalizesEmailInput
+│   │   └── Resources/            # CategoryResource, ContentEntryResource, FileResource, PageResource, PostResource, TagResource, TokenResource, UserResource
 │   ├── Jobs/                     # SendTrackedEmailJob
 │   ├── Mail/                     # ContactMail, WelcomeMail, GenericMail
-│   ├── Models/                   # User, Post, Page, Category, Slide, Section, Setting, SentEmail
+│   ├── Models/                   # User, Post, Page, Category, Tag, File, FileThumbnail, Slide, Section, Setting, SentEmail
 │   ├── Policies/                 # Políticas de autorización por modelo
 │   ├── Providers/
 │   │   └── Filament/             # AdminPanelProvider (/admin), PanelUserProvider (/panel)
 │   ├── Rules/                    # Reglas de validación personalizadas (Recaptcha)
-│   ├── Services/                 # EmailService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, SeoService, SettingService, SitemapService
+│   ├── Services/                 # ContentIngestion/*, EmailService, FileStorageService, HtmlSanitizerService, ImageProcessingService, LlmsTxtService, MarkdownService, SeoService, SettingService, SitemapService
 │   ├── Support/                  # ApiResponse
-│   ├── Traits/                   # HasSlug, HasStatus, HasSeo, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
+│   ├── Traits/                   # HasSlug, HasStatus, HasSeo, HasFiles, HasTags, HasGenericImages, BelongsToUser, CleansUpStorageFiles, InvalidatesAdminDashboardCache, SanitizesHtmlContent
 │   └── View/Components/          # GuestLayout
 ├── bootstrap/                    # Arranque del framework y configuración de proveedores
 ├── config/                       # Archivos de configuración (app, database, locales, trustedproxy, services, scribe, etc.)
@@ -321,6 +326,7 @@ skeleton-laravel-project/
 - `GET  /robots.txt` (`robots`): Directivas dinámicas de rastreo y URL del sitemap adaptadas a `APP_URL`.
 - `GET  /lang/{locale}` (`language.switch`): Cambio de idioma activo en sesión.
 - `GET  /admin/logs/download/{filename}` (`admin.logs.download`): Descarga segura de archivo de log (`auth`, `throttle:20,1`, solo admin activo).
+- `GET  /file/get/{module}/{id}/{slug?}` (`file.get`), `/file/download/...` (`file.download`), `/file/resize/.../{width}/{slug?}` (`file.resize`), `/file/thumbnail/get/...` (`file.thumbnail.get`), `DELETE /file/{id}` (`file.destroy`): Servicio controlado de archivos y miniaturas con control de privacidad e imágenes genéricas.
 - `GET  /up`: Health check nativo de Laravel.
 
 ### Rutas de Autenticación Web (`routes/auth.php`)
@@ -349,6 +355,8 @@ skeleton-laravel-project/
   - `/admin/posts`: Gestión de artículos de blog y traducciones.
   - `/admin/pages`: Gestión de páginas y metadatos SEO.
   - `/admin/categories`: Gestión de categorías compartidas.
+  - `/admin/tags`: Gestión de etiquetas transversales.
+  - `/admin/api-tokens`: Emisión y revocación de tokens API para administradores.
   - `/admin/slides`: Gestión de carruseles de imágenes por zona.
   - `/admin/sections`: Gestión de bloques dinámicos de contenido.
   - `/admin/settings`: Ajustes clave-valor globales de la plataforma.
@@ -371,6 +379,8 @@ skeleton-laravel-project/
   - `GET  /api/v1/pages/{slug}` (`api.v1.pages.show`): Detalle de página.
   - `GET  /api/v1/categories` (`api.v1.categories.index`): Listado de categorías activas.
   - `GET  /api/v1/categories/{slug}` (`api.v1.categories.show`): Detalle de categoría por slug.
+  - `GET  /api/v1/tags` (`api.v1.tags.index`): Listado de etiquetas activas.
+  - `GET  /api/v1/tags/{slug}` (`api.v1.tags.show`): Detalle de etiqueta por slug.
   - `POST /api/v1/auth/register` (`api.v1.auth.register`, `throttle:5,1`): Registro de usuario vía API.
   - `POST /api/v1/auth/login` (`api.v1.auth.login`, `throttle:10,1`): Obtención de Bearer token.
   - `POST /api/v1/auth/forgot-password` (`api.v1.auth.forgot-password`, `throttle:3,1`): Recuperación de password vía API.
@@ -381,9 +391,17 @@ skeleton-laravel-project/
   - `GET    /api/v1/user/tokens` (`api.v1.tokens.index`, `ability:session`, `throttle:20,1`): Listado de tokens propios.
   - `POST   /api/v1/user/tokens` (`api.v1.tokens.store`, `ability:session`, `throttle:20,1`): Generación de nuevo token API.
   - `DELETE /api/v1/user/tokens/{tokenId}` (`api.v1.tokens.destroy`, `ability:session`, `throttle:20,1`): Eliminación de token (`204 No Content`).
+- **Ingesta de Contenidos (`auth:sanctum`, `ability:content:write`, `admin.active`)**:
+  - `GET    /api/v1/content/collections` (`api.v1.content.collections`): Descubrimiento de colecciones registradas.
+  - `POST   /api/v1/content/media` (`api.v1.content.media.store`, `throttle:30,1`): Subida y optimización WebP en `files`.
+  - `GET    /api/v1/content/{collection}/{slug}` (`api.v1.content.show`): Consulta de entrada (incluidos borradores).
+  - `POST   /api/v1/content/{collection}` (`api.v1.content.store`): Creación estricta (`409` si slug duplicado).
+  - `PUT    /api/v1/content/{collection}/{slug}` (`api.v1.content.update`): Actualización completa del `locale`.
+  - `PATCH  /api/v1/content/{collection}/{slug}` (`api.v1.content.patch`): Actualización parcial o por idioma.
+  - `DELETE /api/v1/content/{collection}/{slug}` (`api.v1.content.destroy`): Borrado lógico (`204 No Content`).
 - **Documentación API**:
   - `GET  /docs`: Documentación interactiva de la API (Scribe, `throttle:60,1`).
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-21
+> Creado: 2026-08-26 · Última revisión: 2026-11-23

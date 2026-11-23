@@ -1,8 +1,8 @@
 # Módulo: Páginas
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> Páginas de contenido estático/dinámico traducibles (es/en) con campos SEO, categorías opcionales y estados de publicación.
+> Páginas de contenido estático/dinámico traducibles (es/en) en Markdown nativo con tipo editorial, campos SEO, categorías opcionales, etiquetas polimórficas, archivos (`files`) y estados de publicación.
 
 ---
 
@@ -49,14 +49,16 @@ Campos traducibles: `title`, `content`, `excerpt`, `seo_title`, `seo_description
 
 | Relación | Tipo | Modelo | Tabla pivot |
 |----------|------|--------|-------------|
-| `categories()` | belongsToMany | Category | `category_page` |
+| `categories()` | belongsToMany | Category | `category_page` (`is_primary`, `position`) |
+| `tags()` | morphToMany | Tag | `taggables` (`is_primary`, `position`) vía `HasTags` |
+| `files()` | morphToMany | File | `fileables` (`role`, `position`, `alt`, `caption`) vía `HasFiles` |
 | `user()` | belongsTo | User | — (vía trait BelongsToUser) |
 
 ---
 
 ## Traits utilizados
 
-Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsToUser`, `SanitizesHtmlContent`, `CleansUpStorageFiles`, `InvalidatesAdminDashboardCache` (invalida también `footer_featured_pages`), `SoftDeletes`, `HasFactory`.
+Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsToUser`, `SanitizesHtmlContent`, `CleansUpStorageFiles`, `HasFiles`, `HasTags`, `InvalidatesAdminDashboardCache` (invalida también `footer_featured_pages`), `SoftDeletes`, `HasFactory`.
 
 ---
 
@@ -86,7 +88,7 @@ Mismos que Post: `HasTranslations`, `HasSlug`, `HasStatus`, `HasSeo`, `BelongsTo
 - **Grupo de navegación**: Contenido
 - **Icono**: `heroicon-o-document-text`
 - **Labels**: «Página» / «Páginas»
-- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'pages')`) + Tabs de traducción (ES/EN con `ContentFormComponents`) + slug, estado, destacado, activo, categorías, fecha de publicación y sección SEO colapsable
+- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'pages')`) + Tabs de traducción (ES/EN con `ContentFormComponents` y `MarkdownEditor`) + slug, campo `type`, estado, destacado, activo, categorías, etiquetas, fecha de publicación y sección SEO colapsable
 - **Listado**: `title`, `user.name` (autor), `categories.name`, `status` (badge), `is_active`, `featured` (icono), `published_at` (`slug` toggleable oculto por defecto)
 - **Filtros**: Estado (select con `ContentStatus`), Papelera (`TrashedFilter`)
 
@@ -98,4 +100,4 @@ El `PageSeeder` crea páginas bilingües de ejemplo (sin duplicar `about-us`) e 
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-21
+> Creado: 2026-08-26 · Última revisión: 2026-11-23

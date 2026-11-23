@@ -1,0 +1,178 @@
+name: 'Tokens de API'
+description: ''
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/user/tokens
+    metadata:
+      custom: []
+      groupName: 'Tokens de API'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lista todos los tokens de API del usuario autenticado.'
+      description: 'Los tokens se ordenan del más reciente al más antiguo.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"","data":[{"id":1,"name":"Integración móvil","abilities":["content:read"],"last_used_at":"2026-01-16T08:30:00.000000Z","expires_at":null,"created_at":"2026-01-15T10:00:00.000000Z"}],"meta":null}'
+        headers: []
+        description: 'Listado de tokens del usuario'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/user/tokens
+    metadata:
+      custom: []
+      groupName: 'Tokens de API'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Crea un nuevo token de API con alcances acotados para el usuario autenticado.'
+      description: 'El token en texto plano solo se devuelve en esta respuesta, no se puede recuperar después.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      abilities:
+        custom: []
+        name: abilities
+        description: ''
+        required: false
+        example:
+          - 'content:read'
+        type: 'string[]'
+        enumValues:
+          - 'content:read'
+          - 'profile:read'
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      abilities:
+        - 'content:read'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"Token creado correctamente.","data":{"id":2,"name":"Integración externa","abilities":["content:read"],"token":"2|ejemploTokenPersonalSintetico"},"meta":null}'
+        headers: []
+        description: 'Token creado'
+      -
+        custom: []
+        status: 422
+        content: '{"success":false,"message":"Has alcanzado el límite máximo de 20 tokens activos.","errors":{"tokens":["Has alcanzado el límite máximo de 20 tokens activos."]}}'
+        headers: []
+        description: 'Límite máximo de tokens alcanzado'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/user/tokens/{tokenId}'
+    metadata:
+      custom: []
+      groupName: 'Tokens de API'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Elimina un token de API específico del usuario autenticado.'
+      description: 'Devuelve 204 No Content si se eliminó o 404 si no pertenece al usuario.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      tokenId:
+        custom: []
+        name: tokenId
+        description: 'Identificador numérico del token.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      tokenId: 2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: '{}'
+        headers: []
+        description: 'Token eliminado'
+      -
+        custom: []
+        status: 404
+        content: '{"success":false,"message":"Token no encontrado.","data":null,"meta":null}'
+        headers: []
+        description: 'Token no encontrado'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

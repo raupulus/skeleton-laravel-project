@@ -265,6 +265,12 @@ return [
     'api_not_found' => 'Recurso no encontrado.',
     'api_method_not_allowed' => 'Método HTTP no permitido.',
     'api_too_many_requests' => 'Demasiadas peticiones. Inténtalo de nuevo más tarde.',
+    'api_content_created' => 'Entrada creada correctamente.',
+    'api_content_updated' => 'Entrada actualizada correctamente.',
+    'api_content_conflict' => 'Ya existe una entrada con ese slug en la colección indicada.',
+    'api_content_collection_not_found' => 'La colección solicitada no está registrada en esta instancia.',
+    'api_media_uploaded' => 'Archivo multimedia subido correctamente.',
+    'api_media_invalid' => 'El archivo enviado no tiene un formato seguro permitido.',
     'file_deleted' => 'Archivo eliminado correctamente.',
 
     // Emails

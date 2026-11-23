@@ -1,8 +1,8 @@
 # Módulo: Categorías
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> Taxonomía compartida entre posts y páginas, con nombres traducibles (es/en), slug único y ordenación personalizada.
+> Taxonomía jerárquica (`parent_id`) compartida entre posts y páginas, con nombres traducibles (es/en), slug único, marca `is_primary`/`position` en tablas pivot y ordenación personalizada.
 
 ---
 
@@ -40,6 +40,7 @@ Las categorías permiten organizar el contenido (posts y páginas) temáticament
 | Campo | Tipo | Traducible | Descripción |
 |-------|------|:---:|-------------|
 | `id` | int (PK) | — | Identificador único |
+| `parent_id` | bigint (FK nullable) | — | Categoría padre opcional (`nullOnDelete`) para subcategorías |
 | `slug` | string (unique) | — | URL amigable autogenerada desde el nombre |
 | `name` | json | ✅ | Nombre de la categoría (es/en) |
 | `description` | json | ✅ | Descripción opcional (es/en) |
@@ -56,8 +57,10 @@ Las categorías permiten organizar el contenido (posts y páginas) temáticament
 
 | Relación | Tipo | Modelo | Tabla pivot |
 |----------|------|--------|-------------|
-| `posts()` | belongsToMany | Post | `category_post` |
-| `pages()` | belongsToMany | Page | `category_page` |
+| `parent()` | belongsTo | Category | — |
+| `children()` | hasMany | Category | — |
+| `posts()` | belongsToMany | Post | `category_post` (`is_primary`, `position`) |
+| `pages()` | belongsToMany | Page | `category_page` (`is_primary`, `position`) |
 
 ---
 
@@ -115,4 +118,4 @@ El `CategorySeeder` crea 5 categorías con traducciones es/en. Es idempotente.
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-21
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

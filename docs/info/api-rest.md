@@ -1,8 +1,8 @@
 # Módulo: API REST
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> API RESTful versionada en `/api/v1` con endpoints públicos para contenido, autenticación vía Sanctum, gestión de tokens y documentación automática con Scribe.
+> API RESTful versionada en `/api/v1` con endpoints públicos para contenido, autenticación vía Sanctum, gestión de tokens, ingesta de contenidos en Markdown nativo y documentación automática con Scribe.
 
 ---
 
@@ -38,8 +38,10 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | Post Controller | `app/Http/Controllers/Api/V1/PostApiController.php` |
 | Page Controller | `app/Http/Controllers/Api/V1/PageApiController.php` |
 | Category Controller | `app/Http/Controllers/Api/V1/CategoryApiController.php` |
-| FormRequests | `app/Http/Requests/Api/V1/Auth/*`, `app/Http/Requests/Api/V1/TokenCreateRequest.php` |
-| API Resources | `app/Http/Resources/` (`CategoryResource`, `PageResource`, `PostResource`, `TokenResource`, `UserResource`) |
+| Tag Controller | `app/Http/Controllers/Api/V1/TagApiController.php` |
+| Content Ingestion | `app/Http/Controllers/Api/V1/ContentIngestionApiController.php`, `ContentMediaApiController.php` |
+| FormRequests | `app/Http/Requests/Api/V1/Auth/*`, `TokenCreateRequest.php`, `Content/*` |
+| API Resources | `app/Http/Resources/` (`CategoryResource`, `ContentEntryResource`, `FileResource`, `PageResource`, `PostResource`, `TagResource`, `TokenResource`, `UserResource`) |
 | Config Scribe | `config/scribe.php` (`throttle:60,1`, textos ES) |
 | Respuestas y Envelope | `app/Support/ApiResponse.php`, `app/Http/Controllers/Api/BaseApiController.php` |
 | Abilities Sanctum | `app/Enums/TokenAbility.php` |
@@ -59,6 +61,8 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | GET | `/api/v1/pages/{slug}` | `api.v1.pages.show` | Detalle de una página por slug |
 | GET | `/api/v1/categories` | `api.v1.categories.index` | Listado de categorías activas |
 | GET | `/api/v1/categories/{slug}` | `api.v1.categories.show` | Detalle de una categoría |
+| GET | `/api/v1/tags` | `api.v1.tags.index` | Listado de etiquetas activas |
+| GET | `/api/v1/tags/{slug}` | `api.v1.tags.show` | Detalle de una etiqueta |
 
 ### Autenticación (sin token)
 
@@ -78,6 +82,11 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 | GET | `/api/v1/user/tokens` | `api.v1.tokens.index` | Listar tokens propios |
 | POST | `/api/v1/user/tokens` | `api.v1.tokens.store` | Crear nuevo token |
 | DELETE | `/api/v1/user/tokens/{tokenId}` | `api.v1.tokens.destroy` | Eliminar token (`whereNumber`, HTTP `204`) |
+
+### Ingesta de Contenidos (`content:write` + Administrador Activo)
+
+Ver especificación completa en [content-ingestion-api.md](content-ingestion-api.md):
+- `GET /api/v1/content/collections`, `POST /api/v1/content/media` (`throttle:30,1`), `GET /api/v1/content/{collection}/{slug}`, `POST /api/v1/content/{collection}` (`409` si existe), `PUT/PATCH /api/v1/content/{collection}/{slug}` y `DELETE /api/v1/content/{collection}/{slug}`.
 
 ---
 
@@ -141,4 +150,4 @@ php artisan scribe:generate --force
 
 ---
 
-> Creado: 2026-08-26 · Última revisión: 2026-11-21
+> Creado: 2026-08-26 · Última revisión: 2026-11-23

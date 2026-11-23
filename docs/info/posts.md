@@ -1,8 +1,8 @@
 # Módulo: Posts (Blog)
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> Sistema de blog con artículos traducibles (es/en), categorías, campos SEO, estados de publicación y asignación automática de autor.
+> Sistema de blog con artículos traducibles (es/en) en Markdown nativo, tipo editorial, categorías jerárquicas, etiquetas polimórficas, archivos (`files`), campos SEO y estados de publicación.
 
 ---
 
@@ -46,8 +46,9 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 |-------|------|:---:|-------------|
 | `id` | int (PK) | — | Identificador único |
 | `slug` | string (unique) | — | URL amigable, autogenerado desde el título si está vacío |
+| `type` | string(64) (nullable) | — | Tipo editorial opcional (`guide-novice`, `tech-news`, etc.) |
 | `title` | json | ✅ | Título del post (es/en) |
-| `content` | json | ✅ | Contenido HTML enriquecido (es/en) |
+| `content` | json | ✅ | Contenido en Markdown nativo (es/en), renderizado con `MarkdownService::toSafeHtml()` |
 | `excerpt` | json | ✅ | Extracto/resumen breve (es/en) |
 | `seo_title` | json | ✅ | Título optimizado para buscadores (es/en) |
 | `seo_description` | json | ✅ | Meta descripción para buscadores (es/en) |
@@ -68,7 +69,9 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 
 | Relación | Tipo | Modelo | Tabla pivot |
 |----------|------|--------|-------------|
-| `categories()` | belongsToMany | Category | `category_post` |
+| `categories()` | belongsToMany | Category | `category_post` (`is_primary`, `position`) |
+| `tags()` | morphToMany | Tag | `taggables` (`is_primary`, `position`) vía `HasTags` |
+| `files()` | morphToMany | File | `fileables` (`role`, `position`, `alt`, `caption`) vía `HasFiles` |
 | `user()` | belongsTo | User | — (vía trait BelongsToUser) |
 
 ---
@@ -82,7 +85,9 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 | `HasStatus` | Scopes `published()`, `draft()`, `publishedAndActive()` (respetando `published_at <= now()`) y helpers `isPublished()`, `isDraft()` |
 | `HasSeo` | Métodos `getSeoTitleText()`, `getSeoDescriptionText()`, `getSeoKeywordsText()` con fallbacks |
 | `BelongsToUser` | Asignación automática de `user_id` al crear y relación `user()` |
-| `SanitizesHtmlContent` | Saneamiento automático de `content` con `HtmlSanitizerService` |
+| `SanitizesHtmlContent` | Preserva Markdown limpio en cadenas y sanea HTML recursivamente en bloques modulares |
+| `HasFiles` | Vinculación polimórfica de portada, galería e imágenes inline con `File` |
+| `HasTags` | Vinculación polimórfica de etiquetas ordenadas (`taggables`) |
 | `CleansUpStorageFiles` | Borrado seguro de imagen y miniatura tras reemplazo o `forceDelete` |
 | `InvalidatesAdminDashboardCache` | Invalidación de métricas y gráfico de posts del dashboard |
 | `SoftDeletes` | Borrado lógico |
@@ -111,7 +116,7 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 
 - **Grupo de navegación**: Contenido
 - **Icono**: `heroicon-o-newspaper`
-- **Formulario**: Imagen destacada con recorte 16:9 (`ImageCropField::make16x9('image', 'posts')`) + Tabs de traducción (ES/EN) con `ContentFormComponents` (`RichEditor`, selector de categorías con creación rápida segura, slug y sección SEO colapsable) + estado, destacado, activo y fecha de publicación
+- **Formulario**: Imagen destacada con recorte 16:9 (`ImageCropField::make16x9('image', 'posts')`) + Tabs de traducción (ES/EN) con `ContentFormComponents` (`MarkdownEditor`, selector de categorías y etiquetas con creación rápida segura, campo `type`, slug y sección SEO colapsable) + estado, destacado, activo y fecha de publicación
 - **Listado**: Columnas `title`, `user.name` (autor), `categories.name`, `status` (badge), `is_active`, `featured` (icono), `published_at` (`slug` toggleable oculto por defecto)
 - **Acciones**: Editar, Eliminar, Restaurar, Eliminar permanentemente
 
@@ -123,4 +128,4 @@ El `PostSeeder` crea 10 posts con traducciones es/en (8 publicados, 2 borradores
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-21
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

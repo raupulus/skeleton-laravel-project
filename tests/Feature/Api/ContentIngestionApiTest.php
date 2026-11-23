@@ -1,0 +1,323 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Api;
+
+use App\Enums\ContentStatus;
+use App\Enums\Role;
+use App\Enums\TokenAbility;
+use App\Models\Category;
+use App\Models\Post;
+use App\Models\Tag;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\ImageManager;
+use Tests\TestCase;
+
+class ContentIngestionApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_ingestion_endpoints_enforce_sanctum_ability_and_active_admin_role(): void
+    {
+        $regularUser = User::factory()->create(['role' => Role::User, 'is_active' => true]);
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $inactiveAdmin = User::factory()->admin()->create(['is_active' => false]);
+
+        $userToken = $regularUser->createToken('user-tok', [TokenAbility::ContentWrite->value])->plainTextToken;
+        $readOnlyAdminToken = $admin->createToken('read-tok', [TokenAbility::ContentRead->value])->plainTextToken;
+        $inactiveAdminToken = $inactiveAdmin->createToken('inactive-tok', [TokenAbility::ContentWrite->value])->plainTextToken;
+        $validAdminToken = $admin->createToken('write-tok', [TokenAbility::ContentWrite->value])->plainTextToken;
+
+        // Sin token -> 401
+        $this->getJson('/api/v1/content/collections')->assertUnauthorized();
+
+        // Usuario estándar aunque tenga ability -> 403
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$userToken}")
+            ->getJson('/api/v1/content/collections')
+            ->assertForbidden();
+
+        // Admin con solo content:read -> 403
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$readOnlyAdminToken}")
+            ->getJson('/api/v1/content/collections')
+            ->assertForbidden();
+
+        // Admin inactivo -> 403
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$inactiveAdminToken}")
+            ->getJson('/api/v1/content/collections')
+            ->assertForbidden();
+
+        // Admin activo con content:write -> 200
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', "Bearer {$validAdminToken}")
+            ->getJson('/api/v1/content/collections')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonFragment(['key' => 'blog', 'aliases' => ['posts']])
+            ->assertJsonFragment(['key' => 'pages']);
+    }
+
+    public function test_media_upload_accepts_images_and_rejects_svg(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $token = $admin->createToken('media-tok', [TokenAbility::ContentWrite->value])->plainTextToken;
+
+        $image = $this->makeUploadedJpeg('portada.jpg', 1280, 720);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->post('/api/v1/content/media', [
+                'file' => $image,
+                'module' => 'content',
+                'alt' => 'Portada LoRa',
+            ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.mime_type', 'image/webp')
+            ->assertJsonStructure([
+                'data' => ['id', 'url', 'download_url', 'thumbnails' => ['micro', 'small', 'medium', 'normal']],
+            ]);
+
+        $svgPath = tempnam(sys_get_temp_dir(), 'svg_api_');
+        $this->assertIsString($svgPath);
+        file_put_contents($svgPath, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+        try {
+            $svgUpload = new UploadedFile($svgPath, 'evil.svg', 'image/svg+xml', null, true);
+
+            $this->withHeader('Authorization', "Bearer {$token}")
+                ->post('/api/v1/content/media', [
+                    'file' => $svgUpload,
+                ], ['Accept' => 'application/json'])
+                ->assertStatus(422)
+                ->assertJsonPath('success', false);
+        } finally {
+            @unlink($svgPath);
+        }
+    }
+
+    public function test_full_two_step_ingestion_lifecycle_conflict_patch_locales_publish_and_delete(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $token = $admin->createToken('hub-sync', [TokenAbility::ContentWrite->value])->plainTextToken;
+        $headers = ['Authorization' => "Bearer {$token}"];
+
+        // Paso 1: subir portada, imagen inline y galería
+        $coverResp = $this->withHeaders($headers)
+            ->post('/api/v1/content/media', ['file' => $this->makeUploadedJpeg('cover.jpg', 1200, 675), 'alt' => 'Portada'], ['Accept' => 'application/json'])
+            ->assertCreated();
+        $coverId = (int) $coverResp->json('data.id');
+
+        $inlineResp = $this->withHeaders($headers)
+            ->post('/api/v1/content/media', ['file' => $this->makeUploadedJpeg('esquema.jpg', 800, 500)], ['Accept' => 'application/json'])
+            ->assertCreated();
+        $inlineId = (int) $inlineResp->json('data.id');
+        $inlineUrl = (string) $inlineResp->json('data.url');
+
+        $galleryResp = $this->withHeaders($headers)
+            ->post('/api/v1/content/media', ['file' => $this->makeUploadedJpeg('galeria.jpg', 800, 600)], ['Accept' => 'application/json'])
+            ->assertCreated();
+        $galleryId = (int) $galleryResp->json('data.id');
+
+        $rawMarkdown = <<<MD
+## Propagación en banda libre
+
+> Recuerda mantener línea de visión directa `>` sin obstáculos.
+
+![Esquema de propagación]({$inlineUrl})
+
+```bash
+meshtastic --info
+```
+MD;
+
+        $payload = [
+            'locale' => 'es',
+            'slug' => 'guia-antenas-lora',
+            'title' => 'Guía de antenas LoRa',
+            'type' => 'guide-novice',
+            'description' => 'Resumen breve sobre ganancia dBi y propagación.',
+            'content' => $rawMarkdown,
+            'category' => 'antenas',
+            'subcategory' => 'radiofrecuencia',
+            'categories' => ['lora', 'hardware'],
+            'tag' => 'lora',
+            'tags' => ['antenas', 'dbi'],
+            'cover_file_id' => $coverId,
+            'inline_file_ids' => [$inlineId],
+            'gallery' => [
+                ['file_id' => $galleryId, 'alt' => 'Vista lateral', 'caption' => 'Mástil en azotea', 'position' => 0],
+            ],
+            'related_files' => ['media/shared/esquema.webp'],
+        ];
+
+        // Paso 2: POST crea en borrador por defecto (usando alias 'posts' -> 'blog')
+        $createResp = $this->withHeaders($headers)
+            ->postJson('/api/v1/content/posts', $payload)
+            ->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.collection', 'blog')
+            ->assertJsonPath('data.status', 'draft')
+            ->assertJsonPath('data.type', 'guide-novice')
+            ->assertJsonPath('data.cover.id', $coverId)
+            ->assertJsonPath('data.gallery.0.id', $galleryId)
+            ->assertJsonPath('data.inline_files.0.id', $inlineId);
+
+        $createResp->assertJsonCount(4, 'data.categories');
+        $createResp->assertJsonCount(3, 'data.tags');
+
+        $post = Post::where('slug', 'guia-antenas-lora')->firstOrFail();
+        $this->assertSame(ContentStatus::Draft, $post->status);
+        $this->assertSame($rawMarkdown, $post->getTranslation('content', 'es'));
+        $this->assertSame('lora, antenas, dbi', $post->getTranslation('seo_keywords', 'es'));
+
+        // Subcategoría hereda parent_id de la categoría principal y respeta is_primary
+        $primaryCat = Category::where('slug', 'antenas')->firstOrFail();
+        $subCat = Category::where('slug', 'radiofrecuencia')->firstOrFail();
+        $this->assertSame($primaryCat->id, $subCat->parent_id);
+
+        $orderedCats = $post->categories()->get();
+        $this->assertTrue((bool) $orderedCats->first()?->pivot->getAttribute('is_primary'));
+        $this->assertSame('antenas', $orderedCats->first()?->slug);
+
+        $orderedTags = $post->tags()->get();
+        $this->assertTrue((bool) $orderedTags->first()?->pivot->getAttribute('is_primary'));
+        $this->assertSame('lora', $orderedTags->first()?->slug);
+
+        // Segundo POST con mismo slug -> 409 Conflict
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/blog', $payload)
+            ->assertStatus(409)
+            ->assertJsonPath('success', false);
+
+        // GET incluye borradores
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/blog/guia-antenas-lora')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'draft');
+
+        // PATCH en inglés añade traducción sin pisar español
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/guia-antenas-lora', [
+                'locale' => 'en',
+                'title' => 'LoRa Antennas Guide',
+                'description' => 'Short summary on dBi gain.',
+                'content' => "## Free band propagation\n\nEnglish content in **Markdown**.",
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.locale', 'en')
+            ->assertJsonPath('data.available_locales', ['es', 'en']);
+
+        $post->refresh();
+        $this->assertSame('Guía de antenas LoRa', $post->getTranslation('title', 'es'));
+        $this->assertSame('LoRa Antennas Guide', $post->getTranslation('title', 'en'));
+        $this->assertSame($rawMarkdown, $post->getTranslation('content', 'es'));
+
+        // PUT publica la entrada y la hace visible en la web pública con Markdown renderizado
+        $this->withHeaders($headers)
+            ->putJson('/api/v1/content/blog/guia-antenas-lora', array_merge($payload, [
+                'status' => 'published',
+                'featured' => true,
+            ]))
+            ->assertOk()
+            ->assertJsonPath('data.status', 'published')
+            ->assertJsonPath('data.featured', true);
+
+        $this->app['auth']->forgetGuards();
+        $this->app['auth']->shouldUse('web');
+
+        $this->withSession(['locale' => 'es'])
+            ->get(route('blog.show', 'guia-antenas-lora'))
+            ->assertOk()
+            ->assertSee('<h2>Propagación en banda libre</h2>', false)
+            ->assertSee('<blockquote>', false)
+            ->assertSee($inlineUrl, false);
+
+        // Colección páginas también funciona por contrato
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/pages', [
+                'locale' => 'es',
+                'slug' => 'pagina-ingesta',
+                'title' => 'Página por API',
+                'content' => '## Página dinámica',
+                'status' => 'published',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.collection', 'pages');
+
+        $this->assertDatabaseHas('pages', ['slug' => 'pagina-ingesta']);
+
+        // DELETE realiza borrado lógico
+        $this->withHeaders($headers)
+            ->deleteJson('/api/v1/content/blog/guia-antenas-lora')
+            ->assertNoContent();
+
+        $this->assertSoftDeleted('posts', ['slug' => 'guia-antenas-lora']);
+    }
+
+    public function test_unknown_categories_and_tags_policy_ignore_skips_missing_terms_and_unknown_collection_returns_404(): void
+    {
+        config()->set('content_ingestion.unknown_categories_policy', 'ignore');
+        config()->set('content_ingestion.unknown_tags_policy', 'ignore');
+
+        Category::factory()->create(['slug' => 'existente']);
+        Tag::factory()->create(['slug' => 'tag-existente']);
+
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $token = $admin->createToken('ignore-tok', [TokenAbility::ContentWrite->value])->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/v1/content/inexistente', [
+                'slug' => 'algo',
+                'title' => 'Algo',
+                'content' => 'Texto',
+            ])
+            ->assertNotFound();
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/v1/content/blog', [
+                'slug' => 'post-politica-ignore',
+                'title' => 'Post con política ignore',
+                'content' => 'Contenido **Markdown**.',
+                'category' => 'existente',
+                'categories' => ['no-existe-esta'],
+                'tag' => 'tag-existente',
+                'tags' => ['tag-fantasma'],
+            ])
+            ->assertCreated()
+            ->assertJsonCount(1, 'data.categories')
+            ->assertJsonCount(1, 'data.tags');
+
+        $this->assertDatabaseMissing('categories', ['slug' => 'no-existe-esta']);
+        $this->assertDatabaseMissing('tags', ['slug' => 'tag-fantasma']);
+    }
+
+    private function makeUploadedJpeg(string $filename, int $width, int $height): UploadedFile
+    {
+        $manager = ImageManager::usingDriver(Driver::class);
+        $binary = (string) $manager->createImage($width, $height)->fill('2563eb')->encode(new JpegEncoder(85));
+        $tmp = tempnam(sys_get_temp_dir(), 'api_img_');
+        $this->assertIsString($tmp);
+        file_put_contents($tmp, $binary);
+
+        // Registrar limpieza automática al terminar la petición/test
+        register_shutdown_function(static function () use ($tmp): void {
+            if (is_file($tmp)) {
+                @unlink($tmp);
+            }
+        });
+
+        return new UploadedFile($tmp, $filename, 'image/jpeg', null, true);
+    }
+}
