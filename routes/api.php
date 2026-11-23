@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryApiController;
 use App\Http\Controllers\Api\V1\PageApiController;
 use App\Http\Controllers\Api\V1\PostApiController;
+use App\Http\Controllers\Api\V1\TagApiController;
 use App\Http\Controllers\Api\V1\TokenController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +44,10 @@ Route::prefix('v1')->group(function () {
         // --- Categorías (público) ---
         Route::get('/categories', [CategoryApiController::class, 'index'])->name('api.v1.categories.index');
         Route::get('/categories/{slug}', [CategoryApiController::class, 'show'])->name('api.v1.categories.show');
+
+        // --- Etiquetas (público) ---
+        Route::get('/tags', [TagApiController::class, 'index'])->name('api.v1.tags.index');
+        Route::get('/tags/{slug}', [TagApiController::class, 'show'])->name('api.v1.tags.show');
     });
 
     // --- Tokens de API (requiere token de sesión y rate limiting) ---

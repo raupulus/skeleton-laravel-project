@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Spatie\Translatable\HasTranslations;
@@ -20,6 +22,7 @@ use Spatie\Translatable\HasTranslations;
  * Los campos name y description son traducibles (es/en) mediante spatie/laravel-translatable.
  *
  * @property int $id Identificador único
+ * @property int|null $parent_id ID de la categoría padre opcional
  * @property string $slug Slug único para URLs
  * @property string $name Nombre traducible en el idioma activo
  * @property string|null $description Descripción traducible en el idioma activo
@@ -30,6 +33,8 @@ use Spatie\Translatable\HasTranslations;
  * @property Carbon $updated_at Fecha de actualización
  * @property Carbon|null $deleted_at Fecha de eliminación lógica
  * @property-read string|null $image_url URL pública dinámica de la imagen
+ * @property-read Category|null $parent Categoría padre
+ * @property-read Collection<int, Category> $children Subcategorías hijas
  * @property-read Collection<int, Post> $posts Posts asignados
  * @property-read Collection<int, Page> $pages Páginas asignadas
  *
@@ -44,7 +49,7 @@ class Category extends Model
     public array $translatable = ['name', 'description'];
 
     /** @var list<string> Campos asignables en masa */
-    protected $fillable = ['slug', 'name', 'description', 'image', 'is_active', 'order'];
+    protected $fillable = ['parent_id', 'slug', 'name', 'description', 'image', 'is_active', 'order'];
 
     /**
      * Eventos del modelo para invalidar el versionado de caché pública de categorías.
@@ -128,13 +133,34 @@ class Category extends Model
     // =========================================================
 
     /**
+     * Categoría padre (si actúa como subcategoría).
+     *
+     * @return BelongsTo<Category, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * Subcategorías hijas directas.
+     *
+     * @return HasMany<Category, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
      * Relación muchos-a-muchos con posts (tabla pivot category_post).
      *
      * @return BelongsToMany<Post, $this>
      */
     public function posts(): BelongsToMany
     {
-        return $this->belongsToMany(Post::class);
+        return $this->belongsToMany(Post::class)
+            ->withPivot(['is_primary', 'position']);
     }
 
     /**
@@ -144,6 +170,7 @@ class Category extends Model
      */
     public function pages(): BelongsToMany
     {
-        return $this->belongsToMany(Page::class);
+        return $this->belongsToMany(Page::class)
+            ->withPivot(['is_primary', 'position']);
     }
 }

@@ -90,6 +90,7 @@ class CategoryResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with('parent')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
@@ -112,6 +113,20 @@ class CategoryResource extends Resource
             ])->columnSpanFull(),
 
             ContentFormComponents::slugField(columnSpanFull: false),
+
+            Forms\Components\Select::make('parent_id')
+                ->label(__('filament.parent_category'))
+                ->relationship(
+                    name: 'parent',
+                    titleAttribute: 'name',
+                    modifyQueryUsing: fn (Builder $query, ?Category $record): Builder => $query
+                        ->reorder()
+                        ->when($record !== null, static fn (Builder $q): Builder => $q->whereKeyNot($record->getKey()))
+                )
+                ->getOptionLabelFromRecordUsing(static fn (Category $record): string => $record->getTranslation('name', app()->getLocale()))
+                ->searchable()
+                ->preload()
+                ->nullable(),
 
             Forms\Components\TextInput::make('order')
                 ->label(__('filament.order'))
@@ -143,6 +158,9 @@ class CategoryResource extends Resource
                 ->wrap()
                 ->limit(45)
                 ->tooltip(static fn (mixed $state): ?string => is_string($state) && mb_strlen($state) > 45 ? $state : null),
+            Tables\Columns\TextColumn::make('parent.name')
+                ->label(__('filament.parent_category'))
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('posts_count')
                 ->counts('posts')
                 ->label(__('filament.posts'))

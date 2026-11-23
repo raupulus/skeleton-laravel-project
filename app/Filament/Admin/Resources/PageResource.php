@@ -134,7 +134,13 @@ class PageResource extends Resource
                         ->options(ContentStatus::class)
                         ->required()
                         ->default(ContentStatus::Draft->value),
+                    Forms\Components\TextInput::make('type')
+                        ->label(__('filament.content_type'))
+                        ->placeholder(__('filament.content_type_placeholder'))
+                        ->maxLength(64)
+                        ->nullable(),
                     ContentFormComponents::categoriesSelect(),
+                    ContentFormComponents::tagsSelect(),
                     Forms\Components\Toggle::make('is_active')
                         ->label(__('filament.is_active'))
                         ->default(true),
@@ -179,6 +185,10 @@ class PageResource extends Resource
             Tables\Columns\TextColumn::make('status')
                 ->label(__('filament.status'))
                 ->badge(),
+            Tables\Columns\TextColumn::make('type')
+                ->label(__('filament.content_type'))
+                ->badge()
+                ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\IconColumn::make('featured')
                 ->label(__('filament.featured'))
                 ->boolean()

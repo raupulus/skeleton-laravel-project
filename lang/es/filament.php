@@ -17,6 +17,11 @@ return [
     'posts' => 'Posts',
     'category' => 'Categoría',
     'categories' => 'Categorías',
+    'tag' => 'Etiqueta',
+    'tags' => 'Etiquetas',
+    'parent_category' => 'Categoría padre',
+    'content_type' => 'Tipo de contenido',
+    'content_type_placeholder' => 'Ej: guide-novice, tech-news, marketing',
     'slide' => 'Slide',
     'slides' => 'Slides',
     'section' => 'Sección',
@@ -102,6 +107,7 @@ return [
     // Alcances de tokens Sanctum
     'ability_session' => 'Sesión completa',
     'ability_content_read' => 'Lectura de contenidos',
+    'ability_content_write' => 'Escritura e ingesta de contenidos',
     'ability_profile_read' => 'Lectura de perfil',
 
     // Acciones admin

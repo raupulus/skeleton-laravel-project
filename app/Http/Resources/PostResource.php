@@ -26,6 +26,7 @@ class PostResource extends JsonResource
         return [
             'id' => $this->id,
             'slug' => $this->slug,
+            'type' => $this->whenHas('type'),
             'title' => $this->title,
             'excerpt' => $this->excerpt,
             'content' => $this->content,
@@ -37,6 +38,7 @@ class PostResource extends JsonResource
             'seo_description' => $this->seo_description,
             'seo_keywords' => $this->seo_keywords,
             'categories' => CategoryResource::collection($this->whenLoaded('categories')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
             'author' => $this->whenLoaded('user', fn (): ?array => $this->user ? [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

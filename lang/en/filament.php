@@ -17,6 +17,11 @@ return [
     'posts' => 'Posts',
     'category' => 'Category',
     'categories' => 'Categories',
+    'tag' => 'Tag',
+    'tags' => 'Tags',
+    'parent_category' => 'Parent category',
+    'content_type' => 'Content type',
+    'content_type_placeholder' => 'E.g. guide-novice, tech-news, marketing',
     'slide' => 'Slide',
     'slides' => 'Slides',
     'section' => 'Section',
@@ -102,6 +107,7 @@ return [
     // Sanctum token abilities
     'ability_session' => 'Full session',
     'ability_content_read' => 'Read content',
+    'ability_content_write' => 'Write & ingest content',
     'ability_profile_read' => 'Read profile',
 
     // Admin actions

@@ -23,6 +23,7 @@ class DummyDataSeeder extends Seeder
             UserSeeder::class,
             SettingSeeder::class,
             CategorySeeder::class,
+            TagSeeder::class,
             PageSeeder::class,
             PostSeeder::class,
             SlideSeeder::class,

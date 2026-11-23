@@ -23,14 +23,25 @@ class CategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $pivot = $this->resource->relationLoaded('pivot') ? $this->resource->getRelation('pivot') : null;
+
         return [
             'id' => $this->id,
+            'parent_id' => $this->whenHas('parent_id'),
             'slug' => $this->slug,
             'name' => $this->name,
             'description' => $this->whenHas('description'),
             'image' => $this->whenHas('image'),
             'image_url' => $this->whenHas('image', fn (): ?string => $this->image_url),
             'order' => $this->whenHas('order'),
+            'is_primary' => $this->when(
+                $pivot !== null,
+                static fn () => (bool) $pivot->getAttribute('is_primary')
+            ),
+            'position' => $this->when(
+                $pivot !== null,
+                static fn () => (int) $pivot->getAttribute('position')
+            ),
         ];
     }
 }

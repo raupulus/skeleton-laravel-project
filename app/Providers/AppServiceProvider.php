@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\SentEmail;
 use App\Models\Setting;
 use App\Models\Slide;
+use App\Models\Tag;
 use App\Models\User;
 use App\Policies\CategoryPolicy;
 use App\Policies\FilePolicy;
@@ -21,6 +22,7 @@ use App\Policies\SectionPolicy;
 use App\Policies\SentEmailPolicy;
 use App\Policies\SettingPolicy;
 use App\Policies\SlidePolicy;
+use App\Policies\TagPolicy;
 use App\Policies\UserPolicy;
 use App\Services\SeoService;
 use App\Services\SettingService;
@@ -64,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SentEmail::class, SentEmailPolicy::class);
         Gate::policy(Setting::class, SettingPolicy::class);
         Gate::policy(Slide::class, SlidePolicy::class);
+        Gate::policy(Tag::class, TagPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
 
         Password::defaults(function (): Password {

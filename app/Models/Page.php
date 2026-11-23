@@ -9,6 +9,7 @@ use App\Traits\HasFiles;
 use App\Traits\HasSeo;
 use App\Traits\HasSlug;
 use App\Traits\HasStatus;
+use App\Traits\HasTags;
 use App\Traits\InvalidatesAdminDashboardCache;
 use App\Traits\SanitizesHtmlContent;
 use Carbon\Carbon;
@@ -27,6 +28,7 @@ use Spatie\Translatable\HasTranslations;
  *
  * @property int $id Identificador único de la página
  * @property string $slug Slug único para URLs
+ * @property string|null $type Tipo editorial opcional de la página
  * @property string $title Título traducible en el idioma activo
  * @property string|array<int, array<string, mixed>>|null $content Contenido traducible o bloques modulares
  * @property string|null $excerpt Extracto traducible en el idioma activo
@@ -52,14 +54,14 @@ use Spatie\Translatable\HasTranslations;
  */
 class Page extends Model
 {
-    use BelongsToUser, CleansUpStorageFiles, HasFactory, HasFiles, HasSeo, HasSlug, HasStatus, HasTranslations, InvalidatesAdminDashboardCache, SanitizesHtmlContent, SoftDeletes;
+    use BelongsToUser, CleansUpStorageFiles, HasFactory, HasFiles, HasSeo, HasSlug, HasStatus, HasTags, HasTranslations, InvalidatesAdminDashboardCache, SanitizesHtmlContent, SoftDeletes;
 
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['title', 'content', 'excerpt', 'seo_title', 'seo_description', 'seo_keywords'];
 
     /** @var list<string> Campos asignables en masa */
     protected $fillable = [
-        'slug', 'title', 'content', 'excerpt', 'image',
+        'slug', 'type', 'title', 'content', 'excerpt', 'image',
         'status', 'is_active', 'featured', 'user_id',
         'seo_title', 'seo_description', 'seo_keywords', 'published_at',
     ];
@@ -113,6 +115,9 @@ class Page extends Model
      */
     public function categories(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class);
+        return $this->belongsToMany(Category::class)
+            ->withPivot(['is_primary', 'position'])
+            ->orderByDesc('category_page.is_primary')
+            ->orderBy('category_page.position');
     }
 }

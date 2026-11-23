@@ -24,6 +24,8 @@ use App\Filament\Admin\Resources\SettingResource\Pages\EditSetting;
 use App\Filament\Admin\Resources\SettingResource\Pages\ListSettings;
 use App\Filament\Admin\Resources\SlideResource\Pages\CreateSlide;
 use App\Filament\Admin\Resources\SlideResource\Pages\ListSlides;
+use App\Filament\Admin\Resources\TagResource\Pages\CreateTag;
+use App\Filament\Admin\Resources\TagResource\Pages\ListTags;
 use App\Filament\Admin\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Admin\Resources\UserResource\Pages\ListUsers;
 use App\Models\Category;
@@ -33,6 +35,7 @@ use App\Models\Section;
 use App\Models\SentEmail;
 use App\Models\Setting;
 use App\Models\Slide;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\LlmsTxtService;
 use App\Services\SitemapService;
@@ -67,6 +70,7 @@ class ResourcesCrudTest extends TestCase
         Post::factory()->create(['user_id' => $this->superAdmin->id]);
         Page::factory()->create(['user_id' => $this->superAdmin->id]);
         Category::factory()->create();
+        Tag::factory()->create();
         Slide::factory()->create();
         Section::factory()->create();
         Setting::factory()->create(['key' => 'custom_demo_key']);
@@ -76,6 +80,7 @@ class ResourcesCrudTest extends TestCase
         Livewire::test(ListPosts::class)->assertOk();
         Livewire::test(ListPages::class)->assertOk();
         Livewire::test(ListCategories::class)->assertOk();
+        Livewire::test(ListTags::class)->assertOk();
         Livewire::test(ListSlides::class)->assertOk();
         Livewire::test(ListSections::class)->assertOk();
         Livewire::test(ListSettings::class)->assertOk();
@@ -148,18 +153,45 @@ class ResourcesCrudTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
         $this->assertDatabaseHas('categories', ['slug' => 'novedades']);
+        $parentCategory = Category::where('slug', 'novedades')->firstOrFail();
+
+        Livewire::test(CreateCategory::class)
+            ->fillForm([
+                'name' => ['es' => 'Subcategoría Demo'],
+                'slug' => 'subcategoria-demo',
+                'parent_id' => $parentCategory->id,
+                'order' => 2,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertDatabaseHas('categories', [
+            'slug' => 'subcategoria-demo',
+            'parent_id' => $parentCategory->id,
+        ]);
+
+        Livewire::test(CreateTag::class)
+            ->fillForm([
+                'name' => ['es' => 'Laravel 13'],
+                'slug' => 'laravel-13',
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertDatabaseHas('tags', ['slug' => 'laravel-13']);
 
         Livewire::test(CreatePost::class)
             ->fillForm([
                 'title' => ['es' => 'Artículo Filament CRUD'],
                 'slug' => 'articulo-filament-crud',
+                'type' => 'guide-novice',
                 'content' => ['es' => "## Título\n\nContenido de prueba en **Markdown**."],
                 'status' => ContentStatus::Published->value,
                 'is_active' => true,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
-        $this->assertDatabaseHas('posts', ['slug' => 'articulo-filament-crud']);
+        $this->assertDatabaseHas('posts', ['slug' => 'articulo-filament-crud', 'type' => 'guide-novice']);
 
         Livewire::test(CreatePage::class)
             ->fillForm([

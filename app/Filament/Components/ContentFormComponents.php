@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Components;
 
 use App\Models\Category;
+use App\Models\Tag;
 use Filament\Forms;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -157,6 +158,73 @@ class ContentFormComponents
                 ]);
 
                 return $category->id;
+            });
+    }
+
+    /**
+     * Selector múltiple de etiquetas con búsqueda y creación rápida protegida frente a duplicados.
+     */
+    public static function tagsSelect(): Forms\Components\Select
+    {
+        return Forms\Components\Select::make('tags')
+            ->label(__('filament.tags'))
+            ->relationship(
+                name: 'tags',
+                titleAttribute: 'name',
+                modifyQueryUsing: fn ($query) => $query->reorder()
+            )
+            ->getOptionLabelFromRecordUsing(fn (Tag $record): string => $record->getTranslation('name', app()->getLocale()))
+            ->multiple()
+            ->searchable()
+            ->preload()
+            ->createOptionForm([
+                Tabs::make(__('filament.translations'))->tabs([
+                    Tab::make(__('filament.tab_spanish'))->schema([
+                        Forms\Components\TextInput::make('name.es')
+                            ->label(__('filament.name').' (ES)')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\Textarea::make('description.es')
+                            ->label(__('filament.description').' (ES)')
+                            ->maxLength(1000),
+                    ]),
+                    Tab::make(__('filament.tab_english'))->schema([
+                        Forms\Components\TextInput::make('name.en')
+                            ->label(__('filament.name').' (EN)')
+                            ->maxLength(255),
+                        Forms\Components\Textarea::make('description.en')
+                            ->label(__('filament.description').' (EN)')
+                            ->maxLength(1000),
+                    ]),
+                ])->columnSpanFull(),
+                Forms\Components\TextInput::make('slug')
+                    ->label(__('filament.slug'))
+                    ->helperText(__('filament.slug_helper'))
+                    ->maxLength(255)
+                    ->nullable()
+                    ->mutateStateForValidationUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                    ->dehydrateStateUsing(static fn (?string $state): ?string => filled($state) ? Str::slug($state) : null)
+                    ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                    ->unique('tags', 'slug', modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at')),
+                Forms\Components\Toggle::make('is_active')
+                    ->label(__('filament.is_active'))
+                    ->default(true),
+            ])
+            ->createOptionUsing(static function (array $data): int {
+                $tag = Tag::create([
+                    'name' => array_filter([
+                        'es' => $data['name']['es'] ?? null,
+                        'en' => $data['name']['en'] ?? null,
+                    ]),
+                    'description' => array_filter([
+                        'es' => $data['description']['es'] ?? null,
+                        'en' => $data['description']['en'] ?? null,
+                    ]),
+                    'slug' => filled($data['slug'] ?? null) ? Str::slug((string) $data['slug']) : null,
+                    'is_active' => $data['is_active'] ?? true,
+                ]);
+
+                return $tag->id;
             });
     }
 
