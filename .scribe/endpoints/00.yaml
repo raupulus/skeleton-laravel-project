@@ -27,9 +27,9 @@ endpoints:
       name:
         custom: []
         name: name
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Nombre completo o visible del usuario (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: b
+        example: 'Laura García'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -38,9 +38,9 @@ endpoints:
       email:
         custom: []
         name: email
-        description: 'El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
+        description: 'Correo electrónico único normalizado en minúsculas. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: zbailey@example.net
+        example: laura@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -49,18 +49,18 @@ endpoints:
       password:
         custom: []
         name: password
-        description: 'El campo value no debe tener más de 128 caracteres.'
+        description: 'Contraseña segura (mín. 8 caracteres, máx. 128). El campo value no debe tener más de 128 caracteres.'
         required: true
-        example: '-0pBNvYgxw'
+        example: Str0ng!Pass2026
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      name: b
-      email: zbailey@example.net
-      password: '-0pBNvYgxw'
+      name: 'Laura García'
+      email: laura@example.com
+      password: Str0ng!Pass2026
     fileParameters: []
     responses:
       -
@@ -106,9 +106,9 @@ endpoints:
       email:
         custom: []
         name: email
-        description: 'El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
+        description: 'Correo electrónico de la cuenta registrada. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: gbailey@example.net
+        example: usuario@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -117,17 +117,17 @@ endpoints:
       password:
         custom: []
         name: password
-        description: 'El campo value no debe tener más de 128 caracteres.'
+        description: 'Contraseña actual de acceso. El campo value no debe tener más de 128 caracteres.'
         required: true
-        example: '+-0pBNvYgxwmi/#iw'
+        example: Secret!Pass2026
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      email: gbailey@example.net
-      password: '+-0pBNvYgxwmi/#iw'
+      email: usuario@example.com
+      password: Secret!Pass2026
     fileParameters: []
     responses:
       -
@@ -173,16 +173,16 @@ endpoints:
       email:
         custom: []
         name: email
-        description: 'El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
+        description: 'Correo electrónico para recibir el enlace de restablecimiento. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: gbailey@example.net
+        example: usuario@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      email: gbailey@example.net
+      email: usuario@example.com
     fileParameters: []
     responses:
       -
@@ -222,9 +222,9 @@ endpoints:
       token:
         custom: []
         name: token
-        description: ''
+        description: 'Token de recuperación enviado al correo electrónico del usuario.'
         required: true
-        example: architecto
+        example: reset-token-ejemplo-64chars
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -233,9 +233,9 @@ endpoints:
       email:
         custom: []
         name: email
-        description: 'El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
+        description: 'Correo electrónico de la cuenta a restablecer. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: zbailey@example.net
+        example: usuario@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -244,18 +244,18 @@ endpoints:
       password:
         custom: []
         name: password
-        description: 'El campo value no debe tener más de 128 caracteres.'
+        description: 'Nueva contraseña segura. El campo value no debe tener más de 128 caracteres.'
         required: true
-        example: '-0pBNvYgxw'
+        example: NewStr0ng!Pass2026
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      token: architecto
-      email: zbailey@example.net
-      password: '-0pBNvYgxw'
+      token: reset-token-ejemplo-64chars
+      email: usuario@example.com
+      password: NewStr0ng!Pass2026
     fileParameters: []
     responses:
       -

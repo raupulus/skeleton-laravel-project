@@ -13,6 +13,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Services\ContentIngestion\TaxonomyResolver;
 use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,67 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
             ->where('slug', $slug)
             ->with(['categories', 'tags', 'files.thumbnails'])
             ->first();
+    }
+
+    public function paginate(array $filters): LengthAwarePaginator
+    {
+        $modelClass = $this->modelClass();
+        $availableLocales = (array) config('locales.available', ['es', 'en']);
+        $defaultLocale = (string) config('locales.default', 'es');
+        $locale = isset($filters['locale']) && in_array($filters['locale'], $availableLocales, true)
+            ? $filters['locale']
+            : $defaultLocale;
+
+        $query = $modelClass::query()->orderByDesc('updated_at')->orderByDesc('id');
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (isset($filters['updated_since'])) {
+            $query->where('updated_at', '>=', $filters['updated_since']);
+        }
+
+        if (! empty($filters['q'])) {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($filters['q']));
+            $query->where(static function ($sub) use ($escaped, $locale): void {
+                $sub->where('slug', 'ILIKE', "%{$escaped}%")
+                    ->orWhere("title->{$locale}", 'ILIKE', "%{$escaped}%");
+            });
+        }
+
+        $perPage = max(1, min(100, (int) ($filters['per_page'] ?? 25)));
+
+        /** @var LengthAwarePaginator<int, Model> $paginator */
+        $paginator = $query->paginate($perPage);
+
+        return $paginator;
+    }
+
+    public function toSummaryArray(Model $record, Request $request): array
+    {
+        /** @var Post|Page $record */
+        $rawLocale = $request->input('locale', $request->query('locale'));
+        $locale = is_string($rawLocale) && $rawLocale !== ''
+            ? $rawLocale
+            : (string) config('locales.default', 'es');
+
+        return [
+            'collection' => $this->key(),
+            'id' => $record->id,
+            'slug' => $record->slug,
+            'type' => $record->type,
+            'locale' => $locale,
+            'available_locales' => array_keys($record->getTranslations('title')),
+            'title' => $record->getTranslation('title', $locale, false),
+            'status' => $record->status->value,
+            'is_active' => $record->is_active,
+            'featured' => $record->featured,
+            'public_url' => $this->publicUrl($record),
+            'published_at' => $record->published_at,
+            'created_at' => $record->created_at,
+            'updated_at' => $record->updated_at,
+        ];
     }
 
     public function create(ContentEntryData $data, User $actor): Model

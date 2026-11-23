@@ -1,8 +1,8 @@
 # Módulo: Secciones
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
-> Bloques de contenido dinámico del frontend, agrupados por zona, con título, descripción y contenido enriquecido traducibles (es/en). Editables desde el backend sin tocar código.
+> Bloques de contenido dinámico del frontend, agrupados por zona, con título, descripción y contenido Markdown traducibles (es/en). Editables desde el backend sin tocar código.
 
 ---
 
@@ -10,7 +10,7 @@
 
 El módulo de secciones permite gestionar bloques de contenido reutilizables que se insertan en las distintas páginas del frontend. Su objetivo es que los administradores puedan editar textos, descripciones e imágenes de las páginas públicas (home, about, contact, etc.) directamente desde el panel de administración, sin necesidad de modificar vistas Blade ni desplegar código.
 
-Cada sección tiene un título, una descripción/subtítulo, un contenido HTML enriquecido (editable con RichEditor) y una imagen asociada, todo traducible en español e inglés. Las secciones se agrupan por `zone` (ej: `home`, `about`, `contact`) y se ordenan con el campo `order` dentro de cada zona, lo que permite controlar tanto la distribución como el orden en que aparecen.
+Cada sección tiene un título, una descripción/subtítulo, un contenido en Markdown nativo (editable con `MarkdownEditor` y renderizado de forma segura con `MarkdownService::toSafeHtml()`) y una imagen asociada, todo traducible en español e inglés. Las secciones se agrupan por `zone` (ej: `home`, `about`, `contact`) y se ordenan con el campo `order` dentro de cada zona, lo que permite controlar tanto la distribución como el orden en que aparecen.
 
 Los controladores web cargan las secciones de la zona correspondiente y las pasan a la vista, donde el componente Blade `<x-section-block :section="$section" />` las renderiza automáticamente mostrando el contenido en el idioma actual del visitante. Esto proporciona un sistema CMS ligero donde el frontend es dinámico y editable sin tocar código.
 
@@ -44,7 +44,7 @@ Las secciones permiten gestionar bloques de contenido reutilizables que se muest
 | `zone` | string | — | **Obligatorio**. Zona del frontend: `home`, `about`, `contact`, etc. |
 | `title` | json (nullable) | ✅ | Título de la sección (es/en) |
 | `description` | json (nullable) | ✅ | Descripción/subtítulo (es/en) |
-| `content` | json (nullable) | ✅ | Contenido HTML enriquecido (es/en), editado con RichEditor |
+| `content` | json (nullable) | ✅ | Contenido en Markdown nativo (es/en), editado con `MarkdownEditor` y renderizado seguro con `MarkdownService` |
 | `image` | string (nullable) | — | Imagen asociada, almacenada en `storage/app/public/sections` |
 | `order` | integer | — | Posición dentro de la zona (menor = primero). Por defecto: 0 |
 | `deleted_at` | datetime (nullable) | — | Soft delete |
@@ -85,7 +85,7 @@ Las secciones se cargan en los controladores (`HomeController` y `StaticPageCont
 - **Grupo de navegación**: Frontend
 - **Icono**: `heroicon-o-squares-2x2`
 - **Labels**: «Sección» / «Secciones»
-- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'sections')`) + Tabs de traducción (título, descripción y contenido/RichEditor en ES/EN) + slug, zona, orden (`minValue(0)`, `maxValue(2147483647)`)
+- **Formulario**: Imagen con recorte 16:9 (`ImageCropField::make16x9('image', 'sections')`) + Tabs de traducción (título, descripción y contenido/`MarkdownEditor` en ES/EN) + slug, zona, orden (`minValue(0)`, `maxValue(2147483647)`)
 - **Listado**: slug, zona, título, orden. Ordenado por zona por defecto.
 
 ---
@@ -96,4 +96,4 @@ El `SectionSeeder` crea 7 secciones en 3 zonas (home, about, contact). Es idempo
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-21
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

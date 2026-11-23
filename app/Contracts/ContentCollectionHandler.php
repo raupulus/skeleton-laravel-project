@@ -6,6 +6,8 @@ namespace App\Contracts;
 
 use App\DTOs\ContentEntryData;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -43,6 +45,21 @@ interface ContentCollectionHandler
      * Busca una entrada existente por su slug (incluyendo borradores e inactivas).
      */
     public function findBySlug(string $slug): ?Model;
+
+    /**
+     * Lista de forma paginada las entradas de la colección (incluyendo borradores e inactivas).
+     *
+     * @param  array{status?: string|null, locale?: string|null, updated_since?: Carbon|null, q?: string|null, per_page?: int}  $filters
+     * @return LengthAwarePaginator<int, Model>
+     */
+    public function paginate(array $filters): LengthAwarePaginator;
+
+    /**
+     * Serializa un resumen compacto de entrada para sincronización remota.
+     *
+     * @return array<string, mixed>
+     */
+    public function toSummaryArray(Model $record, Request $request): array;
 
     /**
      * Crea una nueva entrada a partir del DTO validado y devuelve el modelo cargado.

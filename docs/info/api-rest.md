@@ -86,7 +86,7 @@ La API REST permite a aplicaciones externas acceder al contenido (posts, página
 ### Ingesta de Contenidos (`content:write` + Administrador Activo)
 
 Ver contrato completo y ejemplos copiables en [content-ingestion-api.md](content-ingestion-api.md):
-- `GET /api/v1/content/collections`, `POST /api/v1/content/media` (`throttle:30,1`), `PATCH /api/v1/content/media/{file}` (`throttle:30,1`), `POST /api/v1/content/media/{file}/replace` (`throttle:30,1`), `GET /api/v1/content/{collection}/{slug}`, `POST /api/v1/content/{collection}` (`409` si existe), `PUT/PATCH /api/v1/content/{collection}/{slug}` y `DELETE /api/v1/content/{collection}/{slug}`.
+- `GET /api/v1/content/collections`, `POST /api/v1/content/media` (`throttle:30,1`, admite `deduplicate`), `GET /api/v1/content/media/{file}`, `PATCH /api/v1/content/media/{file}` (`throttle:30,1`), `POST /api/v1/content/media/{file}/replace` (`throttle:30,1`), `DELETE /api/v1/content/media/{file}` (`throttle:30,1`), `GET /api/v1/content/{collection}` (listado paginado de sincronización), `GET /api/v1/content/{collection}/{slug}`, `POST /api/v1/content/{collection}` (`409` si existe), `PUT/PATCH /api/v1/content/{collection}/{slug}` y `DELETE /api/v1/content/{collection}/{slug}`.
 
 ---
 

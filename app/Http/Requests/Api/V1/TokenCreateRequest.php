@@ -46,4 +46,25 @@ class TokenCreateRequest extends FormRequest
             'name.max' => __('messages.validation_token_name_max'),
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'name' => [
+                'description' => 'Nombre descriptivo identificativo del token personal (máx. 255 caracteres).',
+                'example' => 'Cliente Móvil',
+            ],
+            'abilities' => [
+                'description' => 'Lista opcional de alcances permitidos (`content:read`, `profile:read`; `content:write` solo para administradores activos).',
+                'example' => ['content:read', 'profile:read'],
+            ],
+            'abilities.*' => [
+                'description' => 'Alcance individual perteneciente a `TokenAbility::allowedPersonalValuesFor()`.',
+                'example' => 'content:read',
+            ],
+        ];
+    }
 }

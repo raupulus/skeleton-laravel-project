@@ -41,6 +41,37 @@ class FileStorageService
         ?string $title = null,
         bool $generateThumbnails = true,
     ): File {
+        return $this->storeOrReuseUploadedFile(
+            uploadedFile: $uploadedFile,
+            module: $module,
+            directory: $directory,
+            isPrivate: $isPrivate,
+            owner: $owner,
+            alt: $alt,
+            title: $title,
+            generateThumbnails: $generateThumbnails,
+            deduplicate: false,
+        )['file'];
+    }
+
+    /**
+     * Almacena un archivo o reutiliza uno existente con el mismo SHA-256 en el módulo/privacidad indicado.
+     *
+     * @return array{file: File, reused: bool}
+     *
+     * @throws InvalidArgumentException Si el archivo no existe, supera el tamaño máximo o su MIME no es seguro.
+     */
+    public function storeOrReuseUploadedFile(
+        UploadedFile $uploadedFile,
+        string $module = 'content',
+        ?string $directory = null,
+        bool $isPrivate = false,
+        ?User $owner = null,
+        ?string $alt = null,
+        ?string $title = null,
+        bool $generateThumbnails = true,
+        bool $deduplicate = false,
+    ): array {
         $realPath = $uploadedFile->getRealPath();
         if (! is_string($realPath) || $realPath === '' || ! is_file($realPath)) {
             throw new InvalidArgumentException('Uploaded file source does not exist on disk.');
@@ -80,6 +111,7 @@ class FileStorageService
                 alt: $alt,
                 title: $title,
                 generateThumbnails: $generateThumbnails,
+                deduplicate: $deduplicate,
             );
         }
 
@@ -96,6 +128,7 @@ class FileStorageService
             owner: $owner,
             alt: $alt,
             title: $title,
+            deduplicate: $deduplicate,
         );
     }
 
@@ -357,7 +390,9 @@ class FileStorageService
 
     /**
      * Procesa una imagen convertible: orienta EXIF, escala a máximo 1080p, limpia metadatos,
-     * codifica a WebP y genera las miniaturas solicitadas.
+     * codifica a WebP y genera las miniaturas solicitadas (o reutiliza por SHA-256 si aplica).
+     *
+     * @return array{file: File, reused: bool}
      */
     private function storeConvertibleImage(
         string $sourcePath,
@@ -372,12 +407,22 @@ class FileStorageService
         ?string $alt,
         ?string $title,
         bool $generateThumbnails,
-    ): File {
+        bool $deduplicate = false,
+    ): array {
         $image = $this->decodeImage($sourcePath, $detectedMime);
         $image->scaleDown(width: File::MAX_IMAGE_WIDTH, height: File::MAX_IMAGE_HEIGHT);
         File::stripMetadata($image);
 
         $webpBinary = (string) $image->encode(new WebpEncoder(quality: File::WEBP_QUALITY, strip: true));
+        $sha256 = hash('sha256', $webpBinary);
+
+        if ($deduplicate) {
+            $reused = $this->findReusableDuplicate($sha256, $module, $isPrivate, $owner);
+            if ($reused !== null) {
+                return ['file' => $reused, 'reused' => true];
+            }
+        }
+
         $fileName = $ulid.'.webp';
         $targetPath = $relativeDir.'/'.$fileName;
         $visibility = $isPrivate ? 'private' : 'public';
@@ -404,7 +449,7 @@ class FileStorageService
         }
 
         try {
-            return DB::transaction(function () use (
+            $file = DB::transaction(function () use (
                 $owner,
                 $disk,
                 $module,
@@ -412,6 +457,7 @@ class FileStorageService
                 $fileName,
                 $originalName,
                 $webpBinary,
+                $sha256,
                 $image,
                 $alt,
                 $title,
@@ -427,7 +473,7 @@ class FileStorageService
                     'original_name' => $originalName,
                     'mime_type' => 'image/webp',
                     'extension' => 'webp',
-                    'sha256' => hash('sha256', $webpBinary),
+                    'sha256' => $sha256,
                     'size' => strlen($webpBinary),
                     'width' => $image->width(),
                     'height' => $image->height(),
@@ -442,6 +488,8 @@ class FileStorageService
 
                 return $file->load('thumbnails');
             });
+
+            return ['file' => $file, 'reused' => false];
         } catch (\Throwable $e) {
             $storage->delete($writtenPaths);
             throw $e;
@@ -450,6 +498,8 @@ class FileStorageService
 
     /**
      * Almacena archivos binarios no convertibles (GIF animado, PDF) validando sus dimensiones si es GIF.
+     *
+     * @return array{file: File, reused: bool}
      */
     private function storeBinaryFile(
         string $sourcePath,
@@ -464,10 +514,20 @@ class FileStorageService
         ?User $owner,
         ?string $alt,
         ?string $title,
-    ): File {
+        bool $deduplicate = false,
+    ): array {
         $binary = file_get_contents($sourcePath);
         if (! is_string($binary)) {
             throw new RuntimeException('Unable to read uploaded source file.');
+        }
+
+        $sha256 = hash('sha256', $binary);
+
+        if ($deduplicate) {
+            $reused = $this->findReusableDuplicate($sha256, $module, $isPrivate, $owner);
+            if ($reused !== null) {
+                return ['file' => $reused, 'reused' => true];
+            }
         }
 
         $fileName = $originalExtension !== '' ? $ulid.'.'.$originalExtension : $ulid;
@@ -490,7 +550,7 @@ class FileStorageService
         }
 
         try {
-            return File::query()->create([
+            $file = File::query()->create([
                 'user_id' => $owner?->id,
                 'disk' => $disk,
                 'module' => $module,
@@ -499,7 +559,7 @@ class FileStorageService
                 'original_name' => $originalName,
                 'mime_type' => $detectedMime,
                 'extension' => $originalExtension,
-                'sha256' => hash('sha256', $binary),
+                'sha256' => $sha256,
                 'size' => strlen($binary),
                 'width' => $width,
                 'height' => $height,
@@ -507,10 +567,38 @@ class FileStorageService
                 'title' => $title !== null ? $this->sanitizeText($title) : $originalName,
                 'is_private' => $isPrivate,
             ]);
+
+            return ['file' => $file, 'reused' => false];
         } catch (\Throwable $e) {
             $storage->delete([$targetPath]);
             throw $e;
         }
+    }
+
+    /**
+     * Busca un registro `File` existente con idéntico SHA-256 en el mismo módulo, privacidad y acceso permitido.
+     */
+    private function findReusableDuplicate(string $sha256, string $module, bool $isPrivate, ?User $actor): ?File
+    {
+        $candidates = File::query()
+            ->with(['thumbnails', 'user:id,role'])
+            ->where('sha256', $sha256)
+            ->where('module', $module)
+            ->where('is_private', $isPrivate)
+            ->get();
+
+        foreach ($candidates as $candidate) {
+            $relPath = $candidate->relativePath();
+            if ($relPath === '' || ! Storage::disk($candidate->disk)->exists($relPath)) {
+                continue;
+            }
+
+            if (! $candidate->is_private || ($actor !== null && $actor->can('view', $candidate))) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /**

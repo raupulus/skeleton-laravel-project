@@ -53,9 +53,12 @@ flowchart LR
 | Método | Endpoint | Nombre | Throttle | Respuestas |
 |--------|----------|--------|----------|------------|
 | `GET` | `/api/v1/content/collections` | `api.v1.content.collections` | `60/min` | `200`, `401`, `403` |
-| `POST` | `/api/v1/content/media` | `api.v1.content.media.store` | `30/min` | `201`, `401`, `403`, `422` |
+| `POST` | `/api/v1/content/media` | `api.v1.content.media.store` | `30/min` | `201` (`200` si `deduplicate=true`), `401`, `403`, `422` |
+| `GET` | `/api/v1/content/media/{file}` | `api.v1.content.media.show` | `60/min` | `200`, `401`, `403`, `404` |
 | `PATCH` | `/api/v1/content/media/{file}` | `api.v1.content.media.update` | `30/min` | `200`, `401`, `403`, `404`, `422` |
 | `POST` | `/api/v1/content/media/{file}/replace` | `api.v1.content.media.replace` | `30/min` | `200`, `401`, `403`, `404`, `422` |
+| `DELETE` | `/api/v1/content/media/{file}` | `api.v1.content.media.destroy` | `30/min` | `204`, `401`, `403`, `404` |
+| `GET` | `/api/v1/content/{collection}` | `api.v1.content.index` | `60/min` | `200` (paginado, incluye borradores), `401`, `403`, `404`, `422` |
 | `GET` | `/api/v1/content/{collection}/{slug}` | `api.v1.content.show` | `60/min` | `200` (incluye borradores), `401`, `403`, `404` |
 | `POST` | `/api/v1/content/{collection}` | `api.v1.content.store` | `60/min` | `201`, `401`, `403`, `404`, `409`, `422` |
 | `PUT` | `/api/v1/content/{collection}/{slug}` | `api.v1.content.update` | `60/min` | `200`, `401`, `403`, `404`, `422` |
@@ -75,10 +78,13 @@ flowchart LR
 | `alt` | `string` | ❌ | `nullable`, `max:255` | `null` |
 | `title` | `string` | ❌ | `nullable`, `max:255` | `null` |
 | `is_private` | `boolean` | ❌ | `nullable`, `boolean` | `false` (disco `public`; si `true`, disco `local` protegido por `FilePolicy`) |
+| `deduplicate` | `boolean` | ❌ | `nullable`, `boolean` | `false`; si `true` y coincide `sha256` en mismo `module` y privacidad accesible, devuelve `200` con el `File` existente |
 
-### 4.2 Edición de metadatos (`PATCH /api/v1/content/media/{file}` — JSON)
+### 4.2 Consulta, edición de metadatos y borrado (`/api/v1/content/media/{file}`)
 
-Permite actualizar `alt` (`nullable|string|max:255`) y `title` (`nullable|string|max:255`) sin reescribir el archivo en disco. Requiere permiso `update` en `FilePolicy` (creador o `superadmin`; `admin` no puede modificar archivos creados por `superadmin`).
+- `GET /api/v1/content/media/{file}`: devuelve `FileResource` (`403` si es privado sin permisos).
+- `PATCH /api/v1/content/media/{file}`: actualiza `alt` (`nullable|string|max:255`) y `title` (`nullable|string|max:255`) sin reescribir el archivo en disco; enviar `null` limpia explícitamente el campo. Requiere `can('update', $file)`.
+- `DELETE /api/v1/content/media/{file}`: elimina registro, miniaturas y archivos físicos en disco tras confirmar transacción (`204 No Content`). Requiere `can('delete', $file)`.
 
 ### 4.3 Reemplazo in-place (`POST /api/v1/content/media/{file}/replace` — `multipart/form-data`)
 
@@ -157,12 +163,16 @@ Permite actualizar `alt` (`nullable|string|max:255`) y `title` (`nullable|string
 | `published_at` | `datetime` | ❌ | ❌ | ❌ | `nullable`, `date` (ISO 8601) | `null` por defecto (`HasStatus::publishedAndActive()` exige `<= now()` si está informada). |
 | `created_at` | `datetime` | ❌ | ❌ | ❌ | `nullable`, `date` (ISO 8601) | Fecha de origen opcional. |
 | `updated_at` | `datetime` | ❌ | ❌ | ❌ | `nullable`, `date` (ISO 8601) | Fecha de edición origen opcional. |
-| `related_files` | `string[]` | ❌ | ❌ | ❌ | `array`, `max:50`; cada ítem `string`, `max:255` | Metadato declarativo auxiliar de rutas de origen. |
+| `related_files` | `string[]` | ❌ | ❌ | ❌ | `array`, `max:50`; cada ítem `string`, `max:255` | Metadato declarativo auxiliar de rutas de origen expuesto en `ContentEntryData::$relatedFiles` para handlers derivados (los handlers base `blog`/`pages` no crean columna adicional). |
 | `extra` | `object` | ❌ | ❌ | ❌ | `nullable`, `array` | Espacio reservado para campos específicos (`extra.*`) de colecciones derivadas. |
 
-> **Comportamiento de actualización parcial (`PATCH`)**: solo se modifican las claves presentes en el JSON enviado; `categories`, `tags`, `gallery` e `inline_file_ids` se resincronizan únicamente cuando la clave llega explícitamente en la petición.
+### 5.2 Listado paginado de sincronización (`GET /api/v1/content/{collection}`)
 
-### 5.2 Mapeo directo desde Frontmatter Markdown
+Permite consultar todo el índice de una colección (incluyendo borradores e inactivas) ordenado por `updated_at DESC, id DESC`:
+- Query params opcionales: `per_page` (`1..100`, defecto `25`), `status` (`draft|published`), `locale` (`es|en`), `updated_since` (fecha ISO 8601) y `q` (búsqueda sobre `slug` o `title.{locale}`).
+- Cada ítem devuelve resumen compacto: `collection`, `id`, `slug`, `type`, `locale`, `available_locales`, `title`, `status`, `is_active`, `featured`, `public_url`, `published_at`, `created_at`, `updated_at` junto con `meta` de paginación.
+
+### 5.3 Mapeo directo desde Frontmatter Markdown
 
 Un script publicador externo que lea entradas en Markdown con frontmatter YAML traduce 1:1 sus metadatos al JSON del contrato:
 
@@ -175,7 +185,7 @@ Un script publicador externo que lea entradas en Markdown con frontmatter YAML t
 | Imagen de portada local + imágenes del Markdown | `cover_file_id`, `inline_file_ids`, `gallery` | Subir antes vía `POST /api/v1/content/media`, sustituir las rutas locales en el Markdown por `data.url` devuelta y enviar los `data.id` |
 | Cuerpo Markdown sin frontmatter | `content` | Enviar en bruto sin convertir a HTML |
 
-### 5.3 Ejemplo JSON completo de entrada (`POST / PUT`)
+### 5.4 Ejemplo JSON completo de entrada (`POST / PUT`)
 
 ```json
 {
@@ -209,7 +219,7 @@ Un script publicador externo que lea entradas en Markdown con frontmatter YAML t
 }
 ```
 
-### 5.4 Respuesta de entrada (`ContentEntryResource`) y errores HTTP
+### 5.5 Respuesta de entrada (`ContentEntryResource`) y errores HTTP
 
 Todas las respuestas exitosas usan el envelope estándar de `ApiResponse`:
 
@@ -269,12 +279,16 @@ Todas las respuestas exitosas usan el envelope estándar de `ApiResponse`:
 BASE_URL="https://tu-proyecto.test"
 TOKEN="1|tu_token_con_content_write"
 
-# 1. Descubrir colecciones disponibles en la instancia
+# 1. Descubrir colecciones y listar inventario paginado para sincronización incremental
 curl -sS "$BASE_URL/api/v1/content/collections" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json"
 
-# 2. Subir portada (devuelve data.id para cover_file_id y data.url para Markdown)
+curl -sS "$BASE_URL/api/v1/content/blog?status=draft&updated_since=2026-11-01T00:00:00Z&per_page=50" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+
+# 2. Subir portada (añadir deduplicate=true para reutilizar SHA-256 idéntico con HTTP 200)
 curl -sS -X POST "$BASE_URL/api/v1/content/media" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/json" \

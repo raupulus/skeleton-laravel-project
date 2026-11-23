@@ -7,8 +7,10 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\File;
 use App\Models\FileThumbnail;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Controlador web para servir miniaturas pre-generadas de `file_thumbnails`
@@ -17,9 +19,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class FileThumbnailController extends Controller
 {
     /**
-     * Sirve la miniatura verificando módulo, privacidad del padre y existencia física en disco.
+     * Sirve la miniatura verificando módulo, privacidad del padre, existencia física en disco y `ETag` (`304`).
      */
-    public function get(string $module, int $id, ?string $slug = null): BinaryFileResponse
+    public function get(Request $request, string $module, int $id, ?string $slug = null): Response
     {
         $thumbnail = FileThumbnail::query()
             ->with('file')
@@ -51,10 +53,18 @@ class FileThumbnailController extends Controller
             return $this->genericResponse('not_found', 404);
         }
 
-        return response()->file(
-            $absolutePath,
-            array_merge(File::cacheHeaders($file->is_private), ['Content-Type' => $thumbnail->mime_type])
-        );
+        $etag = '"'.sha1(($file->sha256 ?? '').'|'.$thumbnail->key.'|'.((int) @filemtime($absolutePath)).'|'.((int) @filesize($absolutePath))).'"';
+        $headers = array_merge(File::cacheHeaders($file->is_private), [
+            'Content-Type' => $thumbnail->mime_type,
+            'ETag' => $etag,
+        ]);
+
+        $clientEtags = $request->getETags();
+        if (in_array($etag, $clientEtags, true) || in_array('*', $clientEtags, true)) {
+            return response('', 304, $headers);
+        }
+
+        return response()->file($absolutePath, $headers);
     }
 
     /**

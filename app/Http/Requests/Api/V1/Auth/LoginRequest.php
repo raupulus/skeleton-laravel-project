@@ -47,4 +47,21 @@ class LoginRequest extends FormRequest
             'password.required' => __('messages.validation_password_required'),
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'email' => [
+                'description' => 'Correo electrónico de la cuenta registrada.',
+                'example' => 'usuario@example.com',
+            ],
+            'password' => [
+                'description' => 'Contraseña actual de acceso.',
+                'example' => 'Secret!Pass2026',
+            ],
+        ];
+    }
 }

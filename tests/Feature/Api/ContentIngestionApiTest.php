@@ -243,9 +243,22 @@ MD;
             ->assertSee('<h2>Propagación en banda libre</h2>', false)
             ->assertSee('<blockquote>', false)
             ->assertSee($inlineUrl, false)
+            ->assertSee('Mástil en azotea')
+            ->assertSee('#Lora')
             ->assertSee('<meta property="og:image:type" content="image/webp">', false)
             ->assertSee('<meta property="og:image:width" content="1200">', false)
             ->assertSee('<meta property="og:image:height" content="675">', false);
+
+        // Listado paginado de sincronización (E1) con filtros status, q y updated_since
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/blog?status=published&q=antenas&per_page=10')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.slug', 'guia-antenas-lora')
+            ->assertJsonPath('data.0.status', 'published');
+
+        $this->app['auth']->forgetGuards();
+        $this->app['auth']->shouldUse('web');
 
         // El post publicado expone su portada, thumbnails y tags en la API pública y en el blog/home
         $this->getJson(route('api.v1.posts.show', 'guia-antenas-lora'))
@@ -382,12 +395,35 @@ MD;
                 ->patchJson("/api/v1/content/media/{$privateSuperId}", ['alt' => 'Secuestrado'])
                 ->assertForbidden();
 
-            // Subir imagen propia, actualizar alt/title y reemplazar in-place manteniendo id
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->getJson("/api/v1/content/media/{$privateSuperId}")
+                ->assertForbidden();
+
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->deleteJson("/api/v1/content/media/{$privateSuperId}")
+                ->assertForbidden();
+
+            // Subir imagen propia, consultar, deduplicar por SHA-256, actualizar alt/title y reemplazar in-place
+            $reusableJpeg = $this->makeUploadedJpeg('propia.jpg', 800, 600);
             $ownResp = $this->withHeader('Authorization', "Bearer {$adminToken}")
-                ->post('/api/v1/content/media', ['file' => $this->makeUploadedJpeg('propia.jpg', 800, 600)], ['Accept' => 'application/json'])
+                ->post('/api/v1/content/media', ['file' => $reusableJpeg], ['Accept' => 'application/json'])
                 ->assertCreated();
             $ownId = (int) $ownResp->json('data.id');
             $ownUrl = (string) $ownResp->json('data.url');
+
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->getJson("/api/v1/content/media/{$ownId}")
+                ->assertOk()
+                ->assertJsonPath('data.id', $ownId);
+
+            // Con deduplicate=true reutiliza el mismo File devolviendo HTTP 200 y el mismo ID
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->post('/api/v1/content/media', [
+                    'file' => $this->makeUploadedJpeg('propia-duplicada.jpg', 800, 600),
+                    'deduplicate' => true,
+                ], ['Accept' => 'application/json'])
+                ->assertOk()
+                ->assertJsonPath('data.id', $ownId);
 
             $this->withHeader('Authorization', "Bearer {$adminToken}")
                 ->patchJson("/api/v1/content/media/{$ownId}", [
@@ -430,6 +466,12 @@ MD;
                 ->assertJsonPath('data.url', $ownUrl)
                 ->assertJsonPath('data.width', 1400)
                 ->assertJsonPath('data.height', 700);
+
+            // Borrado del archivo multimedia propio vía API (204)
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->deleteJson("/api/v1/content/media/{$ownId}")
+                ->assertNoContent();
+            $this->assertDatabaseMissing('files', ['id' => $ownId]);
         } finally {
             @unlink($pdfPath);
         }

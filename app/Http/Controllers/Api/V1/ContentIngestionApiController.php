@@ -10,10 +10,13 @@ use App\Http\Requests\Api\V1\Content\StoreContentEntryRequest;
 use App\Http\Requests\Api\V1\Content\UpdateContentEntryRequest;
 use App\Models\User;
 use App\Services\ContentIngestion\ContentIngestionRegistry;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 /**
  * Controlador API v1 unificado para descubrir colecciones e ingerir, consultar,
@@ -37,6 +40,57 @@ class ContentIngestionApiController extends BaseApiController
     public function collections(): JsonResponse
     {
         return $this->respondOk($this->registry->describeCollections());
+    }
+
+    /**
+     * Lista de forma paginada las entradas de la colección indicada (incluyendo borradores e inactivas)
+     * para sincronización incremental desde clientes externos.
+     *
+     * @urlParam collection string required Colección destino (p. ej. blog, posts, pages). Example: blog
+     *
+     * @queryParam per_page int Elementos por página (1 a 100, por defecto 25). Example: 25
+     * @queryParam status string Filtrar por estado (`draft` o `published`). Example: draft
+     * @queryParam locale string Idioma para `title` y filtro de búsqueda (`es` o `en`). Example: es
+     * @queryParam updated_since string Fecha ISO 8601 mínima de `updated_at` para sincronización incremental. Example: 2026-11-01T00:00:00Z
+     * @queryParam q string Búsqueda parcial por slug o título en el idioma activo. Example: lora
+     *
+     * @response 200 scenario="Listado paginado para sincronización" {"success":true,"message":"","data":[{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es","en"],"title":"Guía de ejemplo","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"}],"meta":{"current_page":1,"per_page":25,"total":1,"last_page":1}}
+     * @response 404 scenario="Colección no encontrada" {"success":false,"message":"La colección solicitada no está registrada en esta instancia.","data":null,"meta":null}
+     */
+    public function index(Request $request, string $collection): JsonResponse
+    {
+        $handler = $this->resolveCollection($collection);
+        if ($handler === null) {
+            return $this->respondError(__('messages.api_content_collection_not_found'), 404);
+        }
+
+        $availableLocales = (array) config('locales.available', ['es', 'en']);
+        $validated = $request->validate([
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', 'string', 'in:draft,published'],
+            'locale' => ['nullable', 'string', Rule::in($availableLocales)],
+            'updated_since' => ['nullable', 'date'],
+            'q' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $updatedSince = isset($validated['updated_since'])
+            ? Carbon::parse((string) $validated['updated_since'])
+            : null;
+
+        $paginator = $handler->paginate([
+            'status' => isset($validated['status']) ? (string) $validated['status'] : null,
+            'locale' => isset($validated['locale']) ? (string) $validated['locale'] : null,
+            'updated_since' => $updatedSince,
+            'q' => isset($validated['q']) ? (string) $validated['q'] : null,
+            'per_page' => isset($validated['per_page']) ? (int) $validated['per_page'] : 25,
+        ]);
+
+        $items = array_map(
+            static fn (Model $record): array => $handler->toSummaryArray($record, $request),
+            $paginator->items(),
+        );
+
+        return $this->respondPaginated($paginator, $items);
     }
 
     /**

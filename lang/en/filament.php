@@ -250,4 +250,16 @@ return [
     'command_last_updated' => 'Last generated: :date',
     'command_not_generated' => 'Not generated yet',
     'clear_cache_card_desc' => 'Clears application, config, route and compiled view caches without rotating APP_KEY.',
+
+    // Media Library (`FileResource`)
+    'file' => 'File',
+    'files' => 'Files',
+    'original_name' => 'Original name',
+    'module' => 'Module',
+    'mime_type' => 'MIME type',
+    'file_size' => 'Size',
+    'is_private' => 'Private',
+    'alt' => 'Alt text',
+    'file_preview' => 'Preview',
+    'file_dimensions' => 'Dimensions',
 ];

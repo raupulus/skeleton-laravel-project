@@ -52,4 +52,29 @@ class ResetPasswordRequest extends FormRequest
             'password.confirmed' => __('messages.validation_password_confirmed'),
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'token' => [
+                'description' => 'Token de recuperación enviado al correo electrónico del usuario.',
+                'example' => 'reset-token-ejemplo-64chars',
+            ],
+            'email' => [
+                'description' => 'Correo electrónico de la cuenta a restablecer.',
+                'example' => 'usuario@example.com',
+            ],
+            'password' => [
+                'description' => 'Nueva contraseña segura.',
+                'example' => 'NewStr0ng!Pass2026',
+            ],
+            'password_confirmation' => [
+                'description' => 'Confirmación exacta de la nueva contraseña.',
+                'example' => 'NewStr0ng!Pass2026',
+            ],
+        ];
+    }
 }

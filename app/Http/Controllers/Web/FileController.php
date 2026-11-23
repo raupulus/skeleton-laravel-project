@@ -23,7 +23,7 @@ class FileController extends Controller
     /**
      * Sirve el archivo en línea (o como descarga si no es seguro mostrarlo en navegador).
      */
-    public function get(string $module, int $id, ?string $slug = null): BinaryFileResponse
+    public function get(Request $request, string $module, int $id, ?string $slug = null): Response
     {
         $file = $this->findInModule($module, $id);
 
@@ -35,7 +35,7 @@ class FileController extends Controller
             return $this->genericResponse('not_authorized', 403);
         }
 
-        return $this->serveFile($file);
+        return $this->serveFile($request, $file);
     }
 
     /**
@@ -76,12 +76,13 @@ class FileController extends Controller
      * Redimensiona bajo demanda una imagen a uno de los anchos cerrados permitidos y la cachea en disco.
      */
     public function resizeAndGet(
+        Request $request,
         string $module,
         int $id,
         int $width,
         ?string $slug = null,
         ?FileStorageService $storageService = null,
-    ): BinaryFileResponse {
+    ): Response {
         $file = $this->findInModule($module, $id);
 
         if ($file === null) {
@@ -113,10 +114,17 @@ class FileController extends Controller
             return $this->genericResponse('not_found', 404);
         }
 
-        return response()->file(
-            $absolutePath,
-            array_merge(File::cacheHeaders($file->is_private), ['Content-Type' => $resolved['mime']])
-        );
+        $etag = $this->computeEtag($absolutePath);
+        $headers = array_merge(File::cacheHeaders($file->is_private), [
+            'Content-Type' => $resolved['mime'],
+            'ETag' => $etag,
+        ]);
+
+        if ($this->matchesIfNoneMatch($request, $etag)) {
+            return response('', 304, $headers);
+        }
+
+        return response()->file($absolutePath, $headers);
     }
 
     /**
@@ -171,9 +179,9 @@ class FileController extends Controller
     }
 
     /**
-     * Sirve el archivo real o devuelve la imagen genérica 404 si falta en disco.
+     * Sirve el archivo real con soporte `ETag` / `304 Not Modified`, o devuelve 404 si falta en disco.
      */
-    private function serveFile(File $file): BinaryFileResponse
+    private function serveFile(Request $request, File $file): Response
     {
         $relPath = $file->relativePath();
         $disk = Storage::disk($file->disk);
@@ -187,16 +195,43 @@ class FileController extends Controller
             return $this->genericResponse('not_found', 404);
         }
 
-        $headers = File::cacheHeaders($file->is_private);
+        $etag = $this->computeEtag($absolutePath, $file->sha256);
+        $headers = array_merge(File::cacheHeaders($file->is_private), ['ETag' => $etag]);
 
         if (! in_array($file->mime_type, File::INLINE_MIMES, true)) {
             return response()->download($absolutePath, $file->original_name ?: $file->name, $headers);
+        }
+
+        if ($this->matchesIfNoneMatch($request, $etag)) {
+            return response('', 304, $headers);
         }
 
         return response()->file(
             $absolutePath,
             array_merge($headers, ['Content-Type' => $file->mime_type])
         );
+    }
+
+    /**
+     * Calcula una etiqueta ETag determinista basada en SHA-256 o huella de disco.
+     */
+    private function computeEtag(string $absolutePath, ?string $sha256 = null): string
+    {
+        if (is_string($sha256) && $sha256 !== '') {
+            return '"'.$sha256.'"';
+        }
+
+        return '"'.sha1($absolutePath.'|'.((int) @filemtime($absolutePath)).'|'.((int) @filesize($absolutePath))).'"';
+    }
+
+    /**
+     * Comprueba si la cabecera `If-None-Match` coincide con el ETag actual.
+     */
+    private function matchesIfNoneMatch(Request $request, string $etag): bool
+    {
+        $clientEtags = $request->getETags();
+
+        return in_array($etag, $clientEtags, true) || in_array('*', $clientEtags, true);
     }
 
     /**

@@ -127,12 +127,22 @@
                                 <a href="#ingesta-de-contenidos-POSTapi-v1-content-media">Sube una imagen o documento seguro, lo optimiza a WebP sin metadatos EXIF/GPS,
 genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para enlazar.</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-GETapi-v1-content-media--file_id-">
+                                <a href="#ingesta-de-contenidos-GETapi-v1-content-media--file_id-">Consulta los metadatos, dimensiones y miniaturas de un archivo multimedia autorizado.</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-PATCHapi-v1-content-media--file_id-">
                                 <a href="#ingesta-de-contenidos-PATCHapi-v1-content-media--file_id-">Actualiza los textos accesibles (`alt` y `title`) de un archivo sin modificar el binario en disco.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-POSTapi-v1-content-media--file_id--replace">
                                 <a href="#ingesta-de-contenidos-POSTapi-v1-content-media--file_id--replace">Sustituye los píxeles de una imagen existente manteniendo exactamente su mismo `file_id`
 y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya publicado.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-DELETEapi-v1-content-media--file_id-">
+                                <a href="#ingesta-de-contenidos-DELETEapi-v1-content-media--file_id-">Elimina un registro multimedia autorizado junto con sus miniaturas y ficheros físicos en disco.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-GETapi-v1-content--collection-">
+                                <a href="#ingesta-de-contenidos-GETapi-v1-content--collection-">Lista de forma paginada las entradas de la colección indicada (incluyendo borradores e inactivas)
+para sincronización incremental desde clientes externos.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-GETapi-v1-content--collection---slug-">
                                 <a href="#ingesta-de-contenidos-GETapi-v1-content--collection---slug-">Consulta una entrada por colección y slug (incluyendo borradores e inactivas)
@@ -246,9 +256,9 @@ Puedes alternar entre los ejemplos disponibles con las pestañas superiores.&lt;
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"name\": \"b\",
-    \"email\": \"zbailey@example.net\",
-    \"password\": \"-0pBNvYgxw\"
+    \"name\": \"Laura García\",
+    \"email\": \"laura@example.com\",
+    \"password\": \"Str0ng!Pass2026\"
 }"
 </code></pre></div>
 
@@ -264,9 +274,9 @@ const headers = {
 };
 
 let body = {
-    "name": "b",
-    "email": "zbailey@example.net",
-    "password": "-0pBNvYgxw"
+    "name": "Laura García",
+    "email": "laura@example.com",
+    "password": "Str0ng!Pass2026"
 };
 
 fetch(url, {
@@ -396,10 +406,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="name"                data-endpoint="POSTapi-v1-auth-register"
-               value="b"
+               value="Laura García"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+<p>Nombre completo o visible del usuario (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Laura García</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -408,10 +418,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-auth-register"
-               value="zbailey@example.net"
+               value="laura@example.com"
                data-component="body">
     <br>
-<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>zbailey@example.net</code></p>
+<p>Correo electrónico único normalizado en minúsculas. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>laura@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -420,10 +430,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-auth-register"
-               value="-0pBNvYgxw"
+               value="Str0ng!Pass2026"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 128 caracteres. Example: <code>-0pBNvYgxw</code></p>
+<p>Contraseña segura (mín. 8 caracteres, máx. 128). El campo value no debe tener más de 128 caracteres. Example: <code>Str0ng!Pass2026</code></p>
         </div>
         </form>
 
@@ -444,8 +454,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"email\": \"gbailey@example.net\",
-    \"password\": \"+-0pBNvYgxwmi\\/#iw\"
+    \"email\": \"usuario@example.com\",
+    \"password\": \"Secret!Pass2026\"
 }"
 </code></pre></div>
 
@@ -461,8 +471,8 @@ const headers = {
 };
 
 let body = {
-    "email": "gbailey@example.net",
-    "password": "+-0pBNvYgxwmi\/#iw"
+    "email": "usuario@example.com",
+    "password": "Secret!Pass2026"
 };
 
 fetch(url, {
@@ -592,10 +602,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-auth-login"
-               value="gbailey@example.net"
+               value="usuario@example.com"
                data-component="body">
     <br>
-<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>gbailey@example.net</code></p>
+<p>Correo electrónico de la cuenta registrada. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>usuario@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -604,10 +614,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-auth-login"
-               value="+-0pBNvYgxwmi/#iw"
+               value="Secret!Pass2026"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 128 caracteres. Example: <code>+-0pBNvYgxwmi/#iw</code></p>
+<p>Contraseña actual de acceso. El campo value no debe tener más de 128 caracteres. Example: <code>Secret!Pass2026</code></p>
         </div>
         </form>
 
@@ -628,7 +638,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"email\": \"gbailey@example.net\"
+    \"email\": \"usuario@example.com\"
 }"
 </code></pre></div>
 
@@ -644,7 +654,7 @@ const headers = {
 };
 
 let body = {
-    "email": "gbailey@example.net"
+    "email": "usuario@example.com"
 };
 
 fetch(url, {
@@ -748,10 +758,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-auth-forgot-password"
-               value="gbailey@example.net"
+               value="usuario@example.com"
                data-component="body">
     <br>
-<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>gbailey@example.net</code></p>
+<p>Correo electrónico para recibir el enlace de restablecimiento. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>usuario@example.com</code></p>
         </div>
         </form>
 
@@ -772,9 +782,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"token\": \"architecto\",
-    \"email\": \"zbailey@example.net\",
-    \"password\": \"-0pBNvYgxw\"
+    \"token\": \"reset-token-ejemplo-64chars\",
+    \"email\": \"usuario@example.com\",
+    \"password\": \"NewStr0ng!Pass2026\"
 }"
 </code></pre></div>
 
@@ -790,9 +800,9 @@ const headers = {
 };
 
 let body = {
-    "token": "architecto",
-    "email": "zbailey@example.net",
-    "password": "-0pBNvYgxw"
+    "token": "reset-token-ejemplo-64chars",
+    "email": "usuario@example.com",
+    "password": "NewStr0ng!Pass2026"
 };
 
 fetch(url, {
@@ -911,10 +921,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="token"                data-endpoint="POSTapi-v1-auth-reset-password"
-               value="architecto"
+               value="reset-token-ejemplo-64chars"
                data-component="body">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Token de recuperación enviado al correo electrónico del usuario. Example: <code>reset-token-ejemplo-64chars</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -923,10 +933,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-auth-reset-password"
-               value="zbailey@example.net"
+               value="usuario@example.com"
                data-component="body">
     <br>
-<p>El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>zbailey@example.net</code></p>
+<p>Correo electrónico de la cuenta a restablecer. El campo value debe ser una dirección de correo electrónico válida. El campo value no debe tener más de 255 caracteres. Example: <code>usuario@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -935,10 +945,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-auth-reset-password"
-               value="-0pBNvYgxw"
+               value="NewStr0ng!Pass2026"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 128 caracteres. Example: <code>-0pBNvYgxw</code></p>
+<p>Nueva contraseña segura. El campo value no debe tener más de 128 caracteres. Example: <code>NewStr0ng!Pass2026</code></p>
         </div>
         </form>
 
@@ -2070,7 +2080,8 @@ genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para e
     --form "alt=Portada del artículo"\
     --form "title=Portada principal"\
     --form "is_private="\
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php3d3l8q84s21e7lQst4p" </code></pre></div>
+    --form "deduplicate="\
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php1th3r071ejjb5UE1kJP" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2089,6 +2100,7 @@ body.append('module', 'content');
 body.append('alt', 'Portada del artículo');
 body.append('title', 'Portada principal');
 body.append('is_private', '');
+body.append('deduplicate', '');
 body.append('file', document.querySelector('input[name="file"]').files[0]);
 
 fetch(url, {
@@ -2100,6 +2112,42 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-v1-content-media">
+            <blockquote>
+            <p>Example response (200, Archivo duplicado reutilizado por SHA-256 (deduplicate=true)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Archivo multimedia reutilizado por coincidencia SHA-256.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 42,
+        &quot;module&quot;: &quot;content&quot;,
+        &quot;name&quot;: &quot;01jdemoulidwebp.webp&quot;,
+        &quot;original_name&quot;: &quot;portada.png&quot;,
+        &quot;mime_type&quot;: &quot;image/webp&quot;,
+        &quot;is_image&quot;: true,
+        &quot;extension&quot;: &quot;webp&quot;,
+        &quot;size&quot;: 48210,
+        &quot;width&quot;: 1280,
+        &quot;height&quot;: 720,
+        &quot;alt&quot;: &quot;Portada del art&iacute;culo&quot;,
+        &quot;title&quot;: &quot;Portada principal&quot;,
+        &quot;is_private&quot;: false,
+        &quot;url&quot;: &quot;http://localhost/file/get/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;download_url&quot;: &quot;http://localhost/file/download/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;thumbnails&quot;: {
+            &quot;micro&quot;: &quot;http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp&quot;,
+            &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
+            &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
+            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
             <blockquote>
             <p>Example response (201, Archivo multimedia procesado):</p>
         </blockquote>
@@ -2243,7 +2291,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php3d3l8q84s21e7lQst4p</code></p>
+<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php1th3r071ejjb5UE1kJP</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>module</code></b>&nbsp;&nbsp;
@@ -2303,7 +2351,228 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Indica si el archivo debe restringirse a propietarios/admins. Example: <code>false</code></p>
         </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>deduplicate</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-content-media" style="display: none">
+            <input type="radio" name="deduplicate"
+                   value="true"
+                   data-endpoint="POSTapi-v1-content-media"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-content-media" style="display: none">
+            <input type="radio" name="deduplicate"
+                   value="false"
+                   data-endpoint="POSTapi-v1-content-media"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Si es <code>true</code>, busca un <code>File</code> ya existente en el mismo <code>module</code> y privacidad con idéntico SHA-256 antes de almacenar uno nuevo (devuelve HTTP <code>200</code>). Por defecto <code>false</code>. Example: <code>false</code></p>
+        </div>
         </form>
+
+                    <h2 id="ingesta-de-contenidos-GETapi-v1-content-media--file_id-">Consulta los metadatos, dimensiones y miniaturas de un archivo multimedia autorizado.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-content-media--file_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/content/media/16" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/media/16"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-content-media--file_id-">
+            <blockquote>
+            <p>Example response (200, Detalle del archivo):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 42,
+        &quot;module&quot;: &quot;content&quot;,
+        &quot;name&quot;: &quot;01jdemoulidwebp.webp&quot;,
+        &quot;original_name&quot;: &quot;portada.png&quot;,
+        &quot;mime_type&quot;: &quot;image/webp&quot;,
+        &quot;is_image&quot;: true,
+        &quot;extension&quot;: &quot;webp&quot;,
+        &quot;size&quot;: 48210,
+        &quot;width&quot;: 1280,
+        &quot;height&quot;: 720,
+        &quot;alt&quot;: &quot;Portada del art&iacute;culo&quot;,
+        &quot;title&quot;: &quot;Portada principal&quot;,
+        &quot;is_private&quot;: false,
+        &quot;url&quot;: &quot;http://localhost/file/get/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;download_url&quot;: &quot;http://localhost/file/download/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;thumbnails&quot;: {
+            &quot;micro&quot;: &quot;http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp&quot;,
+            &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
+            &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
+            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Archivo privado sin permisos):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;No tienes permisos para realizar esta acci&oacute;n.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-content-media--file_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-content-media--file_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-content-media--file_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-content-media--file_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-content-media--file_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-content-media--file_id-" data-method="GET"
+      data-path="api/v1/content/media/{file_id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-content-media--file_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-content-media--file_id-"
+                    onclick="tryItOut('GETapi-v1-content-media--file_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-content-media--file_id-"
+                    onclick="cancelTryOut('GETapi-v1-content-media--file_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-content-media--file_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/content/media/{file_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-content-media--file_id-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-content-media--file_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-content-media--file_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file_id"                data-endpoint="GETapi-v1-content-media--file_id-"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the file. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file"                data-endpoint="GETapi-v1-content-media--file_id-"
+               value="42"
+               data-component="url">
+    <br>
+<p>Identificador del archivo en <code>files</code>. Example: <code>42</code></p>
+            </div>
+                    </form>
 
                     <h2 id="ingesta-de-contenidos-PATCHapi-v1-content-media--file_id-">Actualiza los textos accesibles (`alt` y `title`) de un archivo sin modificar el binario en disco.</h2>
 
@@ -2558,7 +2827,7 @@ y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya pub
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php90d7gpj2g2t2a0wCMAj" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php55b8nkeddlet8G4nB0N" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2764,7 +3033,515 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php90d7gpj2g2t2a0wCMAj</code></p>
+<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php55b8nkeddlet8G4nB0N</code></p>
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-DELETEapi-v1-content-media--file_id-">Elimina un registro multimedia autorizado junto con sus miniaturas y ficheros físicos en disco.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-content-media--file_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://localhost:8000/api/v1/content/media/16" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/media/16"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-content-media--file_id-">
+            <blockquote>
+            <p>Example response (204, Archivo eliminado):</p>
+        </blockquote>
+                <pre>
+<code>Empty response</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Sin permisos sobre el archivo):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;No tienes permisos para realizar esta acci&oacute;n.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-content-media--file_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-content-media--file_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-content-media--file_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-content-media--file_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-content-media--file_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-content-media--file_id-" data-method="DELETE"
+      data-path="api/v1/content/media/{file_id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-content-media--file_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-content-media--file_id-"
+                    onclick="tryItOut('DELETEapi-v1-content-media--file_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-content-media--file_id-"
+                    onclick="cancelTryOut('DELETEapi-v1-content-media--file_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-content-media--file_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/content/media/{file_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEapi-v1-content-media--file_id-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-content-media--file_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-content-media--file_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file_id"                data-endpoint="DELETEapi-v1-content-media--file_id-"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the file. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file"                data-endpoint="DELETEapi-v1-content-media--file_id-"
+               value="42"
+               data-component="url">
+    <br>
+<p>Identificador del archivo a eliminar. Example: <code>42</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="ingesta-de-contenidos-GETapi-v1-content--collection-">Lista de forma paginada las entradas de la colección indicada (incluyendo borradores e inactivas)
+para sincronización incremental desde clientes externos.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-content--collection-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:8000/api/v1/content/blog?per_page=25&amp;status=draft&amp;locale=es&amp;updated_since=2026-11-01T00%3A00%3A00Z&amp;q=lora" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"per_page\": 1,
+    \"status\": \"draft\",
+    \"locale\": \"sr_BA\",
+    \"updated_since\": \"2026-11-23T12:32:08\",
+    \"q\": \"n\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/blog"
+);
+
+const params = {
+    "per_page": "25",
+    "status": "draft",
+    "locale": "es",
+    "updated_since": "2026-11-01T00:00:00Z",
+    "q": "lora",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "per_page": 1,
+    "status": "draft",
+    "locale": "sr_BA",
+    "updated_since": "2026-11-23T12:32:08",
+    "q": "n"
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-content--collection-">
+            <blockquote>
+            <p>Example response (200, Listado paginado para sincronización):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: [
+        {
+            &quot;collection&quot;: &quot;blog&quot;,
+            &quot;id&quot;: 1,
+            &quot;slug&quot;: &quot;guia-ejemplo-markdown&quot;,
+            &quot;type&quot;: &quot;guide-novice&quot;,
+            &quot;locale&quot;: &quot;es&quot;,
+            &quot;available_locales&quot;: [
+                &quot;es&quot;,
+                &quot;en&quot;
+            ],
+            &quot;title&quot;: &quot;Gu&iacute;a de ejemplo&quot;,
+            &quot;status&quot;: &quot;draft&quot;,
+            &quot;is_active&quot;: true,
+            &quot;featured&quot;: false,
+            &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+            &quot;published_at&quot;: null,
+            &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;,
+            &quot;updated_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 25,
+        &quot;total&quot;: 1,
+        &quot;last_page&quot;: 1
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Colección no encontrada):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;La colecci&oacute;n solicitada no est&aacute; registrada en esta instancia.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-content--collection-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-content--collection-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-content--collection-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-content--collection-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-content--collection-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-content--collection-" data-method="GET"
+      data-path="api/v1/content/{collection}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-content--collection-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-content--collection-"
+                    onclick="tryItOut('GETapi-v1-content--collection-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-content--collection-"
+                    onclick="cancelTryOut('GETapi-v1-content--collection-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-content--collection-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/content/{collection}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-content--collection-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-content--collection-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-content--collection-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>collection</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="collection"                data-endpoint="GETapi-v1-content--collection-"
+               value="blog"
+               data-component="url">
+    <br>
+<p>Colección destino (p. ej. blog, posts, pages). Example: <code>blog</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-content--collection-"
+               value="25"
+               data-component="query">
+    <br>
+<p>Elementos por página (1 a 100, por defecto 25). Example: <code>25</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-content--collection-"
+               value="draft"
+               data-component="query">
+    <br>
+<p>Filtrar por estado (<code>draft</code> o <code>published</code>). Example: <code>draft</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-v1-content--collection-"
+               value="es"
+               data-component="query">
+    <br>
+<p>Idioma para <code>title</code> y filtro de búsqueda (<code>es</code> o <code>en</code>). Example: <code>es</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>updated_since</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="updated_since"                data-endpoint="GETapi-v1-content--collection-"
+               value="2026-11-01T00:00:00Z"
+               data-component="query">
+    <br>
+<p>Fecha ISO 8601 mínima de <code>updated_at</code> para sincronización incremental. Example: <code>2026-11-01T00:00:00Z</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>q</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="q"                data-endpoint="GETapi-v1-content--collection-"
+               value="lora"
+               data-component="query">
+    <br>
+<p>Búsqueda parcial por slug o título en el idioma activo. Example: <code>lora</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-content--collection-"
+               value="1"
+               data-component="body">
+    <br>
+<p>El campo value debe ser al menos 1. El campo value no debe ser mayor que 100. Example: <code>1</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-v1-content--collection-"
+               value="draft"
+               data-component="body">
+    <br>
+<p>Example: <code>draft</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>draft</code></li> <li><code>published</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-v1-content--collection-"
+               value="sr_BA"
+               data-component="body">
+    <br>
+<p>Example: <code>sr_BA</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>updated_since</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="updated_since"                data-endpoint="GETapi-v1-content--collection-"
+               value="2026-11-23T12:32:08"
+               data-component="body">
+    <br>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T12:32:08</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>q</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="q"                data-endpoint="GETapi-v1-content--collection-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 120 caracteres. Example: <code>n</code></p>
         </div>
         </form>
 
@@ -6113,9 +6890,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"name\": \"b\",
+    \"name\": \"Cliente Móvil\",
     \"abilities\": [
-        \"profile:read\"
+        \"content:read\"
     ]
 }"
 </code></pre></div>
@@ -6133,9 +6910,9 @@ const headers = {
 };
 
 let body = {
-    "name": "b",
+    "name": "Cliente Móvil",
     "abilities": [
-        "profile:read"
+        "content:read"
     ]
 };
 
@@ -6274,10 +7051,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="name"                data-endpoint="POSTapi-v1-user-tokens"
-               value="b"
+               value="Cliente Móvil"
                data-component="body">
     <br>
-<p>El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+<p>Nombre descriptivo identificativo del token personal (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres. Example: <code>Cliente Móvil</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>abilities</code></b>&nbsp;&nbsp;
@@ -6291,7 +7068,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                name="abilities[1]"                data-endpoint="POSTapi-v1-user-tokens"
                data-component="body">
     <br>
-
+<p>Alcance individual perteneciente a <code>TokenAbility::allowedPersonalValuesFor()</code>.</p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>content:read</code></li> <li><code>profile:read</code></li></ul>
         </div>

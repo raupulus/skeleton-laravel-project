@@ -250,4 +250,16 @@ return [
     'command_last_updated' => 'Última generación: :date',
     'command_not_generated' => 'Aún no generado',
     'clear_cache_card_desc' => 'Limpia la caché de aplicación, configuración, rutas y vistas compiladas sin rotar APP_KEY.',
+
+    // Biblioteca de archivos (`FileResource`)
+    'file' => 'Archivo',
+    'files' => 'Archivos',
+    'original_name' => 'Nombre original',
+    'module' => 'Módulo',
+    'mime_type' => 'Tipo MIME',
+    'file_size' => 'Tamaño',
+    'is_private' => 'Privado',
+    'alt' => 'Texto alternativo (alt)',
+    'file_preview' => 'Vista previa',
+    'file_dimensions' => 'Dimensiones',
 ];

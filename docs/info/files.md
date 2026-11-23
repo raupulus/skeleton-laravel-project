@@ -23,6 +23,8 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 | **Factories** | `database/factories/FileFactory.php`, `database/factories/FileThumbnailFactory.php` | Factorías para tests con estado `private()` |
 | **Policy** | `app/Policies/FilePolicy.php` | Control de lectura de privados, edición y borrado respetando la frontera `Admin` vs `SuperAdmin` |
 | **Controladores Web** | `app/Http/Controllers/Web/FileController.php`, `app/Http/Controllers/Web/FileThumbnailController.php` | Servicio controlado, descarga con nombre original, resize cerrado y borrado |
+| **Comandos** | `app/Console/Commands/PruneOrphanFilesCommand.php` | Comando `files:prune-orphans` (programado diario `04:15`) para podar huérfanos sin fila en `fileables` |
+| **Filament** | `app/Filament/Admin/Resources/FileResource.php` | Biblioteca administrativa de archivos (`/admin/files`) para editar `alt`/`title` y eliminar respetando `FilePolicy` |
 | **Imágenes genéricas** | `public/images/default/errors/*.webp` | Marcadores de respaldo (`not_found`, `not_authorized`, `not_image`, `error`) |
 | **Tests** | `tests/Unit/Services/FileStorageServiceTest.php`, `tests/Feature/Web/FileServingTest.php` | Cobertura de almacenamiento WebP, MIME, privacidad, resize y borrado |
 
@@ -61,22 +63,24 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 | `DELETE` | `/file/{id}` | `file.destroy` | `auth`, `throttle:30,1` | Elimina registro, miniaturas y archivos físicos en disco |
 
 ### Rutas API (`routes/api.php`)
-- `POST /api/v1/content/media` (`api.v1.content.media.store`): subida autenticada con `content:write` y `admin.active`.
-- `PATCH /api/v1/content/media/{file}` (`api.v1.content.media.update`): actualización de `alt` y `title` sin tocar disco.
+- `POST /api/v1/content/media` (`api.v1.content.media.store`): subida autenticada con `content:write` y `admin.active` (admite `deduplicate=true` por SHA-256).
+- `GET /api/v1/content/media/{file}` (`api.v1.content.media.show`): consulta de metadatos y miniaturas.
+- `PATCH /api/v1/content/media/{file}` (`api.v1.content.media.update`): actualización de `alt` y `title` sin tocar disco (acepta `null` para limpiar).
 - `POST /api/v1/content/media/{file}/replace` (`api.v1.content.media.replace`): reemplazo in-place manteniendo el mismo `file_id` y URLs (ver [content-ingestion-api.md](content-ingestion-api.md)).
+- `DELETE /api/v1/content/media/{file}` (`api.v1.content.media.destroy`): borrado autorizado (`204 No Content`).
 
 ---
 
 ## 6. Configuración en Filament (`/admin`)
 
-`PostResource` y `PageResource` utilizan `ImageCropField::makeFileRecord16x9('cover_file_id')` junto al trait `SyncsCoverFileUpload` (`CreatePost`, `EditPost`, `CreatePage`, `EditPage`), almacenando las portadas directamente en `files` (`role = 'cover'`) con precarga visual de registros existentes (`asFileRecord`), mientras `Category`, `Slide`, `Section` y `User` conservan `ImageCropField::make16x9()`/`make8x12()`/`make4x3()`.
+`FileResource` (`/admin/files`, grupo Media) permite inspeccionar archivos, editar `alt`/`title` y eliminar registros bajo `FilePolicy`. Por su parte, `PostResource` y `PageResource` utilizan `ImageCropField::makeFileRecord16x9('cover_file_id')` junto al trait `SyncsCoverFileUpload` (`CreatePost`, `EditPost`, `CreatePage`, `EditPage`), almacenando las portadas directamente en `files` (`role = 'cover'`) con precarga visual de registros existentes (`asFileRecord`), mientras `Category`, `Slide`, `Section` y `User` conservan `ImageCropField::make16x9()`/`make8x12()`/`make4x3()`.
 
 ---
 
 ## 7. Contenido Gestionable
 
-- **Imágenes públicas**: Servidas con `Cache-Control: public, max-age=300, must-revalidate`.
-- **Imágenes privadas (`is_private = true`)**: Almacenadas en disco `local` (`storage/app/private`) y servidas con `Cache-Control: private, max-age=300, must-revalidate` únicamente al propietario (`user_id`) o administradores activos (`admin`/`superadmin`).
+- **Imágenes públicas**: Servidas con `Cache-Control: public, max-age=300, must-revalidate` y cabecera `ETag` con soporte `If-None-Match` (`304 Not Modified`).
+- **Imágenes privadas (`is_private = true`)**: Almacenadas en disco `local` (`storage/app/private`) y servidas con `Cache-Control: private, max-age=300, must-revalidate` y `ETag` únicamente al propietario (`user_id`) o administradores activos (`admin`/`superadmin`).
 
 ---
 

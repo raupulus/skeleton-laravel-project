@@ -164,6 +164,7 @@ Consulte la especificación detallada en [commands.md](docs/info/commands.md).
 | `php artisan sitemap:generate` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para todas las rutas públicas |
 | `php artisan llms:generate {--path=}` | Generación atómica de `public/llms.txt` siguiendo la especificación oficial de `llmstxt.org` |
 | `php artisan api:token:create` | Emisión segura desde CLI de tokens Sanctum personales (incl. `content:write` para administradores activos) |
+| `php artisan files:prune-orphans {--hours=24} {--dry-run}` | Poda archivos sin vínculos en `fileables` tras superar la ventana de gracia |
 
 ---
 
@@ -256,14 +257,14 @@ skeleton-laravel-project/
 ├── app/
 │   ├── Actions/                  # CreateUserTokenAction, ResolveLogFileAction
 │   ├── Casts/                    # SafeRoleCast (fallback seguro a Role::User)
-│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt, CreateApiTokenCommand
+│   ├── Console/Commands/         # ProjectInstall, ProjectClear, ProjectDummy, GenerateSitemap, GenerateLlmsTxt, CreateApiTokenCommand, PruneOrphanFilesCommand
 │   ├── Contracts/                # ContentCollectionHandler
 │   ├── DTOs/                     # ContentEntryData
 │   ├── Enums/                    # Role, ContentStatus, EmailStatus, SettingType, TokenAbility
 │   ├── Filament/
 │   │   ├── Admin/                # Panel Admin (/admin): Resources, Pages, Widgets
 │   │   │   ├── Pages/            # SystemCommands (/admin/commands), ViewLogs (/admin/view-logs), ApiTokens (/admin/api-tokens)
-│   │   │   ├── Resources/        # User, Post, Page, Category, Tag, Slide, Section, Setting, SentEmail
+│   │   │   ├── Resources/        # User, Post, Page, Category, Tag, Slide, File, Section, Setting, SentEmail
 │   │   │   └── Widgets/          # StatsOverviewWidget, PostsChartWidget, LatestEmailsWidget, LogDownloadWidget
 │   │   ├── Auth/                 # Login personalizado Filament (con normalización de email y reCAPTCHA)
 │   │   ├── Components/           # ImageCropField, ContentFormComponents
@@ -360,6 +361,7 @@ skeleton-laravel-project/
   - `/admin/tags`: Gestión de etiquetas transversales.
   - `/admin/api-tokens`: Emisión y revocación de tokens API para administradores.
   - `/admin/slides`: Gestión de carruseles de imágenes por zona.
+  - `/admin/files`: Biblioteca administrativa de archivos gestionados (`alt`/`title`, borrado bajo `FilePolicy`).
   - `/admin/sections`: Gestión de bloques dinámicos de contenido.
   - `/admin/settings`: Ajustes clave-valor globales de la plataforma.
   - `/admin/sent-emails`: Auditoría de emails enviados y errores.
@@ -395,9 +397,12 @@ skeleton-laravel-project/
   - `DELETE /api/v1/user/tokens/{tokenId}` (`api.v1.tokens.destroy`, `ability:session`, `throttle:20,1`): Eliminación de token (`204 No Content`).
 - **Ingesta de Contenidos (`auth:sanctum`, `ability:content:write`, `admin.active`)**:
   - `GET    /api/v1/content/collections` (`api.v1.content.collections`): Descubrimiento de colecciones registradas.
-  - `POST   /api/v1/content/media` (`api.v1.content.media.store`, `throttle:30,1`): Subida y optimización WebP en `files`.
-  - `PATCH  /api/v1/content/media/{file}` (`api.v1.content.media.update`, `throttle:30,1`): Edición de `alt`/`title` sin reescribir el archivo físico.
+  - `POST   /api/v1/content/media` (`api.v1.content.media.store`, `throttle:30,1`): Subida y optimización WebP en `files` (admite `deduplicate=true` por SHA-256).
+  - `GET    /api/v1/content/media/{file}` (`api.v1.content.media.show`): Consulta de metadatos y miniaturas de un `File`.
+  - `PATCH  /api/v1/content/media/{file}` (`api.v1.content.media.update`, `throttle:30,1`): Edición de `alt`/`title` (admite `null`) sin reescribir el archivo físico.
   - `POST   /api/v1/content/media/{file}/replace` (`api.v1.content.media.replace`, `throttle:30,1`): Reemplazo in-place de píxeles manteniendo `id` y URLs.
+  - `DELETE /api/v1/content/media/{file}` (`api.v1.content.media.destroy`, `throttle:30,1`): Eliminación autorizada del archivo y sus miniaturas (`204 No Content`).
+  - `GET    /api/v1/content/{collection}` (`api.v1.content.index`): Listado paginado de sincronización (incluye borradores e inactivas).
   - `GET    /api/v1/content/{collection}/{slug}` (`api.v1.content.show`): Consulta de entrada (incluidos borradores).
   - `POST   /api/v1/content/{collection}` (`api.v1.content.store`): Creación estricta (`409` si slug duplicado).
   - `PUT    /api/v1/content/{collection}/{slug}` (`api.v1.content.update`): Actualización completa del `locale`.

@@ -45,4 +45,17 @@ class ForgotPasswordRequest extends FormRequest
             'email.email' => __('messages.validation_email_email'),
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'email' => [
+                'description' => 'Correo electrónico para recibir el enlace de restablecimiento.',
+                'example' => 'usuario@example.com',
+            ],
+        ];
+    }
 }

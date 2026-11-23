@@ -46,6 +46,7 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | `CategoryResource` | Category | Contenido | `heroicon-o-folder` |
 | `TagResource` | Tag | Contenido | `heroicon-o-tag` |
 | `SlideResource` | Slide | Media | `heroicon-o-photo` |
+| `FileResource` | File | Media | `heroicon-o-folder-open` |
 | `SectionResource` | Section | Frontend | `heroicon-o-squares-2x2` |
 | `SettingResource` | Setting | Sistema | `heroicon-o-cog-6-tooth` |
 | `SentEmailResource` | SentEmail | Sistema | `heroicon-o-envelope` |
@@ -58,7 +59,7 @@ El panel admin está construido con Filament 5 y se accede en `/admin`. Solo pue
 | Grupo | Resources / Pages |
 |-------|-----------|
 | **Contenido** | Páginas, Posts, Categorías, Etiquetas |
-| **Media** | Slides |
+| **Media** | Slides, Archivos (`/admin/files`) |
 | **Frontend** | Secciones |
 | **Sistema** | Usuarios, Configuración, Tokens API (`/admin/api-tokens`), Emails Enviados |
 | **Acciones** | Comandos (`/admin/commands`: Limpiar Caché, Regenerar Sitemap, Regenerar `llms.txt`), Ver Logs (`/admin/view-logs`) |

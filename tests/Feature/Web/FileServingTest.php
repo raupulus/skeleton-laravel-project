@@ -26,16 +26,27 @@ class FileServingTest extends TestCase
 
         $file = $this->createStoredImage(isPrivate: false, width: 1400, height: 800);
 
-        $this->get($file->url)
+        $fileResp = $this->get($file->url)
             ->assertOk()
-            ->assertHeader('Content-Type', 'image/webp');
+            ->assertHeader('Content-Type', 'image/webp')
+            ->assertHeader('ETag');
+
+        $fileEtag = (string) $fileResp->headers->get('ETag');
+        $this->withHeader('If-None-Match', $fileEtag)
+            ->get($file->url)
+            ->assertStatus(304);
 
         $thumb = $file->thumbnails->firstWhere('key', 'small');
         $this->assertNotNull($thumb);
 
-        $this->get($thumb->url)
+        $thumbResp = $this->get($thumb->url)
             ->assertOk()
-            ->assertHeader('Content-Type', 'image/webp');
+            ->assertHeader('Content-Type', 'image/webp')
+            ->assertHeader('ETag');
+
+        $this->withHeader('If-None-Match', (string) $thumbResp->headers->get('ETag'))
+            ->get($thumb->url)
+            ->assertStatus(304);
 
         // Ancho intermedio 500 se resuelve al mayor permitido <= 500 -> 320 (medium)
         $this->get(route('file.resize', ['module' => $file->module, 'id' => $file->id, 'width' => 500, 'slug' => $file->name]))

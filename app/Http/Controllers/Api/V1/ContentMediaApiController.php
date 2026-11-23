@@ -12,6 +12,8 @@ use App\Http\Resources\FileResource;
 use App\Models\File;
 use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use InvalidArgumentException;
 
 /**
@@ -34,6 +36,7 @@ class ContentMediaApiController extends BaseApiController
      * @bodyParam title string Título descriptivo del archivo. Example: Portada principal
      * @bodyParam is_private boolean Indica si el archivo debe restringirse a propietarios/admins. Example: false
      *
+     * @response 200 scenario="Archivo duplicado reutilizado por SHA-256 (deduplicate=true)" {"success":true,"message":"Archivo multimedia reutilizado por coincidencia SHA-256.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}
      * @response 201 scenario="Archivo multimedia procesado" {"success":true,"message":"Archivo multimedia subido correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}
      * @response 422 scenario="Archivo inválido o no permitido" {"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}
      */
@@ -42,22 +45,49 @@ class ContentMediaApiController extends BaseApiController
         $validated = $request->validated();
 
         try {
-            $file = $storageService->storeUploadedFile(
+            $result = $storageService->storeOrReuseUploadedFile(
                 uploadedFile: $request->file('file'),
                 module: (string) ($validated['module'] ?? 'content'),
                 isPrivate: (bool) ($validated['is_private'] ?? false),
                 owner: $request->user(),
                 alt: $validated['alt'] ?? null,
                 title: $validated['title'] ?? null,
+                deduplicate: (bool) ($validated['deduplicate'] ?? false),
             );
         } catch (InvalidArgumentException) {
             return $this->respondError(__('messages.api_media_invalid'), 422);
         }
 
+        $payload = (new FileResource($result['file']))->resolve($request);
+
+        if ($result['reused']) {
+            return $this->respondOk(
+                data: $payload,
+                message: __('messages.api_media_reused'),
+            );
+        }
+
         return $this->respondCreated(
-            data: (new FileResource($file))->resolve($request),
+            data: $payload,
             message: __('messages.api_media_uploaded'),
         );
+    }
+
+    /**
+     * Consulta los metadatos, dimensiones y miniaturas de un archivo multimedia autorizado.
+     *
+     * @urlParam file int required Identificador del archivo en `files`. Example: 42
+     *
+     * @response 200 scenario="Detalle del archivo" {"success":true,"message":"","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}
+     * @response 403 scenario="Archivo privado sin permisos" {"success":false,"message":"No tienes permisos para realizar esta acción.","data":null,"meta":null}
+     */
+    public function show(Request $request, File $file): JsonResponse
+    {
+        if ($file->is_private && ! $request->user()?->can('view', $file)) {
+            return $this->respondError(__('messages.api_forbidden'), 403);
+        }
+
+        return $this->respondOk((new FileResource($file->loadMissing('thumbnails')))->resolve($request));
     }
 
     /**
@@ -117,5 +147,24 @@ class ContentMediaApiController extends BaseApiController
             data: (new FileResource($replaced))->resolve($request),
             message: __('messages.api_media_replaced'),
         );
+    }
+
+    /**
+     * Elimina un registro multimedia autorizado junto con sus miniaturas y ficheros físicos en disco.
+     *
+     * @urlParam file int required Identificador del archivo a eliminar. Example: 42
+     *
+     * @response 204 scenario="Archivo eliminado" {}
+     * @response 403 scenario="Sin permisos sobre el archivo" {"success":false,"message":"No tienes permisos para realizar esta acción.","data":null,"meta":null}
+     */
+    public function destroy(Request $request, File $file): JsonResponse|Response
+    {
+        if (! $request->user()?->can('delete', $file)) {
+            return $this->respondError(__('messages.api_forbidden'), 403);
+        }
+
+        $file->delete();
+
+        return $this->respondNoContent();
     }
 }

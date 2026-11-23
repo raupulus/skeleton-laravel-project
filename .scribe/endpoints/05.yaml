@@ -69,9 +69,9 @@ endpoints:
       name:
         custom: []
         name: name
-        description: 'El campo value no debe tener más de 255 caracteres.'
+        description: 'Nombre descriptivo identificativo del token personal (máx. 255 caracteres). El campo value no debe tener más de 255 caracteres.'
         required: true
-        example: b
+        example: 'Cliente Móvil'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -80,10 +80,10 @@ endpoints:
       abilities:
         custom: []
         name: abilities
-        description: ''
+        description: 'Alcance individual perteneciente a `TokenAbility::allowedPersonalValuesFor()`.'
         required: false
         example:
-          - 'profile:read'
+          - 'content:read'
         type: 'string[]'
         enumValues:
           - 'content:read'
@@ -92,9 +92,9 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      name: b
+      name: 'Cliente Móvil'
       abilities:
-        - 'profile:read'
+        - 'content:read'
     fileParameters: []
     responses:
       -

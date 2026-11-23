@@ -56,4 +56,29 @@ class RegisterRequest extends FormRequest
             'password.confirmed' => __('messages.validation_password_confirmed'),
         ];
     }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'name' => [
+                'description' => 'Nombre completo o visible del usuario (máx. 255 caracteres).',
+                'example' => 'Laura García',
+            ],
+            'email' => [
+                'description' => 'Correo electrónico único normalizado en minúsculas.',
+                'example' => 'laura@example.com',
+            ],
+            'password' => [
+                'description' => 'Contraseña segura (mín. 8 caracteres, máx. 128).',
+                'example' => 'Str0ng!Pass2026',
+            ],
+            'password_confirmation' => [
+                'description' => 'Confirmación exacta de la contraseña anterior.',
+                'example' => 'Str0ng!Pass2026',
+            ],
+        ];
+    }
 }

@@ -11,6 +11,9 @@ use App\Enums\SettingType;
 use App\Filament\Admin\Pages\SystemCommands;
 use App\Filament\Admin\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Admin\Resources\CategoryResource\Pages\ListCategories;
+use App\Filament\Admin\Resources\FileResource;
+use App\Filament\Admin\Resources\FileResource\Pages\EditFile;
+use App\Filament\Admin\Resources\FileResource\Pages\ListFiles;
 use App\Filament\Admin\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Admin\Resources\PageResource\Pages\ListPages;
 use App\Filament\Admin\Resources\PostResource\Pages\CreatePost;
@@ -38,6 +41,7 @@ use App\Models\Setting;
 use App\Models\Slide;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\FileStorageService;
 use App\Services\LlmsTxtService;
 use App\Services\SitemapService;
 use Filament\Facades\Filament;
@@ -383,5 +387,38 @@ class ResourcesCrudTest extends TestCase
         $fresh = $post->fresh();
         $this->assertSame('Post Legacy Editado', $fresh?->getTranslation('title', 'es'));
         $this->assertSame('posts/legacy-portada.webp', $fresh?->image);
+    }
+
+    public function test_file_resource_lists_edits_metadata_and_respects_superadmin_boundary(): void
+    {
+        Storage::fake('public');
+
+        $superFile = app(FileStorageService::class)->storeUploadedFile(
+            uploadedFile: UploadedFile::fake()->image('super-lib.jpg', 640, 360),
+            module: 'content',
+            owner: $this->superAdmin,
+        );
+
+        $this->actingAs($this->superAdmin);
+        $this->assertFalse(FileResource::canCreate());
+
+        Livewire::test(ListFiles::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords([$superFile]);
+
+        Livewire::test(EditFile::class, ['record' => $superFile->getKey()])
+            ->fillForm([
+                'alt' => 'Alt editado desde Filament',
+                'title' => 'Título biblioteca',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Alt editado desde Filament', $superFile->fresh()?->alt);
+
+        $standardAdmin = User::factory()->admin()->create(['is_active' => true]);
+        $this->actingAs($standardAdmin);
+        $this->assertFalse($standardAdmin->can('update', $superFile));
+        $this->assertFalse($standardAdmin->can('delete', $superFile));
     }
 }

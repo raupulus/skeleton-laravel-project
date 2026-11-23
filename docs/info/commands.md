@@ -8,7 +8,7 @@
 
 ## Resumen
 
-La plataforma incluye 6 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML, la generación de `public/llms.txt` y la emisión segura de tokens API desde CLI.
+La plataforma incluye 7 comandos Artisan personalizados en `app/Console/Commands/` para automatizar la instalación inicial, la limpieza profunda y rotación segura de claves, la carga de datos corporativos de muestra, la generación del sitemap XML, la generación de `public/llms.txt`, la emisión segura de tokens API y la poda de archivos huérfanos.
 
 | Comando | Firma | Archivo | Propósito |
 |---------|-------|---------|-----------|
@@ -18,6 +18,7 @@ La plataforma incluye 6 comandos Artisan personalizados en `app/Console/Commands
 | **sitemap:generate** | `sitemap:generate` | `app/Console/Commands/GenerateSitemap.php` | Generación atómica de `public/sitemap.xml` con alternates `hreflang` para rutas públicas |
 | **llms:generate** | `llms:generate {--path=}` | `app/Console/Commands/GenerateLlmsTxt.php` | Generación atómica de `public/llms.txt` (o `--path` alternativo para tests) según `llmstxt.org` |
 | **api:token:create** | `api:token:create {email} {name} {--abilities=content:write} {--expires-days=}` | `app/Console/Commands/CreateApiTokenCommand.php` | Emisión desde consola de tokens Sanctum personales respetando estado activo, límites y alcances por rol |
+| **files:prune-orphans** | `files:prune-orphans {--hours=24} {--dry-run}` | `app/Console/Commands/PruneOrphanFilesCommand.php` | Poda archivos sin vínculos en `fileables` tras superar la ventana de gracia configurada |
 
 ---
 
@@ -121,6 +122,7 @@ Schedule::command('sitemap:generate')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('llms:generate')->dailyAt('03:15')->withoutOverlapping();
 Schedule::command('model:prune')->dailyAt('03:30')->withoutOverlapping();
 Schedule::command('sanctum:prune-expired', ['--hours=24'])->dailyAt('04:00')->withoutOverlapping();
+Schedule::command('files:prune-orphans', ['--hours=24'])->dailyAt('04:15')->withoutOverlapping();
 ```
 
 ---
@@ -157,6 +159,19 @@ php artisan api:token:create user@example.com "Reader App" --abilities=content:r
 1. Verifica que el usuario existe, tiene `is_active = true` y no está eliminado (`! isDeleted()`).
 2. Comprueba los alcances solicitados frente a `TokenAbility::allowedPersonalValuesFor($user)`: `content:write` únicamente es válido para usuarios con rol `admin` o `superadmin` activos.
 3. Valida `--expires-days` (`>= 1` si se indica) y delega en `CreateUserTokenAction` respetando el máximo de 20 tokens activos por usuario con bloqueo atómico.
+
+---
+
+## 7. `php artisan files:prune-orphans`
+
+**Archivo**: `app/Console/Commands/PruneOrphanFilesCommand.php`
+
+Limpia de forma segura los registros de `files` (junto con sus miniaturas y ficheros físicos en disco tras `DB::afterCommit()`) que carecen de filas en `fileables` y superan el umbral de horas configurado (por defecto 24h), útil tras cargas fallidas o abandonadas en el Paso 1 de `/api/v1/content/media`.
+
+```bash
+php artisan files:prune-orphans --hours=24 --dry-run
+php artisan files:prune-orphans --hours=24
+```
 
 ---
 

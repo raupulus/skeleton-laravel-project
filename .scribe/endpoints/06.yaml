@@ -123,14 +123,32 @@ endpoints:
         exampleWasSpecified: true
         nullable: true
         deprecated: false
+      deduplicate:
+        custom: []
+        name: deduplicate
+        description: 'Si es `true`, busca un `File` ya existente en el mismo `module` y privacidad con idéntico SHA-256 antes de almacenar uno nuevo (devuelve HTTP `200`). Por defecto `false`.'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
     cleanBodyParameters:
       module: content
       alt: 'Portada del artículo'
       title: 'Portada principal'
       is_private: false
+      deduplicate: false
     fileParameters:
       file: null
     responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"Archivo multimedia reutilizado por coincidencia SHA-256.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Archivo duplicado reutilizado por SHA-256 (deduplicate=true)'
       -
         custom: []
         status: 201
@@ -143,6 +161,77 @@ endpoints:
         content: '{"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}'
         headers: []
         description: 'Archivo inválido o no permitido'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/content/media/{file_id}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Consulta los metadatos, dimensiones y miniaturas de un archivo multimedia autorizado.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      file_id:
+        custom: []
+        name: file_id
+        description: 'The ID of the file.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      file:
+        custom: []
+        name: file
+        description: 'Identificador del archivo en `files`.'
+        required: true
+        example: 42
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      file_id: 16
+      file: 42
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Detalle del archivo'
+      -
+        custom: []
+        status: 403
+        content: '{"success":false,"message":"No tienes permisos para realizar esta acción.","data":null,"meta":null}'
+        headers: []
+        description: 'Archivo privado sin permisos'
     responseFields: []
     auth:
       - headers
@@ -329,6 +418,260 @@ endpoints:
         content: '{"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}'
         headers: []
         description: 'Archivo destino no es imagen o reemplazo inválido'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/content/media/{file_id}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Elimina un registro multimedia autorizado junto con sus miniaturas y ficheros físicos en disco.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      file_id:
+        custom: []
+        name: file_id
+        description: 'The ID of the file.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      file:
+        custom: []
+        name: file
+        description: 'Identificador del archivo a eliminar.'
+        required: true
+        example: 42
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      file_id: 16
+      file: 42
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: '{}'
+        headers: []
+        description: 'Archivo eliminado'
+      -
+        custom: []
+        status: 403
+        content: '{"success":false,"message":"No tienes permisos para realizar esta acción.","data":null,"meta":null}'
+        headers: []
+        description: 'Sin permisos sobre el archivo'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/content/{collection}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Lista de forma paginada las entradas de la colección indicada (incluyendo borradores e inactivas)
+        para sincronización incremental desde clientes externos.
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      collection:
+        custom: []
+        name: collection
+        description: 'Colección destino (p. ej. blog, posts, pages).'
+        required: true
+        example: blog
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      collection: blog
+    queryParameters:
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Elementos por página (1 a 100, por defecto 25).'
+        required: false
+        example: 25
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: 'Filtrar por estado (`draft` o `published`).'
+        required: false
+        example: draft
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      locale:
+        custom: []
+        name: locale
+        description: 'Idioma para `title` y filtro de búsqueda (`es` o `en`).'
+        required: false
+        example: es
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      updated_since:
+        custom: []
+        name: updated_since
+        description: 'Fecha ISO 8601 mínima de `updated_at` para sincronización incremental.'
+        required: false
+        example: '2026-11-01T00:00:00Z'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      q:
+        custom: []
+        name: q
+        description: 'Búsqueda parcial por slug o título en el idioma activo.'
+        required: false
+        example: lora
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      per_page: 25
+      status: draft
+      locale: es
+      updated_since: '2026-11-01T00:00:00Z'
+      q: lora
+    bodyParameters:
+      per_page:
+        custom: []
+        name: per_page
+        description: 'El campo value debe ser al menos 1. El campo value no debe ser mayor que 100.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: ''
+        required: false
+        example: draft
+        type: string
+        enumValues:
+          - draft
+          - published
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      locale:
+        custom: []
+        name: locale
+        description: ''
+        required: false
+        example: sr_BA
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      updated_since:
+        custom: []
+        name: updated_since
+        description: 'El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-23T12:32:08'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      q:
+        custom: []
+        name: q
+        description: 'El campo value no debe tener más de 120 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      per_page: 1
+      status: draft
+      locale: sr_BA
+      updated_since: '2026-11-23T12:32:08'
+      q: 'n'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"","data":[{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es","en"],"title":"Guía de ejemplo","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"}],"meta":{"current_page":1,"per_page":25,"total":1,"last_page":1}}'
+        headers: []
+        description: 'Listado paginado para sincronización'
+      -
+        custom: []
+        status: 404
+        content: '{"success":false,"message":"La colección solicitada no está registrada en esta instancia.","data":null,"meta":null}'
+        headers: []
+        description: 'Colección no encontrada'
     responseFields: []
     auth:
       - headers

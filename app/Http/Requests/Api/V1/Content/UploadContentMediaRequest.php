@@ -33,6 +33,7 @@ class UploadContentMediaRequest extends FormRequest
             'alt' => ['nullable', 'string', 'max:255'],
             'title' => ['nullable', 'string', 'max:255'],
             'is_private' => ['nullable', 'boolean'],
+            'deduplicate' => ['nullable', 'boolean'],
         ];
     }
 
@@ -59,6 +60,10 @@ class UploadContentMediaRequest extends FormRequest
             ],
             'is_private' => [
                 'description' => 'Si es `true`, almacena el archivo en el disco `local` privado protegido por `FilePolicy`. Por defecto `false`.',
+                'example' => false,
+            ],
+            'deduplicate' => [
+                'description' => 'Si es `true`, busca un `File` ya existente en el mismo `module` y privacidad con idéntico SHA-256 antes de almacenar uno nuevo (devuelve HTTP `200`). Por defecto `false`.',
                 'example' => false,
             ],
         ];
