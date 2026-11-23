@@ -262,4 +262,5 @@ return [
     'alt' => 'Alt text',
     'file_preview' => 'Preview',
     'file_dimensions' => 'Dimensions',
+    'youtube_url' => 'YouTube Video (optional URL)',
 ];

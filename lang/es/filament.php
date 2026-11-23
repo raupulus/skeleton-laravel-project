@@ -262,4 +262,5 @@ return [
     'alt' => 'Texto alternativo (alt)',
     'file_preview' => 'Vista previa',
     'file_dimensions' => 'Dimensiones',
+    'youtube_url' => 'Vídeo de YouTube (URL opcional)',
 ];

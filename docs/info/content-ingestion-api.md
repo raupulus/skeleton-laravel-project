@@ -156,6 +156,7 @@ flowchart LR
 | `gallery.*.alt` | `string` | ❌ | ❌ | ❌ | `nullable`, `max:255` | Texto alternativo guardado en pivote `fileables.alt`. |
 | `gallery.*.caption` | `string` | ❌ | ❌ | ❌ | `nullable`, `max:500` | Pie de foto en `fileables.caption`. |
 | `gallery.*.position` | `int` | ❌ | ❌ | ❌ | `nullable`, `integer`, `min:0`, `max:1000` | Índice de orden en la galería. |
+| `youtube_url` | `string` | ❌ | ❌ | ❌ | `nullable`, `max:255`, `YouTubeUrl::VALIDATION_REGEX` | URL opcional de vídeo de YouTube (`watch?v=`, `youtu.be/`, `embed/`, `shorts/`). Se expone también como `youtube_embed_url` (`youtube-nocookie.com`). |
 | `seo` | `object` | ❌ | ❌ | ❌ | `nullable`, `array` | Metadatos SEO por `locale`. |
 | `seo.title` | `string` | ❌ | ❌ | ❌ | `nullable`, `max:160` | Fallback automático en `HasSeo` a `title`. |
 | `seo.description` | `string` | ❌ | ❌ | ❌ | `nullable`, `max:320` | Fallback automático en `HasSeo` a `excerpt`. |

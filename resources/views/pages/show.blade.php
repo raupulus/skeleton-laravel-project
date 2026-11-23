@@ -4,6 +4,7 @@
     $pageTitle = $page->getTranslation('title', app()->getLocale());
     $pageContent = $page->getTranslation('content', app()->getLocale());
     $coverUrl = $page->image_url;
+    $youtubeEmbedUrl = $page->youtube_embed_url;
     $galleryFiles = $page->relationLoaded('files') ? $page->galleryFiles() : collect();
     $pageTags = $page->relationLoaded('tags') ? $page->tags : collect();
 @endphp
@@ -15,6 +16,21 @@
     @endif
     <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-6">{{ $pageTitle }}</h1>
     <x-content-blocks :content="$pageContent" />
+
+    @if($youtubeEmbedUrl)
+        <div class="my-10">
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden shadow-sm bg-gray-900">
+                <iframe
+                    src="{{ $youtubeEmbedUrl }}"
+                    title="{{ __('messages.video_embed') }}: {{ $pageTitle }}"
+                    class="absolute inset-0 w-full h-full border-0"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </div>
+    @endif
 
     @if($galleryFiles->isNotEmpty())
         <section aria-label="{{ __('messages.gallery') }}" class="mt-10">

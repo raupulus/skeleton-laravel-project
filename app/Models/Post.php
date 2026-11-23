@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ContentStatus;
+use App\Support\YouTubeUrl;
 use App\Traits\BelongsToUser;
 use App\Traits\CleansUpStorageFiles;
 use App\Traits\HasFiles;
@@ -44,6 +45,8 @@ use Spatie\Translatable\HasTranslations;
  * @property Carbon|null $created_at Fecha de creación
  * @property Carbon|null $updated_at Fecha de modificación
  * @property Carbon|null $deleted_at Fecha de eliminación lógica
+ * @property string|null $youtube_url URL opcional de vídeo de YouTube
+ * @property-read string|null $youtube_embed_url URL segura de inserción en YouTube (youtube-nocookie.com)
  * @property-read string|null $image_url URL pública dinámica de la imagen
  * @property-read User|null $user Autor del post
  * @property-read Collection<int, Category> $categories Categorías asignadas
@@ -61,7 +64,7 @@ class Post extends Model
 
     /** @var list<string> Campos asignables en masa */
     protected $fillable = [
-        'slug', 'type', 'title', 'content', 'excerpt', 'image',
+        'slug', 'type', 'title', 'content', 'excerpt', 'image', 'youtube_url',
         'status', 'is_active', 'featured', 'user_id',
         'seo_title', 'seo_description', 'seo_keywords', 'published_at',
     ];
@@ -102,6 +105,20 @@ class Post extends Model
 
             return media_url($attributes['image'] ?? null);
         });
+    }
+
+    /**
+     * Devuelve la URL segura de inserción (`youtube-nocookie.com`) si `youtube_url` es válida.
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function youtubeEmbedUrl(): Attribute
+    {
+        return Attribute::get(
+            fn (mixed $value, array $attributes): ?string => YouTubeUrl::toEmbedUrl(
+                is_string($attributes['youtube_url'] ?? null) ? $attributes['youtube_url'] : null
+            )
+        );
     }
 
     // =========================================================

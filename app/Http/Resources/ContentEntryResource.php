@@ -49,6 +49,8 @@ class ContentEntryResource extends JsonResource
             'is_active' => $model->is_active,
             'featured' => $model->featured,
             'public_url' => $this->publicUrl,
+            'youtube_url' => $model->youtube_url,
+            'youtube_embed_url' => $model->youtube_embed_url,
             'cover' => $cover !== null ? (new FileResource($cover))->resolve($request) : null,
             'gallery' => $model->galleryFiles()
                 ->map(static fn ($file): array => (new FileResource($file))->resolve($request))

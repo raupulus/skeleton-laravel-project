@@ -9,6 +9,7 @@ use App\Filament\Components\ContentFormComponents;
 use App\Filament\Components\ImageCropField;
 use App\Models\Category;
 use App\Models\Page;
+use App\Support\YouTubeUrl;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -123,6 +124,15 @@ class PageResource extends Resource
                     ])->columnSpanFull(),
 
                     ContentFormComponents::slugField(),
+
+                    Forms\Components\TextInput::make('youtube_url')
+                        ->label(__('filament.youtube_url'))
+                        ->placeholder('https://www.youtube.com/watch?v=...')
+                        ->url()
+                        ->maxLength(255)
+                        ->nullable()
+                        ->regex(YouTubeUrl::VALIDATION_REGEX)
+                        ->columnSpanFull(),
                 ])
                 ->columnSpanFull(),
 

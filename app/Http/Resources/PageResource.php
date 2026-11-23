@@ -32,6 +32,8 @@ class PageResource extends JsonResource
             'content' => $this->content,
             'image' => $this->image,
             'image_url' => $this->image_url,
+            'youtube_url' => $this->youtube_url,
+            'youtube_embed_url' => $this->youtube_embed_url,
             'cover' => $this->when($this->relationLoaded('files'), function () use ($request): ?array {
                 $cover = $this->coverFile();
 

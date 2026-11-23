@@ -3,6 +3,7 @@
 @php
     $postTitle = $post->getTranslation('title', app()->getLocale());
     $coverUrl = $post->image_url;
+    $youtubeEmbedUrl = $post->youtube_embed_url;
     $galleryFiles = $post->relationLoaded('files') ? $post->galleryFiles() : collect();
     $postTags = $post->relationLoaded('tags') ? $post->tags : collect();
 @endphp
@@ -23,6 +24,21 @@
         @endforeach
     </div>
     <x-content-blocks :content="$post->getTranslation('content', app()->getLocale())" />
+
+    @if($youtubeEmbedUrl)
+        <div class="my-10">
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden shadow-sm bg-gray-900">
+                <iframe
+                    src="{{ $youtubeEmbedUrl }}"
+                    title="{{ __('messages.video_embed') }}: {{ $postTitle }}"
+                    class="absolute inset-0 w-full h-full border-0"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </div>
+    @endif
 
     @if($galleryFiles->isNotEmpty())
         <section aria-label="{{ __('messages.gallery') }}" class="mt-10">

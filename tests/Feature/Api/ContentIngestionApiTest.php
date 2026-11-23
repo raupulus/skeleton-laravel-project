@@ -156,6 +156,7 @@ MD;
             'tags' => ['antenas', 'dbi'],
             'cover_file_id' => $coverId,
             'inline_file_ids' => [$inlineId],
+            'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             'gallery' => [
                 ['file_id' => $galleryId, 'alt' => 'Vista lateral', 'caption' => 'Mástil en azotea', 'position' => 0],
             ],
@@ -245,6 +246,7 @@ MD;
             ->assertSee($inlineUrl, false)
             ->assertSee('Mástil en azotea')
             ->assertSee('#Lora')
+            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', false)
             ->assertSee('<meta property="og:image:type" content="image/webp">', false)
             ->assertSee('<meta property="og:image:width" content="1200">', false)
             ->assertSee('<meta property="og:image:height" content="675">', false);
@@ -276,17 +278,31 @@ MD;
             ->assertOk()
             ->assertSee('file/thumbnail/get/content/', false);
 
-        // Colección páginas también funciona por contrato
+        // Colección páginas también funciona por contrato (incluyendo youtube_url opcional)
         $this->withHeaders($headers)
             ->postJson('/api/v1/content/pages', [
                 'locale' => 'es',
                 'slug' => 'pagina-ingesta',
                 'title' => 'Página por API',
                 'content' => '## Página dinámica',
+                'youtube_url' => 'https://youtu.be/dQw4w9WgXcQ',
                 'status' => 'published',
             ])
             ->assertCreated()
-            ->assertJsonPath('data.collection', 'pages');
+            ->assertJsonPath('data.collection', 'pages')
+            ->assertJsonPath('data.youtube_url', 'https://youtu.be/dQw4w9WgXcQ')
+            ->assertJsonPath('data.youtube_embed_url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+
+        // Una URL que no es de YouTube se rechaza con 422
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/blog', [
+                'slug' => 'post-video-invalido',
+                'title' => 'Vídeo no válido',
+                'content' => 'Texto',
+                'youtube_url' => 'https://evil.example/watch?v=12345678901',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('youtube_url');
 
         $this->assertDatabaseHas('pages', ['slug' => 'pagina-ingesta']);
 

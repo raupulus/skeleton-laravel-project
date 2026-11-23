@@ -54,6 +54,7 @@ Los posts conforman el sistema de blog de la plataforma. Cada post soporta tradu
 | `seo_description` | json | ✅ | Meta descripción para buscadores (es/en) |
 | `seo_keywords` | json | ✅ | Palabras clave para SEO (es/en) |
 | `image` | string (nullable) | — | Imagen destacada, almacenada en `storage/app/public/posts` |
+| `youtube_url` | string(255) (nullable) | — | URL opcional de vídeo de YouTube (accessor `$post->youtube_embed_url` hacia `youtube-nocookie.com`) |
 | `status` | enum (ContentStatus) | — | Estado: `draft` o `published` |
 | `is_active` | boolean | — | Control adicional de visibilidad |
 | `featured` | boolean | — | Si el post está marcado como destacado |

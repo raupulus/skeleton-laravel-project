@@ -131,6 +131,7 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
 
             $record->slug = (string) $data->slug;
             $record->type = $data->type;
+            $record->youtube_url = $data->youtubeUrl;
             $record->status = $status;
             $record->is_active = $data->isActive ?? true;
             $record->featured = $data->featured ?? false;
@@ -160,6 +161,10 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
         return DB::transaction(function () use ($record, $data, $isPatch): Model {
             if (! $isPatch || $data->hasField('type')) {
                 $record->type = $data->type;
+            }
+
+            if (! $isPatch || $data->hasField('youtube_url')) {
+                $record->youtube_url = $data->youtubeUrl;
             }
 
             if ((! $isPatch && $data->status !== null) || $data->hasField('status')) {

@@ -194,7 +194,7 @@ endpoints:
         name: file_id
         description: 'The ID of the file.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -212,7 +212,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      file_id: 16
+      file_id: 1
       file: 42
     queryParameters: []
     cleanQueryParameters: []
@@ -265,7 +265,7 @@ endpoints:
         name: file_id
         description: 'The ID of the file.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -283,7 +283,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      file_id: 16
+      file_id: 1
       file: 42
     queryParameters: []
     cleanQueryParameters: []
@@ -362,7 +362,7 @@ endpoints:
         name: file_id
         description: 'The ID of the file.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -380,7 +380,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      file_id: 16
+      file_id: 1
       file: 42
     queryParameters: []
     cleanQueryParameters: []
@@ -451,7 +451,7 @@ endpoints:
         name: file_id
         description: 'The ID of the file.'
         required: true
-        example: 16
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -469,7 +469,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      file_id: 16
+      file_id: 1
       file: 42
     queryParameters: []
     cleanQueryParameters: []
@@ -635,7 +635,7 @@ endpoints:
         name: updated_since
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T12:32:08'
+        example: '2026-11-23T13:04:58'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -656,7 +656,7 @@ endpoints:
       per_page: 1
       status: draft
       locale: sr_BA
-      updated_since: '2026-11-23T12:32:08'
+      updated_since: '2026-11-23T13:04:58'
       q: 'n'
     fileParameters: []
     responses:
@@ -1003,6 +1003,17 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         deprecated: false
+      youtube_url:
+        custom: []
+        name: youtube_url
+        description: 'URL opcional de un vídeo de YouTube asociado a la entrada (`youtube.com/watch?v=...`, `youtu.be/...`, `embed/` o `shorts/`). Se expone también normalizada como `youtube_embed_url`. Must match the regex #^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/|youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{6,20})(?:[?&][^\s]*)?$#i. El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
       seo:
         custom: []
         name: seo
@@ -1179,6 +1190,7 @@ endpoints:
           alt: 'Vista lateral de la instalación'
           caption: 'Mástil en azotea despejada'
           position: 0
+      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
       seo:
         title: 'Guía de antenas LoRa | Skeleton'
         description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
@@ -1461,6 +1473,17 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         deprecated: false
+      youtube_url:
+        custom: []
+        name: youtube_url
+        description: 'URL opcional de un vídeo de YouTube asociado a la entrada (`youtube.com/watch?v=...`, `youtu.be/...`, `embed/` o `shorts/`). Se expone también normalizada como `youtube_embed_url`. Must match the regex #^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/|youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{6,20})(?:[?&][^\s]*)?$#i. El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
       seo:
         custom: []
         name: seo
@@ -1637,6 +1660,7 @@ endpoints:
           alt: 'Vista lateral de la instalación'
           caption: 'Mástil en azotea despejada'
           position: 0
+      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
       seo:
         title: 'Guía de antenas LoRa | Skeleton'
         description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
@@ -1919,6 +1943,17 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         deprecated: false
+      youtube_url:
+        custom: []
+        name: youtube_url
+        description: 'URL opcional de un vídeo de YouTube asociado a la entrada (`youtube.com/watch?v=...`, `youtu.be/...`, `embed/` o `shorts/`). Se expone también normalizada como `youtube_embed_url`. Must match the regex #^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/|youtube-nocookie\.com/embed/)([A-Za-z0-9_-]{6,20})(?:[?&][^\s]*)?$#i. El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
       seo:
         custom: []
         name: seo
@@ -2095,6 +2130,7 @@ endpoints:
           alt: 'Vista lateral de la instalación'
           caption: 'Mástil en azotea despejada'
           position: 0
+      youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
       seo:
         title: 'Guía de antenas LoRa | Skeleton'
         description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'

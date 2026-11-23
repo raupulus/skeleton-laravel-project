@@ -2081,7 +2081,7 @@ genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para e
     --form "title=Portada principal"\
     --form "is_private="\
     --form "deduplicate="\
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php1th3r071ejjb5UE1kJP" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phph53jhndb020cbSZdoya" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2291,7 +2291,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php1th3r071ejjb5UE1kJP</code></p>
+<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phph53jhndb020cbSZdoya</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>module</code></b>&nbsp;&nbsp;
@@ -2389,7 +2389,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/v1/content/media/16" \
+    --get "http://localhost:8000/api/v1/content/media/1" \
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -2397,7 +2397,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/content/media/16"
+    "http://localhost:8000/api/v1/content/media/1"
 );
 
 const headers = {
@@ -2555,10 +2555,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="file_id"                data-endpoint="GETapi-v1-content-media--file_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the file. Example: <code>16</code></p>
+<p>The ID of the file. Example: <code>1</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -2588,7 +2588,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost:8000/api/v1/content/media/16" \
+    "http://localhost:8000/api/v1/content/media/1" \
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2601,7 +2601,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/content/media/16"
+    "http://localhost:8000/api/v1/content/media/1"
 );
 
 const headers = {
@@ -2764,10 +2764,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="file_id"                data-endpoint="PATCHapi-v1-content-media--file_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the file. Example: <code>16</code></p>
+<p>The ID of the file. Example: <code>1</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -2823,16 +2823,16 @@ y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya pub
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/v1/content/media/16/replace" \
+    "http://localhost:8000/api/v1/content/media/1/replace" \
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php55b8nkeddlet8G4nB0N" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phprgiavch23rjg2ittFoY" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/content/media/16/replace"
+    "http://localhost:8000/api/v1/content/media/1/replace"
 );
 
 const headers = {
@@ -3005,10 +3005,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="file_id"                data-endpoint="POSTapi-v1-content-media--file_id--replace"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the file. Example: <code>16</code></p>
+<p>The ID of the file. Example: <code>1</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -3033,7 +3033,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php55b8nkeddlet8G4nB0N</code></p>
+<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phprgiavch23rjg2ittFoY</code></p>
         </div>
         </form>
 
@@ -3051,7 +3051,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/v1/content/media/16" \
+    "http://localhost:8000/api/v1/content/media/1" \
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -3059,7 +3059,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/v1/content/media/16"
+    "http://localhost:8000/api/v1/content/media/1"
 );
 
 const headers = {
@@ -3187,10 +3187,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="file_id"                data-endpoint="DELETEapi-v1-content-media--file_id-"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the file. Example: <code>16</code></p>
+<p>The ID of the file. Example: <code>1</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -3229,7 +3229,7 @@ para sincronización incremental desde clientes externos.</h2>
     \"per_page\": 1,
     \"status\": \"draft\",
     \"locale\": \"sr_BA\",
-    \"updated_since\": \"2026-11-23T12:32:08\",
+    \"updated_since\": \"2026-11-23T13:04:58\",
     \"q\": \"n\"
 }"
 </code></pre></div>
@@ -3260,7 +3260,7 @@ let body = {
     "per_page": 1,
     "status": "draft",
     "locale": "sr_BA",
-    "updated_since": "2026-11-23T12:32:08",
+    "updated_since": "2026-11-23T13:04:58",
     "q": "n"
 };
 
@@ -3526,10 +3526,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_since"                data-endpoint="GETapi-v1-content--collection-"
-               value="2026-11-23T12:32:08"
+               value="2026-11-23T13:04:58"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T12:32:08</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T13:04:58</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>q</code></b>&nbsp;&nbsp;
@@ -3818,6 +3818,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             \"position\": 0
         }
     ],
+    \"youtube_url\": \"https:\\/\\/www.youtube.com\\/watch?v=dQw4w9WgXcQ\",
     \"seo\": {
         \"title\": \"Guía de antenas LoRa | Skeleton\",
         \"description\": \"Cómo elegir antenas y calcular ganancia en redes LoRa.\",
@@ -3876,6 +3877,7 @@ let body = {
             "position": 0
         }
     ],
+    "youtube_url": "https:\/\/www.youtube.com\/watch?v=dQw4w9WgXcQ",
     "seo": {
         "title": "Guía de antenas LoRa | Skeleton",
         "description": "Cómo elegir antenas y calcular ganancia en redes LoRa.",
@@ -4336,6 +4338,18 @@ Contenido en **Markdown** nativo."
                                     </details>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>youtube_url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="youtube_url"                data-endpoint="POSTapi-v1-content--collection-"
+               value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+               data-component="body">
+    <br>
+<p>URL opcional de un vídeo de YouTube asociado a la entrada (<code>youtube.com/watch?v=...</code>, <code>youtu.be/...</code>, <code>embed/</code> o <code>shorts/</code>). Se expone también normalizada como <code>youtube_embed_url</code>. Must match the regex #^https?://(?:www.|m.)?(?:youtube.com/(?:watch\?(?:.<em>&amp;)?v=|embed/|shorts/)|youtu.be/|youtube-nocookie.com/embed/)([A-Za-z0-9_-]{6,20})(?:[?&amp;][^\s]</em>)?$#i. El campo value no debe tener más de 255 caracteres. Example: <code>https://www.youtube.com/watch?v=dQw4w9WgXcQ</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
         <details>
             <summary style="padding-bottom: 10px;">
                 <b style="line-height: 2;"><code>seo</code></b>&nbsp;&nbsp;
@@ -4496,6 +4510,7 @@ Contenido en **Markdown** nativo."
             \"position\": 0
         }
     ],
+    \"youtube_url\": \"https:\\/\\/www.youtube.com\\/watch?v=dQw4w9WgXcQ\",
     \"seo\": {
         \"title\": \"Guía de antenas LoRa | Skeleton\",
         \"description\": \"Cómo elegir antenas y calcular ganancia en redes LoRa.\",
@@ -4554,6 +4569,7 @@ let body = {
             "position": 0
         }
     ],
+    "youtube_url": "https:\/\/www.youtube.com\/watch?v=dQw4w9WgXcQ",
     "seo": {
         "title": "Guía de antenas LoRa | Skeleton",
         "description": "Cómo elegir antenas y calcular ganancia en redes LoRa.",
@@ -5027,6 +5043,18 @@ Contenido en **Markdown** nativo."
                                     </details>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>youtube_url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="youtube_url"                data-endpoint="PUTapi-v1-content--collection---slug-"
+               value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+               data-component="body">
+    <br>
+<p>URL opcional de un vídeo de YouTube asociado a la entrada (<code>youtube.com/watch?v=...</code>, <code>youtu.be/...</code>, <code>embed/</code> o <code>shorts/</code>). Se expone también normalizada como <code>youtube_embed_url</code>. Must match the regex #^https?://(?:www.|m.)?(?:youtube.com/(?:watch\?(?:.<em>&amp;)?v=|embed/|shorts/)|youtu.be/|youtube-nocookie.com/embed/)([A-Za-z0-9_-]{6,20})(?:[?&amp;][^\s]</em>)?$#i. El campo value no debe tener más de 255 caracteres. Example: <code>https://www.youtube.com/watch?v=dQw4w9WgXcQ</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
         <details>
             <summary style="padding-bottom: 10px;">
                 <b style="line-height: 2;"><code>seo</code></b>&nbsp;&nbsp;
@@ -5187,6 +5215,7 @@ Contenido en **Markdown** nativo."
             \"position\": 0
         }
     ],
+    \"youtube_url\": \"https:\\/\\/www.youtube.com\\/watch?v=dQw4w9WgXcQ\",
     \"seo\": {
         \"title\": \"Guía de antenas LoRa | Skeleton\",
         \"description\": \"Cómo elegir antenas y calcular ganancia en redes LoRa.\",
@@ -5245,6 +5274,7 @@ let body = {
             "position": 0
         }
     ],
+    "youtube_url": "https:\/\/www.youtube.com\/watch?v=dQw4w9WgXcQ",
     "seo": {
         "title": "Guía de antenas LoRa | Skeleton",
         "description": "Cómo elegir antenas y calcular ganancia en redes LoRa.",
@@ -5716,6 +5746,18 @@ Contenido en **Markdown** nativo."
 <p>Posición de ordenación en la galería (<code>0</code> a <code>1000</code>). El campo value debe ser al menos 0. El campo value no debe ser mayor que 1000. Example: <code>0</code></p>
                     </div>
                                     </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>youtube_url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="youtube_url"                data-endpoint="PATCHapi-v1-content--collection---slug-"
+               value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+               data-component="body">
+    <br>
+<p>URL opcional de un vídeo de YouTube asociado a la entrada (<code>youtube.com/watch?v=...</code>, <code>youtu.be/...</code>, <code>embed/</code> o <code>shorts/</code>). Se expone también normalizada como <code>youtube_embed_url</code>. Must match the regex #^https?://(?:www.|m.)?(?:youtube.com/(?:watch\?(?:.<em>&amp;)?v=|embed/|shorts/)|youtu.be/|youtube-nocookie.com/embed/)([A-Za-z0-9_-]{6,20})(?:[?&amp;][^\s]</em>)?$#i. El campo value no debe tener más de 255 caracteres. Example: <code>https://www.youtube.com/watch?v=dQw4w9WgXcQ</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>

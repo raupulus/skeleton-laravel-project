@@ -11,6 +11,7 @@ use App\Models\File;
 use App\Models\User;
 use App\Rules\ValidContentFile;
 use App\Services\ContentIngestion\ContentIngestionRegistry;
+use App\Support\YouTubeUrl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -76,6 +77,7 @@ abstract class BaseContentEntryRequest extends FormRequest
             'gallery.*.alt' => ['nullable', 'string', 'max:255'],
             'gallery.*.caption' => ['nullable', 'string', 'max:500'],
             'gallery.*.position' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'youtube_url' => ['nullable', 'string', 'max:255', 'regex:'.YouTubeUrl::VALIDATION_REGEX],
             'seo' => ['nullable', 'array'],
             'seo.title' => ['nullable', 'string', 'max:160'],
             'seo.description' => ['nullable', 'string', 'max:320'],
@@ -212,6 +214,10 @@ abstract class BaseContentEntryRequest extends FormRequest
             'gallery.*.position' => [
                 'description' => 'Posición de ordenación en la galería (`0` a `1000`).',
                 'example' => 0,
+            ],
+            'youtube_url' => [
+                'description' => 'URL opcional de un vídeo de YouTube asociado a la entrada (`youtube.com/watch?v=...`, `youtu.be/...`, `embed/` o `shorts/`). Se expone también normalizada como `youtube_embed_url`.',
+                'example' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             ],
             'seo' => [
                 'description' => 'Metadatos SEO explícitos para el `locale` indicado (con fallback automático a `title`, `description` y `tag/tags`).',

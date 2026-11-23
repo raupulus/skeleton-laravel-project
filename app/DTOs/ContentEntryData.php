@@ -40,6 +40,7 @@ readonly class ContentEntryData
         public ?int $coverFileId,
         public array $inlineFileIds,
         public array $gallery,
+        public ?string $youtubeUrl,
         public ?string $seoTitle,
         public ?string $seoDescription,
         public ?string $seoKeywords,
@@ -102,6 +103,9 @@ readonly class ContentEntryData
             coverFileId: isset($validated['cover_file_id']) ? (int) $validated['cover_file_id'] : null,
             inlineFileIds: array_values(array_map('intval', (array) ($validated['inline_file_ids'] ?? []))),
             gallery: $galleryItems,
+            youtubeUrl: array_key_exists('youtube_url', $validated) && is_string($validated['youtube_url']) && trim($validated['youtube_url']) !== ''
+                ? trim($validated['youtube_url'])
+                : null,
             seoTitle: isset($seo['title']) ? (string) $seo['title'] : null,
             seoDescription: isset($seo['description']) ? (string) $seo['description'] : null,
             seoKeywords: isset($seo['keywords']) ? (string) $seo['keywords'] : null,
