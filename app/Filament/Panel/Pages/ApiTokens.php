@@ -58,10 +58,16 @@ class ApiTokens extends Page
     #[Computed]
     public function availableAbilities(): array
     {
-        return [
+        $abilities = [
             TokenAbility::ContentRead->value => TokenAbility::ContentRead->label(),
             TokenAbility::ProfileRead->value => TokenAbility::ProfileRead->label(),
         ];
+
+        if (auth()->user()?->isActiveAdmin()) {
+            $abilities[TokenAbility::ContentWrite->value] = TokenAbility::ContentWrite->label();
+        }
+
+        return $abilities;
     }
 
     /**
@@ -69,16 +75,18 @@ class ApiTokens extends Page
      */
     public function createToken(CreateUserTokenAction $createUserTokenAction): void
     {
+        $allowedAbilities = TokenAbility::allowedPersonalValuesFor(auth()->user());
+
         $this->validate([
             'tokenName' => ['required', 'string', 'max:255'],
             'selectedAbilities' => ['required', 'array', 'min:1'],
-            'selectedAbilities.*' => ['string', Rule::in(TokenAbility::personalTokenValues())],
+            'selectedAbilities.*' => ['string', Rule::in($allowedAbilities)],
         ], [
             'tokenName.required' => __('messages.validation_token_name_required'),
             'tokenName.max' => __('messages.validation_token_name_max'),
         ]);
 
-        $abilities = array_values(array_intersect($this->selectedAbilities, TokenAbility::personalTokenValues()));
+        $abilities = array_values(array_intersect($this->selectedAbilities, $allowedAbilities));
         if ($abilities === []) {
             $abilities = [TokenAbility::ContentRead->value];
         }

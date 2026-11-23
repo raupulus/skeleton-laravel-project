@@ -6,6 +6,7 @@ namespace Tests\Feature\Panel;
 
 use App\Enums\Role;
 use App\Enums\TokenAbility;
+use App\Filament\Admin\Pages\ApiTokens as AdminApiTokens;
 use App\Filament\Panel\Pages\ApiTokens;
 use App\Filament\Panel\Pages\EditProfile;
 use App\Filament\Panel\Widgets\LatestPostsWidget;
@@ -199,5 +200,34 @@ class UserPanelTest extends TestCase
         $onlySuperAdmin->refresh();
         $this->assertTrue($onlySuperAdmin->is_active);
         $this->assertNull($onlySuperAdmin->deleted_at);
+    }
+
+    public function test_regular_user_cannot_assign_content_write_in_panel_and_admin_can_issue_it_in_admin_panel(): void
+    {
+        $user = User::factory()->create(['role' => Role::User, 'is_active' => true]);
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+
+        $this->actingAs($user);
+
+        Livewire::test(ApiTokens::class)
+            ->set('tokenName', 'Escalated')
+            ->set('selectedAbilities', [TokenAbility::ContentWrite->value])
+            ->call('createToken')
+            ->assertHasErrors(['selectedAbilities.0']);
+
+        $this->actingAs($admin);
+        Filament::setCurrentPanel('admin');
+
+        $component = Livewire::test(AdminApiTokens::class)
+            ->set('tokenName', 'Hub Sync')
+            ->set('selectedAbilities', [TokenAbility::ContentWrite->value])
+            ->call('createToken')
+            ->assertHasNoErrors();
+
+        $this->assertNotNull($component->get('plainTextToken'));
+        $this->assertDatabaseHas('personal_access_tokens', [
+            'tokenable_id' => $admin->id,
+            'name' => 'Hub Sync',
+        ]);
     }
 }

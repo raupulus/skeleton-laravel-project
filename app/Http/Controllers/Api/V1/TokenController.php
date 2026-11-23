@@ -57,8 +57,9 @@ class TokenController extends BaseApiController
     public function store(TokenCreateRequest $request, CreateUserTokenAction $createUserTokenAction): JsonResponse
     {
         $validated = $request->validated();
+        $allowedAbilities = TokenAbility::allowedPersonalValuesFor($request->user());
         $abilities = ! empty($validated['abilities']) && is_array($validated['abilities'])
-            ? array_values(array_intersect($validated['abilities'], TokenAbility::personalTokenValues()))
+            ? array_values(array_intersect($validated['abilities'], $allowedAbilities))
             : [TokenAbility::ContentRead->value];
 
         try {

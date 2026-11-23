@@ -98,5 +98,28 @@ class TokenApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonPath('success', false)
             ->assertJsonValidationErrors('abilities.0');
+
+        $this->withHeader('Authorization', "Bearer {$sessionToken}")
+            ->postJson('/api/v1/user/tokens', [
+                'name' => 'escalated-write',
+                'abilities' => [TokenAbility::ContentWrite->value],
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonValidationErrors('abilities.0');
+    }
+
+    public function test_active_admin_can_create_token_with_content_write_ability(): void
+    {
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $sessionToken = $admin->createToken('admin-session', [TokenAbility::Session->value])->plainTextToken;
+
+        $this->withHeader('Authorization', "Bearer {$sessionToken}")
+            ->postJson('/api/v1/user/tokens', [
+                'name' => 'ingest-cli',
+                'abilities' => [TokenAbility::ContentWrite->value],
+            ])
+            ->assertStatus(201)
+            ->assertJsonPath('data.abilities', [TokenAbility::ContentWrite->value]);
     }
 }

@@ -30,7 +30,7 @@ class TokenCreateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'abilities' => ['nullable', 'array'],
-            'abilities.*' => ['string', Rule::in(TokenAbility::personalTokenValues())],
+            'abilities.*' => ['string', Rule::in(TokenAbility::allowedPersonalValuesFor($this->user()))],
         ];
     }
 
