@@ -159,6 +159,15 @@
 </div>
 
 {{-- ============================================================
+     SLIDES / CARRUSEL ZONA HOME
+     ============================================================ --}}
+@if(!isset($slides) || $slides->isNotEmpty())
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <x-slide-carousel zone="home" :slides="$slides ?? null" />
+</div>
+@endif
+
+{{-- ============================================================
      SECCIONES DINÁMICAS (desde BD, editables en Filament)
      ============================================================ --}}
 @if($sections->count())
@@ -170,13 +179,6 @@
     </div>
 </div>
 @endif
-
-{{-- ============================================================
-     SLIDES / CARRUSEL ZONA HOME
-     ============================================================ --}}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <x-slide-carousel zone="home" :slides="$slides ?? null" />
-</div>
 
 {{-- ============================================================
      ÚLTIMOS POSTS (documentación)

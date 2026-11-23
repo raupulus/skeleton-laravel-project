@@ -4,9 +4,11 @@ namespace Tests\Feature\Web;
 
 use App\Models\Post;
 use App\Models\Section;
+use App\Models\Slide;
 use App\Models\User;
 use Database\Seeders\SectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class PublicRoutesTest extends TestCase
@@ -84,5 +86,32 @@ class PublicRoutesTest extends TestCase
             ->assertSee('Skeleton Laravel Project nació como una necesidad', false)
             ->assertSee('<strong>negrita</strong>', false)
             ->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_home_renders_slide_carousel_below_panels_and_above_sections(): void
+    {
+        Cache::flush();
+
+        Slide::factory()->create([
+            'zone' => 'home',
+            'is_active' => true,
+            'title' => ['es' => 'Slide Home Ordenado', 'en' => 'Ordered Home Slide'],
+            'order' => 1,
+        ]);
+
+        Section::factory()->create([
+            'zone' => 'home',
+            'title' => ['es' => 'Sección Home Posterior', 'en' => 'Later Home Section'],
+            'order' => 1,
+        ]);
+
+        $this->withSession(['locale' => 'es'])
+            ->get('/')
+            ->assertOk()
+            ->assertSeeInOrder([
+                __('messages.home_panels_title', [], 'es'),
+                'Slide Home Ordenado',
+                'Sección Home Posterior',
+            ]);
     }
 }
