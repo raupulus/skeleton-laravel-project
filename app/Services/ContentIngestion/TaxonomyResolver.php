@@ -7,6 +7,7 @@ namespace App\Services\ContentIngestion;
 use App\DTOs\ContentEntryData;
 use App\Models\Category;
 use App\Models\Tag;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
 
 /**
@@ -144,13 +145,17 @@ class TaxonomyResolver
 
         $label = Str::headline(str_replace('-', ' ', $slug));
 
-        return Category::query()->create([
-            'parent_id' => $parentId,
-            'slug' => $slug,
-            'name' => [$locale => $label],
-            'is_active' => true,
-            'order' => 0,
-        ]);
+        try {
+            return Category::query()->create([
+                'parent_id' => $parentId,
+                'slug' => $slug,
+                'name' => [$locale => $label],
+                'is_active' => true,
+                'order' => 0,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return Category::query()->where('slug', $slug)->first();
+        }
     }
 
     /**
@@ -174,10 +179,14 @@ class TaxonomyResolver
 
         $label = Str::headline(str_replace('-', ' ', $slug));
 
-        return Tag::query()->create([
-            'slug' => $slug,
-            'name' => [$locale => $label],
-            'is_active' => true,
-        ]);
+        try {
+            return Tag::query()->create([
+                'slug' => $slug,
+                'name' => [$locale => $label],
+                'is_active' => true,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return Tag::query()->where('slug', $slug)->first();
+        }
     }
 }

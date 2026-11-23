@@ -89,6 +89,10 @@ class FilePolicy
             return true;
         }
 
+        if ($file->relationLoaded('user') && $file->user instanceof User) {
+            return $file->user->role !== Role::SuperAdmin;
+        }
+
         return ! User::query()
             ->whereKey((int) $file->user_id)
             ->where('role', Role::SuperAdmin->value)

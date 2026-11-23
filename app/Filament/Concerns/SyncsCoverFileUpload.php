@@ -19,6 +19,8 @@ trait SyncsCoverFileUpload
 
     protected bool $shouldSyncCoverFile = false;
 
+    protected bool $hadInitialCoverFile = false;
+
     /**
      * Precarga el ID de la portada actual (`role = 'cover'`) en el formulario de edición.
      *
@@ -27,9 +29,9 @@ trait SyncsCoverFileUpload
      */
     protected function fillCoverFileIntoFormData(array $data, Model $record): array
     {
-        if (method_exists($record, 'coverFile')) {
-            $data['cover_file_id'] = $record->coverFile()?->id;
-        }
+        $coverId = method_exists($record, 'coverFile') ? $record->coverFile()?->id : null;
+        $this->hadInitialCoverFile = $coverId !== null;
+        $data['cover_file_id'] = $coverId;
 
         return $data;
     }
@@ -59,6 +61,19 @@ trait SyncsCoverFileUpload
 
         $this->shouldSyncCoverFile = true;
 
+        if ($value === null) {
+            $this->pendingCoverFileId = null;
+
+            // Solo limpia la columna legacy y desvincula File si existía una portada polimórfica previa.
+            if ($this->hadInitialCoverFile) {
+                $data['image'] = null;
+            } else {
+                $this->shouldSyncCoverFile = false;
+            }
+
+            return $data;
+        }
+
         if ($value instanceof UploadedFile) {
             $owner = auth()->user();
             $file = app(FileStorageService::class)->storeUploadedFile(
@@ -80,7 +95,11 @@ trait SyncsCoverFileUpload
         }
 
         $this->pendingCoverFileId = null;
-        $data['image'] = null;
+        if ($this->hadInitialCoverFile) {
+            $data['image'] = null;
+        } else {
+            $this->shouldSyncCoverFile = false;
+        }
 
         return $data;
     }

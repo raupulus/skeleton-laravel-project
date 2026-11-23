@@ -362,4 +362,26 @@ class ResourcesCrudTest extends TestCase
 
         $this->assertSame($cover->id, $post->fresh(['files'])?->coverFile()?->id);
     }
+
+    public function test_edit_post_preserves_legacy_image_column_when_cover_file_not_present(): void
+    {
+        $this->actingAs($this->superAdmin);
+
+        $post = Post::factory()->published()->create([
+            'user_id' => $this->superAdmin->id,
+            'image' => 'posts/legacy-portada.webp',
+            'title' => ['es' => 'Post Legacy Original'],
+        ]);
+
+        Livewire::test(EditPost::class, ['record' => $post->getKey()])
+            ->fillForm([
+                'title' => ['es' => 'Post Legacy Editado'],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $fresh = $post->fresh();
+        $this->assertSame('Post Legacy Editado', $fresh?->getTranslation('title', 'es'));
+        $this->assertSame('posts/legacy-portada.webp', $fresh?->image);
+    }
 }

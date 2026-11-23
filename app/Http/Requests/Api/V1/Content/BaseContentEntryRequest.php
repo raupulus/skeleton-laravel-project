@@ -7,6 +7,7 @@ namespace App\Http\Requests\Api\V1\Content;
 use App\Contracts\ContentCollectionHandler;
 use App\DTOs\ContentEntryData;
 use App\Enums\ContentStatus;
+use App\Models\File;
 use App\Models\User;
 use App\Rules\ValidContentFile;
 use App\Services\ContentIngestion\ContentIngestionRegistry;
@@ -46,6 +47,7 @@ abstract class BaseContentEntryRequest extends FormRequest
 
         $actor = $this->user();
         $actorUser = $actor instanceof User ? $actor : null;
+        $preloadedFiles = $this->preloadReferencedFiles();
 
         $rules = [
             'locale' => ['nullable', 'string', Rule::in($availableLocales)],
@@ -66,11 +68,11 @@ abstract class BaseContentEntryRequest extends FormRequest
             'tag' => ['nullable', 'string', 'max:100'],
             'tags' => ['nullable', 'array', 'max:30'],
             'tags.*' => ['string', 'max:100'],
-            'cover_file_id' => ['nullable', 'integer', new ValidContentFile($actorUser, requireImage: true)],
+            'cover_file_id' => ['nullable', 'integer', new ValidContentFile($actorUser, requireImage: true, preloadedFiles: $preloadedFiles)],
             'inline_file_ids' => ['nullable', 'array', 'max:50'],
-            'inline_file_ids.*' => ['integer', new ValidContentFile($actorUser, requireImage: false)],
+            'inline_file_ids.*' => ['integer', new ValidContentFile($actorUser, requireImage: false, preloadedFiles: $preloadedFiles)],
             'gallery' => ['nullable', 'array', 'max:30'],
-            'gallery.*.file_id' => ['required', 'integer', new ValidContentFile($actorUser, requireImage: true)],
+            'gallery.*.file_id' => ['required', 'integer', new ValidContentFile($actorUser, requireImage: true, preloadedFiles: $preloadedFiles)],
             'gallery.*.alt' => ['nullable', 'string', 'max:255'],
             'gallery.*.caption' => ['nullable', 'string', 'max:500'],
             'gallery.*.position' => ['nullable', 'integer', 'min:0', 'max:1000'],
@@ -269,5 +271,54 @@ abstract class BaseContentEntryRequest extends FormRequest
         }
 
         return app(ContentIngestionRegistry::class)->resolve($collection);
+    }
+
+    /**
+     * Precarga en una única consulta los registros `File` referenciados para evitar N+1 en listas grandes.
+     *
+     * @return array<int, File>
+     */
+    private function preloadReferencedFiles(): array
+    {
+        $ids = [];
+
+        $cover = $this->input('cover_file_id');
+        if (is_int($cover) || (is_string($cover) && ctype_digit($cover))) {
+            $ids[] = (int) $cover;
+        }
+
+        $inline = $this->input('inline_file_ids');
+        if (is_array($inline)) {
+            foreach ($inline as $item) {
+                if (is_int($item) || (is_string($item) && ctype_digit($item))) {
+                    $ids[] = (int) $item;
+                }
+            }
+        }
+
+        $gallery = $this->input('gallery');
+        if (is_array($gallery)) {
+            foreach ($gallery as $item) {
+                $fileId = is_array($item) ? ($item['file_id'] ?? null) : null;
+                if (is_int($fileId) || (is_string($fileId) && ctype_digit($fileId))) {
+                    $ids[] = (int) $fileId;
+                }
+            }
+        }
+
+        $ids = array_values(array_unique($ids));
+        if ($ids === []) {
+            return [];
+        }
+
+        /** @var array<int, File> $files */
+        $files = File::query()
+            ->with('user:id,role')
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy('id')
+            ->all();
+
+        return $files;
     }
 }

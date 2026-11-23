@@ -79,6 +79,8 @@ class ContentMediaApiController extends BaseApiController
             file: $file,
             alt: $validated['alt'] ?? null,
             title: $validated['title'] ?? null,
+            updateAlt: array_key_exists('alt', $validated),
+            updateTitle: array_key_exists('title', $validated),
         );
 
         return $this->respondOk(

@@ -17,9 +17,13 @@ use Illuminate\Support\Facades\Storage;
  */
 class ValidContentFile implements ValidationRule
 {
+    /**
+     * @param  array<int, File>  $preloadedFiles
+     */
     public function __construct(
         private readonly ?User $actor,
         private readonly bool $requireImage = false,
+        private readonly array $preloadedFiles = [],
     ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
@@ -30,8 +34,9 @@ class ValidContentFile implements ValidationRule
             return;
         }
 
-        $file = File::query()->find((int) $value);
-        if ($file === null) {
+        $fileId = (int) $value;
+        $file = $this->preloadedFiles[$fileId] ?? File::query()->with('user:id,role')->find($fileId);
+        if (! $file instanceof File) {
             $fail(__('messages.validation_file_not_found'));
 
             return;

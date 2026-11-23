@@ -101,17 +101,23 @@ class FileStorageService
 
     /**
      * Actualiza los textos descriptivos (`alt` y `title`) del archivo sin tocar el binario en disco.
+     * Permite limpiar explícitamente valores con `null` cuando `updateAlt`/`updateTitle` son verdaderos.
      */
-    public function updateMetadata(File $file, ?string $alt = null, ?string $title = null): File
-    {
+    public function updateMetadata(
+        File $file,
+        ?string $alt = null,
+        ?string $title = null,
+        bool $updateAlt = false,
+        bool $updateTitle = false,
+    ): File {
         $updates = [];
 
-        if ($alt !== null) {
-            $updates['alt'] = $this->sanitizeText($alt);
+        if ($updateAlt || $alt !== null) {
+            $updates['alt'] = $alt !== null ? $this->sanitizeText($alt) : null;
         }
 
-        if ($title !== null) {
-            $updates['title'] = $this->sanitizeText($title);
+        if ($updateTitle || $title !== null) {
+            $updates['title'] = $title !== null ? $this->sanitizeText($title) : null;
         }
 
         if ($updates !== []) {
@@ -123,7 +129,7 @@ class FileStorageService
 
     /**
      * Sustituye los píxeles de una imagen existente manteniendo exactamente su mismo `File::id`
-     * y regenerando sus miniaturas in-place para no romper enlaces ni Markdown publicado.
+     * y regenerando sus miniaturas in-place de forma atómica frente a fallos SQL o de almacenamiento.
      *
      * @throws InvalidArgumentException Si el registro no es imagen o el nuevo archivo es inválido.
      */
@@ -161,32 +167,62 @@ class FileStorageService
         $visibility = $file->is_private ? 'private' : 'public';
 
         $storage = Storage::disk($file->disk);
-        if (! $storage->put($targetRelPath, $webpBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
-            throw new RuntimeException('Unable to write replacement image to storage.');
-        }
-
-        if ($oldRelPath !== '' && $oldRelPath !== $targetRelPath && $storage->exists($oldRelPath)) {
-            $storage->delete($oldRelPath);
-        }
-
+        $previousBinary = ($oldRelPath !== '' && $storage->exists($oldRelPath)) ? $storage->get($oldRelPath) : null;
+        $previousVisibility = $file->is_private ? 'private' : 'public';
         $originalName = $this->sanitizeOriginalName($uploadedFile->getClientOriginalName());
 
-        return DB::transaction(function () use ($file, $image, $newName, $originalName, $webpBinary, $relativeDir, $visibility, $storage): File {
-            $file->update([
-                'name' => $newName,
-                'original_name' => $originalName ?? $file->original_name,
-                'mime_type' => 'image/webp',
-                'extension' => 'webp',
-                'sha256' => hash('sha256', $webpBinary),
-                'size' => strlen($webpBinary),
-                'width' => $image->width(),
-                'height' => $image->height(),
-            ]);
+        try {
+            if (! $storage->put($targetRelPath, $webpBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
+                throw new RuntimeException('Unable to write replacement image to storage.');
+            }
 
-            $this->regenerateThumbnailsInPlace($file, $image, $relativeDir, $newName, $visibility, $storage);
+            return DB::transaction(function () use (
+                $file,
+                $image,
+                $newName,
+                $originalName,
+                $webpBinary,
+                $relativeDir,
+                $visibility,
+                $storage,
+                $oldRelPath,
+                $targetRelPath,
+            ): File {
+                $file->update([
+                    'name' => $newName,
+                    'original_name' => $originalName ?? $file->original_name,
+                    'mime_type' => 'image/webp',
+                    'extension' => 'webp',
+                    'sha256' => hash('sha256', $webpBinary),
+                    'size' => strlen($webpBinary),
+                    'width' => $image->width(),
+                    'height' => $image->height(),
+                ]);
 
-            return $file->refresh()->load('thumbnails');
-        });
+                $obsoletePaths = $this->regenerateThumbnailsInPlace($file, $image, $relativeDir, $newName, $visibility, $storage);
+
+                if ($oldRelPath !== '' && $oldRelPath !== $targetRelPath) {
+                    $obsoletePaths[] = $oldRelPath;
+                }
+
+                if ($obsoletePaths !== []) {
+                    $diskName = $file->disk;
+                    DB::afterCommit(static function () use ($diskName, $obsoletePaths): void {
+                        Storage::disk($diskName)->delete(array_values(array_unique($obsoletePaths)));
+                    });
+                }
+
+                return $file->refresh()->load('thumbnails');
+            });
+        } catch (\Throwable $e) {
+            if ($oldRelPath === $targetRelPath && is_string($previousBinary)) {
+                $storage->put($oldRelPath, $previousBinary, ['visibility' => $previousVisibility, 'mimetype' => $file->mime_type]);
+            } elseif ($oldRelPath !== $targetRelPath && $storage->exists($targetRelPath)) {
+                $storage->delete($targetRelPath);
+            }
+
+            throw $e;
+        }
     }
 
     /**
@@ -292,25 +328,31 @@ class FileStorageService
 
     /**
      * Decodifica una imagen desde disco soportando GD estándar y formatos HEIC/AVIF vía Imagick.
+     *
+     * @throws InvalidArgumentException Si el binario está corrupto o no puede decodificarse.
      */
     private function decodeImage(string $sourcePath, string $mime): ImageInterface
     {
-        $manager = ImageManager::usingDriver(Driver::class);
+        try {
+            $manager = ImageManager::usingDriver(Driver::class);
 
-        if (in_array($mime, File::IMAGICK_ONLY_MIMES, true)) {
-            $imagick = new \Imagick($sourcePath);
-            $imagick->autoOrient();
-            $imagick->setImageFormat('png');
-            $pngBlob = $imagick->getImageBlob();
-            $imagick->clear();
+            if (in_array($mime, File::IMAGICK_ONLY_MIMES, true)) {
+                $imagick = new \Imagick($sourcePath);
+                $imagick->autoOrient();
+                $imagick->setImageFormat('png');
+                $pngBlob = $imagick->getImageBlob();
+                $imagick->clear();
 
-            return $manager->decodeBinary($pngBlob);
+                return $manager->decodeBinary($pngBlob);
+            }
+
+            $image = $manager->decodePath($sourcePath);
+            $image->orient();
+
+            return $image;
+        } catch (\Throwable $e) {
+            throw new InvalidArgumentException('Uploaded file could not be decoded as a valid image.', 0, $e);
         }
-
-        $image = $manager->decodePath($sourcePath);
-        $image->orient();
-
-        return $image;
     }
 
     /**
@@ -473,6 +515,9 @@ class FileStorageService
 
     /**
      * Regenera o elimina las miniaturas de un File preservando los IDs de fila existentes.
+     * Devuelve la lista de rutas obsoletas en disco para eliminarlas tras confirmar la transacción.
+     *
+     * @return list<string>
      */
     private function regenerateThumbnailsInPlace(
         File $file,
@@ -481,9 +526,10 @@ class FileStorageService
         string $fileName,
         string $visibility,
         Filesystem $storage,
-    ): void {
+    ): array {
         $existingByKey = $file->thumbnails()->get()->keyBy('key');
         $keptKeys = [];
+        $obsoletePaths = [];
 
         foreach (File::THUMBNAIL_WIDTHS as $key => $targetWidth) {
             if ($image->width() <= $targetWidth && $key !== 'micro') {
@@ -508,8 +554,8 @@ class FileStorageService
             $existing = $existingByKey->get($key);
             if ($existing !== null) {
                 $oldThumbPath = $existing->relativePath();
-                if ($oldThumbPath !== '' && $oldThumbPath !== $thumbPath && $storage->exists($oldThumbPath)) {
-                    $storage->delete($oldThumbPath);
+                if ($oldThumbPath !== '' && $oldThumbPath !== $thumbPath) {
+                    $obsoletePaths[] = $oldThumbPath;
                 }
 
                 $existing->update([
@@ -546,11 +592,13 @@ class FileStorageService
             }
 
             $obsoletePath = $obsoleteThumb->relativePath();
-            if ($obsoletePath !== '' && $storage->exists($obsoletePath)) {
-                $storage->delete($obsoletePath);
+            if ($obsoletePath !== '') {
+                $obsoletePaths[] = $obsoletePath;
             }
             $obsoleteThumb->delete();
         }
+
+        return $obsoletePaths;
     }
 
     /**
@@ -630,12 +678,27 @@ class FileStorageService
     }
 
     /**
-     * Resuelve el subdirectorio limpio dentro del disco.
+     * Resuelve el subdirectorio limpio dentro del disco bloqueando secuencias de traversal (`..`).
      */
     private function resolveDirectory(string $module, ?string $directory): string
     {
-        if (is_string($directory) && trim($directory, '/') !== '') {
-            return trim($directory, '/');
+        if (is_string($directory) && trim($directory, "/\\ \t\n\r\0\x0B") !== '') {
+            $segments = [];
+            foreach (explode('/', str_replace(['\\', "\0"], ['/', ''], $directory)) as $segment) {
+                $segment = trim($segment);
+                if ($segment === '' || $segment === '.' || $segment === '..') {
+                    continue;
+                }
+
+                $cleanSegment = (string) preg_replace('/[^a-zA-Z0-9_-]/', '', $segment);
+                if ($cleanSegment !== '') {
+                    $segments[] = $cleanSegment;
+                }
+            }
+
+            if ($segments !== []) {
+                return implode('/', $segments);
+            }
         }
 
         return 'files/'.$module.'/'.now()->format('Y/m');

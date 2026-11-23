@@ -95,7 +95,7 @@ class StaticPageController extends Controller
         bool $noindex,
     ): View {
         $page = Page::where('slug', $slug)
-            ->with('user:id,name')
+            ->with(['user:id,name', 'files.thumbnails', 'tags'])
             ->publishedAndActive()
             ->first();
 

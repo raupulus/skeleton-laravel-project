@@ -10,6 +10,7 @@ use App\Http\Requests\Api\V1\Content\StoreContentEntryRequest;
 use App\Http\Requests\Api\V1\Content\UpdateContentEntryRequest;
 use App\Models\User;
 use App\Services\ContentIngestion\ContentIngestionRegistry;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -88,7 +89,12 @@ class ContentIngestionApiController extends BaseApiController
 
         /** @var User $actor */
         $actor = $request->user();
-        $record = $handler->create($dto, $actor);
+
+        try {
+            $record = $handler->create($dto, $actor);
+        } catch (UniqueConstraintViolationException) {
+            return $this->respondError(__('messages.api_content_conflict'), 409);
+        }
 
         return $this->respondCreated(
             data: $handler->toResponseArray($record, $request),

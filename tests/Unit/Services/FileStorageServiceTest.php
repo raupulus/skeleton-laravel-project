@@ -181,9 +181,38 @@ class FileStorageServiceTest extends TestCase
             $this->assertSame(1400, $replaced->width);
             $this->assertSame(700, $replaced->height);
             $this->assertSame('large', $replaced->thumbnailModel('large')?->key);
+
+            // Sanitización contra traversal en resolveDirectory() y actualización con null en updateMetadata()
+            $sanitizedFile = $service->storeUploadedFile(
+                uploadedFile: new UploadedFile($tmpReplace, 'traversal.jpg', 'image/jpeg', null, true),
+                module: 'content',
+                directory: '../../etc/passwd',
+            );
+            $this->assertSame('etc/passwd', $sanitizedFile->path);
+
+            $cleared = $service->updateMetadata($sanitizedFile, alt: null, updateAlt: true);
+            $this->assertNull($cleared->alt);
         } finally {
             @unlink($tmpOriginal);
             @unlink($tmpReplace);
+        }
+    }
+
+    public function test_corrupt_image_binary_throws_invalid_argument_instead_of_server_error(): void
+    {
+        Storage::fake('public');
+
+        $tmpCorrupt = tempnam(sys_get_temp_dir(), 'corrupt_');
+        $this->assertIsString($tmpCorrupt);
+        file_put_contents($tmpCorrupt, "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00truncated");
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            app(FileStorageService::class)->storeUploadedFile(
+                new UploadedFile($tmpCorrupt, 'corrupt.jpg', 'image/jpeg', null, true)
+            );
+        } finally {
+            @unlink($tmpCorrupt);
         }
     }
 

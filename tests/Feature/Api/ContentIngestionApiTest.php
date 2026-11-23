@@ -398,6 +398,29 @@ MD;
                 ->assertJsonPath('data.alt', 'Alt limpio')
                 ->assertJsonPath('data.title', 'Título actualizado');
 
+            // Enviar null explícito limpia alt sin borrar title
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->patchJson("/api/v1/content/media/{$ownId}", ['alt' => null])
+                ->assertOk()
+                ->assertJsonPath('data.alt', null)
+                ->assertJsonPath('data.title', 'Título actualizado');
+
+            // Un JPEG con cabecera válida pero contenido truncado/corrupto responde 422 en lugar de 500
+            $corruptPath = tempnam(sys_get_temp_dir(), 'corrupt_jpg_');
+            $this->assertIsString($corruptPath);
+            file_put_contents($corruptPath, "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00corrupt-payload");
+
+            try {
+                $this->withHeader('Authorization', "Bearer {$adminToken}")
+                    ->post('/api/v1/content/media', [
+                        'file' => new UploadedFile($corruptPath, 'roto.jpg', 'image/jpeg', null, true),
+                    ], ['Accept' => 'application/json'])
+                    ->assertStatus(422)
+                    ->assertJsonPath('success', false);
+            } finally {
+                @unlink($corruptPath);
+            }
+
             $this->withHeader('Authorization', "Bearer {$adminToken}")
                 ->post("/api/v1/content/media/{$ownId}/replace", [
                     'file' => $this->makeUploadedJpeg('reemplazo.jpg', 1400, 700),

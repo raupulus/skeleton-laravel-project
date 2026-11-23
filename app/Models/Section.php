@@ -24,7 +24,7 @@ use Spatie\Translatable\HasTranslations;
  * @property string $zone Zona del frontend donde aparece (home, about...)
  * @property string|null $title Título opcional traducible en el idioma activo
  * @property string|null $description Descripción corta traducible en el idioma activo
- * @property string|null $content Contenido HTML rico traducible en el idioma activo
+ * @property string|null $content Contenido en Markdown nativo traducible en el idioma activo
  * @property string|null $image Imagen asociada a la sección
  * @property int $order Orden de aparición dentro de la zona
  * @property Carbon $created_at Fecha de creación

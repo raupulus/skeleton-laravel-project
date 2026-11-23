@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Web;
 
+use App\Models\Page;
 use App\Models\Post;
+use App\Services\FileStorageService;
 use App\Services\SeoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SeoMetadataTest extends TestCase
@@ -73,5 +77,27 @@ class SeoMetadataTest extends TestCase
         $jsonLd = $seo->toJsonLd();
         $articleNode = $jsonLd['@graph'][1] ?? [];
         $this->assertSame('Organization', $articleNode['author']['@type'] ?? null);
+    }
+
+    public function test_static_page_loads_polymorphic_cover_file_open_graph_metadata(): void
+    {
+        Storage::fake('public');
+
+        $page = Page::factory()->published()->create([
+            'slug' => 'about',
+            'title' => ['es' => 'Sobre Nosotros', 'en' => 'About Us'],
+        ]);
+
+        $file = app(FileStorageService::class)->storeUploadedFile(
+            uploadedFile: UploadedFile::fake()->image('about-cover.jpg', 1200, 675),
+            module: 'content',
+        );
+        $page->syncCoverFile($file->id, 'Portada corporativa');
+
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('<meta property="og:image:type" content="image/webp">', false)
+            ->assertSee('<meta property="og:image:width" content="1200">', false)
+            ->assertSee('<meta property="og:image:height" content="675">', false);
     }
 }

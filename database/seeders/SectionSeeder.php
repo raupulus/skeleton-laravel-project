@@ -32,8 +32,8 @@ class SectionSeeder extends Seeder
                     'en' => 'This skeleton includes authentication, admin panel, REST API, translations, SEO and Docker. Everything configured and ready for you to start building your next Laravel project without wasting time on the foundation.',
                 ],
                 'content' => [
-                    'es' => '<p>Diseñado por y para desarrolladores mid-senior que quieren un punto de partida sólido. Cada componente sigue las mejores prácticas de Laravel: PSR-12, tipado completo, Service Layer, seeders idempotentes y tests incluidos.</p>',
-                    'en' => '<p>Designed by and for mid-senior developers who want a solid starting point. Each component follows Laravel best practices: PSR-12, full typing, Service Layer, idempotent seeders and tests included.</p>',
+                    'es' => 'Diseñado por y para desarrolladores mid-senior que quieren un punto de partida sólido. Cada componente sigue las mejores prácticas de Laravel: PSR-12, tipado completo, Service Layer, seeders idempotentes y tests incluidos.',
+                    'en' => 'Designed by and for mid-senior developers who want a solid starting point. Each component follows Laravel best practices: PSR-12, full typing, Service Layer, idempotent seeders and tests included.',
                 ],
                 'order' => 1,
             ],
@@ -75,8 +75,8 @@ class SectionSeeder extends Seeder
                     'en' => 'About this project',
                 ],
                 'content' => [
-                    'es' => '<p>Skeleton Laravel Project nació como una necesidad de tener una base sólida y profesional para iniciar nuevos proyectos Laravel sin repetir la misma configuración inicial una y otra vez.</p><p>Incluye las funcionalidades más comunes de cualquier aplicación web moderna: autenticación, gestión de contenido, API REST, panel de administración, traducciones, SEO y despliegue con Docker.</p>',
-                    'en' => '<p>Skeleton Laravel Project was born from the need to have a solid and professional foundation for starting new Laravel projects without repeating the same initial setup over and over.</p><p>It includes the most common features of any modern web application: authentication, content management, REST API, admin panel, translations, SEO and Docker deployment.</p>',
+                    'es' => "Skeleton Laravel Project nació como una necesidad de tener una base sólida y profesional para iniciar nuevos proyectos Laravel sin repetir la misma configuración inicial una y otra vez.\n\nIncluye las funcionalidades más comunes de cualquier aplicación web moderna: autenticación, gestión de contenido, API REST, panel de administración, traducciones, SEO y despliegue con Docker.",
+                    'en' => "Skeleton Laravel Project was born from the need to have a solid and professional foundation for starting new Laravel projects without repeating the same initial setup over and over.\n\nIt includes the most common features of any modern web application: authentication, content management, REST API, admin panel, translations, SEO and Docker deployment.",
                 ],
                 'order' => 1,
             ],
@@ -88,8 +88,8 @@ class SectionSeeder extends Seeder
                     'en' => 'Open Source',
                 ],
                 'content' => [
-                    'es' => '<p>Este proyecto es open source y está disponible en GitHub. Las contribuciones son bienvenidas: reporta bugs, sugiere mejoras o envía pull requests.</p>',
-                    'en' => '<p>This project is open source and available on GitHub. Contributions are welcome: report bugs, suggest improvements or send pull requests.</p>',
+                    'es' => 'Este proyecto es open source y está disponible en GitHub. Las contribuciones son bienvenidas: reporta bugs, sugiere mejoras o envía pull requests.',
+                    'en' => 'This project is open source and available on GitHub. Contributions are welcome: report bugs, suggest improvements or send pull requests.',
                 ],
                 'order' => 2,
             ],
@@ -118,8 +118,8 @@ class SectionSeeder extends Seeder
                     'en' => 'Location',
                 ],
                 'content' => [
-                    'es' => '<p>Madrid, España.</p>',
-                    'en' => '<p>Madrid, Spain.</p>',
+                    'es' => 'Madrid, España.',
+                    'en' => 'Madrid, Spain.',
                 ],
                 'order' => 2,
             ],

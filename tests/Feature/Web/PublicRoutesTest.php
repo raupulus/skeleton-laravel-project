@@ -3,7 +3,9 @@
 namespace Tests\Feature\Web;
 
 use App\Models\Post;
+use App\Models\Section;
 use App\Models\User;
+use Database\Seeders\SectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -57,5 +59,30 @@ class PublicRoutesTest extends TestCase
         $response->assertStatus(200)
             ->assertSee('<link rel="canonical"', false)
             ->assertSee('application/ld+json', false);
+    }
+
+    public function test_seeded_sections_render_markdown_safely_on_home_and_about(): void
+    {
+        $this->seed(SectionSeeder::class);
+
+        $this->withSession(['locale' => 'es'])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Diseñado por y para desarrolladores mid-senior', false);
+
+        Section::factory()->create([
+            'zone' => 'about',
+            'slug' => 'about-md-segura',
+            'title' => ['es' => 'Sección Markdown', 'en' => 'Markdown Section'],
+            'content' => ['es' => "Texto en **negrita**.\n\n<script>alert(1)</script>"],
+            'order' => 99,
+        ]);
+
+        $this->withSession(['locale' => 'es'])
+            ->get('/about')
+            ->assertOk()
+            ->assertSee('Skeleton Laravel Project nació como una necesidad', false)
+            ->assertSee('<strong>negrita</strong>', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
     }
 }

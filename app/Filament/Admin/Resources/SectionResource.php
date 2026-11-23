@@ -94,12 +94,12 @@ class SectionResource extends Resource
                 Tab::make(__('filament.tab_spanish'))->schema([
                     ContentFormComponents::primaryTranslatableText('title.es', __('filament.title').' (ES)'),
                     Forms\Components\Textarea::make('description.es')->label(__('filament.description').' (ES)')->maxLength(1000),
-                    ContentFormComponents::compactRichEditor('content.es', __('filament.content').' (ES)'),
+                    ContentFormComponents::compactMarkdownEditor('content.es', __('filament.content').' (ES)'),
                 ]),
                 Tab::make(__('filament.tab_english'))->schema([
                     Forms\Components\TextInput::make('title.en')->label(__('filament.title').' (EN)')->maxLength(255),
                     Forms\Components\Textarea::make('description.en')->label(__('filament.description').' (EN)')->maxLength(1000),
-                    ContentFormComponents::compactRichEditor('content.en', __('filament.content').' (EN)'),
+                    ContentFormComponents::compactMarkdownEditor('content.en', __('filament.content').' (EN)'),
                 ]),
             ])->columnSpanFull(),
 
