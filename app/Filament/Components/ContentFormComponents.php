@@ -36,6 +36,22 @@ class ContentFormComponents
     }
 
     /**
+     * Crea un editor Markdown nativo con barra compacta adaptable a pantallas estrechas.
+     */
+    public static function compactMarkdownEditor(string $name, string $label): Forms\Components\MarkdownEditor
+    {
+        return Forms\Components\MarkdownEditor::make($name)
+            ->label($label)
+            ->toolbarButtons([
+                ['bold', 'italic', 'strike', 'link'],
+                ['heading'],
+                ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
+                ['table'],
+                ['undo', 'redo'],
+            ]);
+    }
+
+    /**
      * Crea el campo de texto principal en español que autogenera slug en creación si está vacío.
      */
     public static function primaryTranslatableText(

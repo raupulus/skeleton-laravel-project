@@ -112,12 +112,12 @@ class PostResource extends Resource
                     Tabs::make(__('filament.translations'))->tabs([
                         Tab::make(__('filament.tab_spanish'))->schema([
                             ContentFormComponents::primaryTranslatableText('title.es', __('filament.title').' (ES)'),
-                            ContentFormComponents::compactRichEditor('content.es', __('filament.content').' (ES)'),
+                            ContentFormComponents::compactMarkdownEditor('content.es', __('filament.content').' (ES)'),
                             Forms\Components\Textarea::make('excerpt.es')->label(__('filament.excerpt').' (ES)')->maxLength(1000),
                         ]),
                         Tab::make(__('filament.tab_english'))->schema([
                             Forms\Components\TextInput::make('title.en')->label(__('filament.title').' (EN)')->maxLength(255),
-                            ContentFormComponents::compactRichEditor('content.en', __('filament.content').' (EN)'),
+                            ContentFormComponents::compactMarkdownEditor('content.en', __('filament.content').' (EN)'),
                             Forms\Components\Textarea::make('excerpt.en')->label(__('filament.excerpt').' (EN)')->maxLength(1000),
                         ]),
                     ])->columnSpanFull(),

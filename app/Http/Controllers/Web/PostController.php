@@ -105,7 +105,7 @@ class PostController extends Controller
     {
         $post = Post::where('slug', $slug)
             ->publishedAndActive()
-            ->with('categories:id,slug,name', 'user:id,name')
+            ->with('categories:id,slug,name', 'user:id,name', 'files')
             ->firstOrFail();
 
         $seo->fromModel($post)

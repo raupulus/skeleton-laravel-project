@@ -8,13 +8,14 @@ use App\Services\HtmlSanitizerService;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Trait para sanear en servidor el contenido HTML enriquecido (RichEditor)
- * y bloques modulares antes de persistirlo en columnas JSONB traducibles.
+ * Trait para proteger campos de contenido antes de persistirlos en columnas JSONB traducibles.
+ * Cuando el contenido es un array de bloques modulares, sanea recursivamente su HTML;
+ * cuando es una cadena Markdown, la preserva intacta eliminando únicamente bytes NUL.
  */
 trait SanitizesHtmlContent
 {
     /**
-     * Registra el evento saving para limpiar etiquetas y atributos peligrosos (XSS).
+     * Registra el evento saving para sanear bloques modulares o limpiar bytes NUL en Markdown.
      */
     public static function bootSanitizesHtmlContent(): void
     {
@@ -35,7 +36,13 @@ trait SanitizesHtmlContent
 
                 $sanitized = [];
                 foreach ($translations as $locale => $value) {
-                    $sanitized[$locale] = HtmlSanitizerService::sanitizeValue($value);
+                    if (is_array($value)) {
+                        $sanitized[$locale] = HtmlSanitizerService::sanitizeValue($value);
+                    } elseif (is_string($value)) {
+                        $sanitized[$locale] = str_replace("\0", '', $value);
+                    } else {
+                        $sanitized[$locale] = $value;
+                    }
                 }
 
                 $model->setTranslations($field, $sanitized);

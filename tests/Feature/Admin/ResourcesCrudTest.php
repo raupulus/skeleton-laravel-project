@@ -153,7 +153,7 @@ class ResourcesCrudTest extends TestCase
             ->fillForm([
                 'title' => ['es' => 'Artículo Filament CRUD'],
                 'slug' => 'articulo-filament-crud',
-                'content' => ['es' => '<p>Contenido de prueba</p>'],
+                'content' => ['es' => "## Título\n\nContenido de prueba en **Markdown**."],
                 'status' => ContentStatus::Published->value,
                 'is_active' => true,
             ])
@@ -165,7 +165,7 @@ class ResourcesCrudTest extends TestCase
             ->fillForm([
                 'title' => ['es' => 'Página Filament CRUD'],
                 'slug' => 'pagina-filament-crud',
-                'content' => ['es' => '<p>Contenido página</p>'],
+                'content' => ['es' => "## Sección\n\nContenido página en **Markdown**."],
                 'status' => ContentStatus::Published->value,
                 'is_active' => true,
             ])

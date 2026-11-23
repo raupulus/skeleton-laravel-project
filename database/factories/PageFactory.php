@@ -16,7 +16,7 @@ class PageFactory extends Factory
         return [
             'slug' => fake()->unique()->slug(),
             'title' => ['es' => fake()->sentence(), 'en' => fake()->sentence()],
-            'content' => ['es' => '<p>'.fake()->paragraphs(3, true).'</p>', 'en' => '<p>'.fake()->paragraphs(3, true).'</p>'],
+            'content' => ['es' => "## Información\n\n".fake()->paragraphs(3, true), 'en' => "## Information\n\n".fake()->paragraphs(3, true)],
             'excerpt' => ['es' => fake()->sentence(), 'en' => fake()->sentence()],
             'status' => ContentStatus::Published,
             'is_active' => true,

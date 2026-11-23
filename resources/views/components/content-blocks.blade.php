@@ -106,6 +106,6 @@
     @endforeach
 @elseif (is_string($content) && $content !== '')
     <div class="prose max-w-none">
-        {!! $content !!}
+        {!! \App\Services\MarkdownService::toSafeHtml($content) !!}
     </div>
 @endif

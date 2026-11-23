@@ -2,12 +2,13 @@
 @section('content')
 @php
     $postTitle = $post->getTranslation('title', app()->getLocale());
+    $coverUrl = $post->image_url;
 @endphp
 <article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <x-breadcrumbs :items="$seo->getBreadcrumbs()" />
 
-    @if($post->image)
-        <img src="{{ media_url($post->image) }}" alt="{{ $postTitle }}" width="1200" height="675" fetchpriority="high" decoding="async" class="w-full h-64 md:h-96 object-cover rounded-xl mb-8">
+    @if($coverUrl)
+        <img src="{{ $coverUrl }}" alt="{{ $postTitle }}" width="1200" height="675" fetchpriority="high" decoding="async" class="w-full h-64 md:h-96 object-cover rounded-xl mb-8">
     @endif
     <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">{{ $postTitle }}</h1>
     <div class="flex flex-wrap items-center text-sm text-gray-600 mb-8 gap-4">
