@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Web\ContactController;
+use App\Http\Controllers\Web\FileController;
+use App\Http\Controllers\Web\FileThumbnailController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LanguageController;
 use App\Http\Controllers\Web\LogDownloadController;
@@ -43,6 +45,35 @@ Route::get('/admin/logs/download/{filename}', [LogDownloadController::class, 'do
     ->where('filename', '[A-Za-z0-9._-]+\.log')
     ->middleware(['auth', 'throttle:20,1'])
     ->name('admin.logs.download');
+
+// --- Archivos gestionados (públicos, privados con autorización y miniaturas) ---
+Route::prefix('file')->group(function () {
+    Route::get('/get/{module}/{id}/{slug?}', [FileController::class, 'get'])
+        ->where('module', '[a-z0-9_-]+')
+        ->whereNumber('id')
+        ->name('file.get');
+
+    Route::get('/download/{module}/{id}/{slug?}', [FileController::class, 'download'])
+        ->where('module', '[a-z0-9_-]+')
+        ->whereNumber('id')
+        ->name('file.download');
+
+    Route::get('/resize/{module}/{id}/{width}/{slug?}', [FileController::class, 'resizeAndGet'])
+        ->where('module', '[a-z0-9_-]+')
+        ->whereNumber(['id', 'width'])
+        ->middleware('throttle:60,1')
+        ->name('file.resize');
+
+    Route::get('/thumbnail/get/{module}/{id}/{slug?}', [FileThumbnailController::class, 'get'])
+        ->where('module', '[a-z0-9_-]+')
+        ->whereNumber('id')
+        ->name('file.thumbnail.get');
+
+    Route::delete('/{id}', [FileController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware(['auth', 'throttle:30,1'])
+        ->name('file.destroy');
+});
 
 // --- Autenticación (Breeze) ---
 require __DIR__.'/auth.php';

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\File;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Section;
@@ -13,6 +14,7 @@ use App\Models\Setting;
 use App\Models\Slide;
 use App\Models\User;
 use App\Policies\CategoryPolicy;
+use App\Policies\FilePolicy;
 use App\Policies\PagePolicy;
 use App\Policies\PostPolicy;
 use App\Policies\SectionPolicy;
@@ -55,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Registro explícito de políticas de autorización por modelo
         Gate::policy(Category::class, CategoryPolicy::class);
+        Gate::policy(File::class, FilePolicy::class);
         Gate::policy(Page::class, PagePolicy::class);
         Gate::policy(Post::class, PostPolicy::class);
         Gate::policy(Section::class, SectionPolicy::class);

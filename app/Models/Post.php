@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ContentStatus;
 use App\Traits\BelongsToUser;
 use App\Traits\CleansUpStorageFiles;
+use App\Traits\HasFiles;
 use App\Traits\HasSeo;
 use App\Traits\HasSlug;
 use App\Traits\HasStatus;
@@ -51,7 +52,7 @@ use Spatie\Translatable\HasTranslations;
  */
 class Post extends Model
 {
-    use BelongsToUser, CleansUpStorageFiles, HasFactory, HasSeo, HasSlug, HasStatus, HasTranslations, InvalidatesAdminDashboardCache, SanitizesHtmlContent, SoftDeletes;
+    use BelongsToUser, CleansUpStorageFiles, HasFactory, HasFiles, HasSeo, HasSlug, HasStatus, HasTranslations, InvalidatesAdminDashboardCache, SanitizesHtmlContent, SoftDeletes;
 
     /** @var array<string> Campos traducibles usando spatie/laravel-translatable */
     public array $translatable = ['title', 'content', 'excerpt', 'seo_title', 'seo_description', 'seo_keywords'];
@@ -89,7 +90,16 @@ class Post extends Model
      */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn (mixed $value, array $attributes): ?string => media_url($attributes['image'] ?? null));
+        return Attribute::get(function (mixed $value, array $attributes): ?string {
+            if ($this->relationLoaded('files')) {
+                $cover = $this->coverFile();
+                if ($cover !== null) {
+                    return $cover->url;
+                }
+            }
+
+            return media_url($attributes['image'] ?? null);
+        });
     }
 
     // =========================================================

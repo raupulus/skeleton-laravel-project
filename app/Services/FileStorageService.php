@@ -1,0 +1,472 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\File;
+use App\Models\FileThumbnail;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
+use InvalidArgumentException;
+use RuntimeException;
+
+/**
+ * Servicio centralizado para almacenar archivos gestionados en la tabla `files`,
+ * validar tipos MIME seguros, convertir imágenes a WebP sin EXIF/GPS y generar miniaturas.
+ */
+class FileStorageService
+{
+    /**
+     * Valida y almacena un archivo subido en disco, creando su registro en BD
+     * y las miniaturas automáticas cuando se trata de una imagen convertible.
+     *
+     * @throws InvalidArgumentException Si el archivo no existe, supera el tamaño máximo o su MIME no es seguro.
+     */
+    public function storeUploadedFile(
+        UploadedFile $uploadedFile,
+        string $module = 'content',
+        ?string $directory = null,
+        bool $isPrivate = false,
+        ?User $owner = null,
+        ?string $alt = null,
+        ?string $title = null,
+        bool $generateThumbnails = true,
+    ): File {
+        $realPath = $uploadedFile->getRealPath();
+        if (! is_string($realPath) || $realPath === '' || ! is_file($realPath)) {
+            throw new InvalidArgumentException('Uploaded file source does not exist on disk.');
+        }
+
+        $fileSize = @filesize($realPath);
+        if ($fileSize === false || $fileSize > File::MAX_FILE_SIZE) {
+            throw new InvalidArgumentException('Uploaded file exceeds maximum allowed size.');
+        }
+
+        $detectedMime = $this->detectMimeType($realPath);
+        if (! in_array($detectedMime, File::SAFE_MIMES, true)) {
+            throw new InvalidArgumentException('Unsupported or unsafe file MIME type.');
+        }
+
+        $cleanModule = $this->sanitizeModule($module);
+        $disk = $isPrivate ? 'local' : 'public';
+        $relativeDir = $this->resolveDirectory($cleanModule, $directory);
+        $ulid = strtolower((string) Str::ulid());
+        $originalName = $this->sanitizeOriginalName($uploadedFile->getClientOriginalName());
+
+        if (in_array($detectedMime, File::WEBP_CONVERTIBLE_MIMES, true)) {
+            return $this->storeConvertibleImage(
+                sourcePath: $realPath,
+                disk: $disk,
+                module: $cleanModule,
+                relativeDir: $relativeDir,
+                ulid: $ulid,
+                originalName: $originalName,
+                isPrivate: $isPrivate,
+                owner: $owner,
+                alt: $alt,
+                title: $title,
+                generateThumbnails: $generateThumbnails,
+            );
+        }
+
+        return $this->storeBinaryFile(
+            sourcePath: $realPath,
+            detectedMime: $detectedMime,
+            originalExtension: $this->sanitizeExtension($uploadedFile->getClientOriginalExtension(), $detectedMime),
+            disk: $disk,
+            module: $cleanModule,
+            relativeDir: $relativeDir,
+            ulid: $ulid,
+            originalName: $originalName,
+            isPrivate: $isPrivate,
+            owner: $owner,
+            alt: $alt,
+            title: $title,
+        );
+    }
+
+    /**
+     * Resuelve o genera bajo demanda una variante redimensionada de una imagen
+     * acotada al catálogo cerrado File::THUMBNAIL_WIDTHS y cacheada en disco.
+     *
+     * @return array{disk: string, path: string, mime: string}|null
+     */
+    public function resolveOrGenerateResizedPath(File $file, int $requestedWidth): ?array
+    {
+        if (! $file->isResizableImage()) {
+            return null;
+        }
+
+        $resolvedWidth = $this->resolveAllowedWidth($requestedWidth);
+        if ($resolvedWidth === null) {
+            return null;
+        }
+
+        $key = array_search($resolvedWidth, File::THUMBNAIL_WIDTHS, true);
+        if (! is_string($key)) {
+            return null;
+        }
+
+        $thumbName = pathinfo($file->name, PATHINFO_FILENAME).'.webp';
+        $thumbDir = trim($file->path, '/').'/'.$resolvedWidth;
+        $thumbRelPath = $thumbDir.'/'.$thumbName;
+        $storage = Storage::disk($file->disk);
+
+        if ($storage->exists($thumbRelPath)) {
+            return [
+                'disk' => $file->disk,
+                'path' => $thumbRelPath,
+                'mime' => 'image/webp',
+            ];
+        }
+
+        $sourceRelPath = $file->relativePath();
+        if ($sourceRelPath === '' || ! $storage->exists($sourceRelPath)) {
+            return null;
+        }
+
+        $sourceBinary = $storage->get($sourceRelPath);
+        if (! is_string($sourceBinary)) {
+            return null;
+        }
+
+        $manager = ImageManager::usingDriver(Driver::class);
+        $image = $manager->decodeBinary($sourceBinary);
+
+        if ($image->width() > $resolvedWidth) {
+            $image->scaleDown(width: $resolvedWidth);
+        }
+
+        $webpBinary = (string) $image->encode(new WebpEncoder(quality: File::THUMB_WEBP_QUALITY, strip: true));
+        $storage->put($thumbRelPath, $webpBinary, [
+            'visibility' => $file->is_private ? 'private' : 'public',
+            'mimetype' => 'image/webp',
+        ]);
+
+        FileThumbnail::query()->updateOrCreate(
+            ['file_id' => $file->id, 'key' => $key],
+            [
+                'disk' => $file->disk,
+                'module' => $file->module,
+                'path' => $thumbDir,
+                'name' => $thumbName,
+                'mime_type' => 'image/webp',
+                'width' => $image->width(),
+                'height' => $image->height(),
+                'size' => strlen($webpBinary),
+            ]
+        );
+
+        return [
+            'disk' => $file->disk,
+            'path' => $thumbRelPath,
+            'mime' => 'image/webp',
+        ];
+    }
+
+    /**
+     * Resuelve el ancho solicitado al mayor tamaño permitido que no lo supere.
+     */
+    public function resolveAllowedWidth(int $requestedWidth): ?int
+    {
+        if ($requestedWidth < 1) {
+            return null;
+        }
+
+        $allowed = array_values(File::THUMBNAIL_WIDTHS);
+        sort($allowed);
+
+        if (in_array($requestedWidth, $allowed, true)) {
+            return $requestedWidth;
+        }
+
+        $candidates = array_filter($allowed, static fn (int $width): bool => $width <= $requestedWidth);
+
+        return $candidates !== [] ? max($candidates) : null;
+    }
+
+    /**
+     * Procesa una imagen convertible: orienta EXIF, escala a máximo 1080p, limpia metadatos,
+     * codifica a WebP y genera las miniaturas solicitadas.
+     */
+    private function storeConvertibleImage(
+        string $sourcePath,
+        string $disk,
+        string $module,
+        string $relativeDir,
+        string $ulid,
+        ?string $originalName,
+        bool $isPrivate,
+        ?User $owner,
+        ?string $alt,
+        ?string $title,
+        bool $generateThumbnails,
+    ): File {
+        $manager = ImageManager::usingDriver(Driver::class);
+        $image = $manager->decodePath($sourcePath);
+        $image->orient();
+        $image->scaleDown(width: File::MAX_IMAGE_WIDTH, height: File::MAX_IMAGE_HEIGHT);
+
+        $webpBinary = (string) $image->encode(new WebpEncoder(quality: File::WEBP_QUALITY, strip: true));
+        $fileName = $ulid.'.webp';
+        $targetPath = $relativeDir.'/'.$fileName;
+        $visibility = $isPrivate ? 'private' : 'public';
+
+        $storage = Storage::disk($disk);
+        $writtenPaths = [];
+
+        if (! $storage->put($targetPath, $webpBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
+            throw new RuntimeException('Unable to write processed image file to storage.');
+        }
+        $writtenPaths[] = $targetPath;
+
+        $thumbnailRecords = [];
+        if ($generateThumbnails) {
+            $thumbnailRecords = $this->buildThumbnails(
+                image: $image,
+                disk: $disk,
+                module: $module,
+                relativeDir: $relativeDir,
+                fileName: $fileName,
+                visibility: $visibility,
+                writtenPaths: $writtenPaths,
+            );
+        }
+
+        try {
+            return DB::transaction(function () use (
+                $owner,
+                $disk,
+                $module,
+                $relativeDir,
+                $fileName,
+                $originalName,
+                $webpBinary,
+                $image,
+                $alt,
+                $title,
+                $isPrivate,
+                $thumbnailRecords,
+            ): File {
+                $file = File::query()->create([
+                    'user_id' => $owner?->id,
+                    'disk' => $disk,
+                    'module' => $module,
+                    'path' => $relativeDir,
+                    'name' => $fileName,
+                    'original_name' => $originalName,
+                    'mime_type' => 'image/webp',
+                    'extension' => 'webp',
+                    'sha256' => hash('sha256', $webpBinary),
+                    'size' => strlen($webpBinary),
+                    'width' => $image->width(),
+                    'height' => $image->height(),
+                    'alt' => $alt ?? $originalName,
+                    'title' => $title ?? $originalName,
+                    'is_private' => $isPrivate,
+                ]);
+
+                foreach ($thumbnailRecords as $record) {
+                    $file->thumbnails()->create($record);
+                }
+
+                return $file->load('thumbnails');
+            });
+        } catch (\Throwable $e) {
+            $storage->delete($writtenPaths);
+            throw $e;
+        }
+    }
+
+    /**
+     * Almacena archivos binarios no convertibles (GIF animado, PDF) validando sus dimensiones si es GIF.
+     */
+    private function storeBinaryFile(
+        string $sourcePath,
+        string $detectedMime,
+        string $originalExtension,
+        string $disk,
+        string $module,
+        string $relativeDir,
+        string $ulid,
+        ?string $originalName,
+        bool $isPrivate,
+        ?User $owner,
+        ?string $alt,
+        ?string $title,
+    ): File {
+        $binary = file_get_contents($sourcePath);
+        if (! is_string($binary)) {
+            throw new RuntimeException('Unable to read uploaded source file.');
+        }
+
+        $fileName = $originalExtension !== '' ? $ulid.'.'.$originalExtension : $ulid;
+        $targetPath = $relativeDir.'/'.$fileName;
+        $visibility = $isPrivate ? 'private' : 'public';
+
+        $width = null;
+        $height = null;
+        if (str_starts_with($detectedMime, 'image/')) {
+            $dimensions = @getimagesize($sourcePath);
+            if (is_array($dimensions)) {
+                $width = (int) $dimensions[0];
+                $height = (int) $dimensions[1];
+            }
+        }
+
+        $storage = Storage::disk($disk);
+        if (! $storage->put($targetPath, $binary, ['visibility' => $visibility, 'mimetype' => $detectedMime])) {
+            throw new RuntimeException('Unable to write binary file to storage.');
+        }
+
+        try {
+            return File::query()->create([
+                'user_id' => $owner?->id,
+                'disk' => $disk,
+                'module' => $module,
+                'path' => $relativeDir,
+                'name' => $fileName,
+                'original_name' => $originalName,
+                'mime_type' => $detectedMime,
+                'extension' => $originalExtension,
+                'sha256' => hash('sha256', $binary),
+                'size' => strlen($binary),
+                'width' => $width,
+                'height' => $height,
+                'alt' => $alt ?? $originalName,
+                'title' => $title ?? $originalName,
+                'is_private' => $isPrivate,
+            ]);
+        } catch (\Throwable $e) {
+            $storage->delete([$targetPath]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Genera en disco las miniaturas menores al ancho de la imagen original (sin ampliar).
+     *
+     * @param  list<string>  $writtenPaths
+     * @return list<array<string, mixed>>
+     */
+    private function buildThumbnails(
+        ImageInterface $image,
+        string $disk,
+        string $module,
+        string $relativeDir,
+        string $fileName,
+        string $visibility,
+        array &$writtenPaths,
+    ): array {
+        $storage = Storage::disk($disk);
+        $records = [];
+
+        foreach (File::THUMBNAIL_WIDTHS as $key => $targetWidth) {
+            // No ampliamos imágenes pequeñas salvo la miniatura micro si la imagen ya supera el umbral
+            if ($image->width() <= $targetWidth && $key !== 'micro') {
+                continue;
+            }
+
+            $thumbImage = clone $image;
+            if ($thumbImage->width() > $targetWidth) {
+                $thumbImage->scaleDown(width: $targetWidth);
+            }
+
+            $thumbBinary = (string) $thumbImage->encode(new WebpEncoder(quality: File::THUMB_WEBP_QUALITY, strip: true));
+            $thumbDir = $relativeDir.'/'.$targetWidth;
+            $thumbPath = $thumbDir.'/'.$fileName;
+
+            if (! $storage->put($thumbPath, $thumbBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
+                throw new RuntimeException('Unable to write thumbnail file to storage.');
+            }
+
+            $writtenPaths[] = $thumbPath;
+            $records[] = [
+                'key' => $key,
+                'disk' => $disk,
+                'module' => $module,
+                'path' => $thumbDir,
+                'name' => $fileName,
+                'mime_type' => 'image/webp',
+                'width' => $thumbImage->width(),
+                'height' => $thumbImage->height(),
+                'size' => strlen($thumbBinary),
+            ];
+        }
+
+        return $records;
+    }
+
+    /**
+     * Detecta el MIME real del archivo mediante finfo sobre su contenido binario.
+     */
+    private function detectMimeType(string $path): string
+    {
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($path);
+
+        return is_string($mime) ? $mime : 'application/octet-stream';
+    }
+
+    /**
+     * Normaliza el nombre de módulo para usarlo de forma segura en rutas.
+     */
+    private function sanitizeModule(string $module): string
+    {
+        $normalized = strtolower(trim($module));
+        $normalized = (string) preg_replace('/[^a-z0-9_-]/', '', $normalized);
+
+        return $normalized !== '' ? $normalized : 'content';
+    }
+
+    /**
+     * Resuelve el subdirectorio limpio dentro del disco.
+     */
+    private function resolveDirectory(string $module, ?string $directory): string
+    {
+        if (is_string($directory) && trim($directory, '/') !== '') {
+            return trim($directory, '/');
+        }
+
+        return 'files/'.$module.'/'.now()->format('Y/m');
+    }
+
+    /**
+     * Sanea el nombre original evitando barras o secuencias de escape de ruta.
+     */
+    private function sanitizeOriginalName(?string $name): ?string
+    {
+        if (! is_string($name) || trim($name) === '') {
+            return null;
+        }
+
+        $base = basename($name);
+
+        return mb_substr($base, 0, 255);
+    }
+
+    /**
+     * Sanea y deduce la extensión normalizada a partir de la extensión o MIME real.
+     */
+    private function sanitizeExtension(?string $extension, string $mime): string
+    {
+        $clean = strtolower((string) $extension);
+        if (preg_match('/^[a-z0-9]{1,8}$/', $clean) === 1) {
+            return $clean;
+        }
+
+        return match ($mime) {
+            'image/gif' => 'gif',
+            'application/pdf' => 'pdf',
+            default => '',
+        };
+    }
+}

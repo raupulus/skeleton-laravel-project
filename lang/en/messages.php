@@ -265,6 +265,7 @@ return [
     'api_not_found' => 'Resource not found.',
     'api_method_not_allowed' => 'HTTP method not allowed.',
     'api_too_many_requests' => 'Too many requests. Please try again later.',
+    'file_deleted' => 'File deleted successfully.',
 
     // Emails
     'welcome_subject' => 'Welcome to our platform',
