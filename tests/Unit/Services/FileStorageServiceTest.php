@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Models\File;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\FileStorageService;
@@ -62,6 +63,9 @@ class FileStorageServiceTest extends TestCase
             // Sin upscaling: para width=1400 debe crear micro(50), small(160), medium(320), normal(640) y large(1280)
             $keys = $file->thumbnails->pluck('key')->sort()->values()->all();
             $this->assertSame(['large', 'medium', 'micro', 'normal', 'small'], $keys);
+
+            // thumbnailsMap() expone siempre las 5 claves estándar
+            $this->assertSame(['micro', 'small', 'medium', 'normal', 'large'], array_keys($file->thumbnailsMap()));
 
             foreach ($file->thumbnails as $thumb) {
                 Storage::disk('public')->assertExists($thumb->relativePath());
@@ -131,6 +135,55 @@ class FileStorageServiceTest extends TestCase
             Storage::disk('local')->assertExists($file->relativePath());
         } finally {
             @unlink($tmpFile);
+        }
+    }
+
+    public function test_strip_metadata_clears_exif_thumbnail_model_descends_and_replace_image_keeps_id(): void
+    {
+        Storage::fake('public');
+
+        $manager = ImageManager::usingDriver(Driver::class);
+        $rawJpeg = (string) $manager->createImage(500, 300)->fill('1e40af')->encode(new JpegEncoder(90));
+        $jpegWithExif = $this->injectExifOrientationAndGps($rawJpeg, 1);
+
+        $tmpOriginal = tempnam(sys_get_temp_dir(), 'orig_');
+        $tmpReplace = tempnam(sys_get_temp_dir(), 'repl_');
+        $this->assertIsString($tmpOriginal);
+        $this->assertIsString($tmpReplace);
+        file_put_contents($tmpOriginal, $jpegWithExif);
+        file_put_contents($tmpReplace, (string) $manager->createImage(1400, 700)->fill('10b981')->encode(new JpegEncoder(90)));
+
+        try {
+            // Capa explícita File::stripMetadata()
+            $decoded = $manager->decodePath($tmpOriginal);
+            $this->assertGreaterThan(0, $decoded->exif()->count());
+            File::stripMetadata($decoded);
+            $this->assertSame(0, $decoded->exif()->count());
+
+            // SAFE_MIMES incluye HEIC/HEIF/AVIF
+            $this->assertContains('image/heic', File::SAFE_MIMES);
+            $this->assertContains('image/heif', File::SAFE_MIMES);
+            $this->assertContains('image/avif', File::SAFE_MIMES);
+
+            // Para ancho 500 solo existen micro(50), small(160), medium(320); pedir 'large' desciende a 'medium'
+            $service = app(FileStorageService::class);
+            $file = $service->storeUploadedFile(new UploadedFile($tmpOriginal, 'small.jpg', 'image/jpeg', null, true));
+            $this->assertSame('medium', $file->thumbnailModel('large')?->key);
+            $this->assertSame(['micro', 'small', 'medium', 'normal', 'large'], array_keys($file->thumbnailsMap()));
+
+            $originalId = $file->id;
+            $originalUrl = $file->url;
+
+            // replaceImage mantiene exactamente el mismo id y URL y regenera los 5 tamaños para 1400px
+            $replaced = $service->replaceImage($file, new UploadedFile($tmpReplace, 'nueva.jpg', 'image/jpeg', null, true));
+            $this->assertSame($originalId, $replaced->id);
+            $this->assertSame($originalUrl, $replaced->url);
+            $this->assertSame(1400, $replaced->width);
+            $this->assertSame(700, $replaced->height);
+            $this->assertSame('large', $replaced->thumbnailModel('large')?->key);
+        } finally {
+            @unlink($tmpOriginal);
+            @unlink($tmpReplace);
         }
     }
 

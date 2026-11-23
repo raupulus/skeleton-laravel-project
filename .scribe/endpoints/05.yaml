@@ -83,7 +83,7 @@ endpoints:
         description: ''
         required: false
         example:
-          - 'content:read'
+          - 'profile:read'
         type: 'string[]'
         enumValues:
           - 'content:read'
@@ -94,7 +94,7 @@ endpoints:
     cleanBodyParameters:
       name: b
       abilities:
-        - 'content:read'
+        - 'profile:read'
     fileParameters: []
     responses:
       -

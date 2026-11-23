@@ -134,7 +134,7 @@ endpoints:
       -
         custom: []
         status: 201
-        content: '{"success":true,"message":"Archivo multimedia subido correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Archivo multimedia subido correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Archivo multimedia procesado'
       -
@@ -143,6 +143,192 @@ endpoints:
         content: '{"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}'
         headers: []
         description: 'Archivo inválido o no permitido'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/content/media/{file_id}'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Actualiza los textos accesibles (`alt` y `title`) de un archivo sin modificar el binario en disco.'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      file_id:
+        custom: []
+        name: file_id
+        description: 'The ID of the file.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      file:
+        custom: []
+        name: file
+        description: 'Identificador del archivo en `files`.'
+        required: true
+        example: 42
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      file_id: 16
+      file: 42
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      alt:
+        custom: []
+        name: alt
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      title:
+        custom: []
+        name: title
+        description: 'El campo value no debe tener más de 255 caracteres.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      alt: b
+      title: 'n'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"Metadatos del archivo actualizados correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Nuevo texto alternativo","title":"Nuevo título","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Metadatos actualizados'
+      -
+        custom: []
+        status: 403
+        content: '{"success":false,"message":"No tienes permisos para realizar esta acción.","data":null,"meta":null}'
+        headers: []
+        description: 'Sin permisos sobre el archivo'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/content/media/{file_id}/replace'
+    metadata:
+      custom: []
+      groupName: 'Ingesta de Contenidos'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Sustituye los píxeles de una imagen existente manteniendo exactamente su mismo `file_id`
+        y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya publicado.
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters:
+      file_id:
+        custom: []
+        name: file_id
+        description: 'The ID of the file.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      file:
+        custom: []
+        name: file
+        description: 'Identificador de la imagen a reemplazar.'
+        required: true
+        example: 42
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      file_id: 16
+      file: 42
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      file:
+        custom: []
+        name: file
+        description: 'Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF).'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters: []
+    fileParameters:
+      file: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"Imagen reemplazada correctamente manteniendo su identificador.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada-v2.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":51200,"width":1600,"height":900,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        headers: []
+        description: 'Imagen reemplazada in-place'
+      -
+        custom: []
+        status: 403
+        content: '{"success":false,"message":"No tienes permisos para realizar esta acción.","data":null,"meta":null}'
+        headers: []
+        description: 'Sin permisos sobre el archivo'
+      -
+        custom: []
+        status: 422
+        content: '{"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}'
+        headers: []
+        description: 'Archivo destino no es imagen o reemplazo inválido'
     responseFields: []
     auth:
       - headers
@@ -336,7 +522,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -347,7 +533,7 @@ endpoints:
         name: featured
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -435,7 +621,7 @@ endpoints:
       cover_file_id:
         custom: []
         name: cover_file_id
-        description: 'Must match an existing stored value.'
+        description: ''
         required: false
         example: 16
         type: integer
@@ -446,7 +632,7 @@ endpoints:
       inline_file_ids:
         custom: []
         name: inline_file_ids
-        description: 'Must match an existing stored value.'
+        description: ''
         required: false
         example:
           - 16
@@ -515,7 +701,7 @@ endpoints:
         name: published_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -526,7 +712,7 @@ endpoints:
         name: created_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -537,7 +723,7 @@ endpoints:
         name: updated_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -569,7 +755,7 @@ endpoints:
       'gallery[].file_id':
         custom: []
         name: 'gallery[].file_id'
-        description: 'Must match an existing stored value.'
+        description: ''
         required: true
         example: 16
         type: integer
@@ -616,8 +802,8 @@ endpoints:
       title: 'n'
       type: g
       status: architecto
-      is_active: true
-      featured: true
+      is_active: false
+      featured: false
       description: 'Et animi quos velit et fugiat.'
       content: architecto
       category: 'n'
@@ -634,9 +820,9 @@ endpoints:
         title: 'n'
         description: 'Animi quos velit et fugiat.'
         keywords: d
-      published_at: '2026-11-23T11:12:51'
-      created_at: '2026-11-23T11:12:51'
-      updated_at: '2026-11-23T11:12:51'
+      published_at: '2026-11-23T11:27:15'
+      created_at: '2026-11-23T11:27:15'
+      updated_at: '2026-11-23T11:27:15'
       related_files:
         - l
       gallery:
@@ -720,7 +906,7 @@ endpoints:
         name: locale
         description: ''
         required: false
-        example: es
+        example: en
         type: string
         enumValues:
           - es
@@ -779,7 +965,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -790,7 +976,7 @@ endpoints:
         name: featured
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -878,7 +1064,7 @@ endpoints:
       cover_file_id:
         custom: []
         name: cover_file_id
-        description: 'Must match an existing stored value.'
+        description: ''
         required: false
         example: 16
         type: integer
@@ -889,7 +1075,7 @@ endpoints:
       inline_file_ids:
         custom: []
         name: inline_file_ids
-        description: 'Must match an existing stored value.'
+        description: ''
         required: false
         example:
           - 16
@@ -958,7 +1144,7 @@ endpoints:
         name: published_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -969,7 +1155,7 @@ endpoints:
         name: created_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -980,7 +1166,7 @@ endpoints:
         name: updated_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1012,7 +1198,7 @@ endpoints:
       'gallery[].file_id':
         custom: []
         name: 'gallery[].file_id'
-        description: 'Must match an existing stored value.'
+        description: ''
         required: true
         example: 16
         type: integer
@@ -1054,13 +1240,13 @@ endpoints:
         nullable: true
         deprecated: false
     cleanBodyParameters:
-      locale: es
+      locale: en
       slug: b
       title: 'n'
       type: g
       status: architecto
-      is_active: false
-      featured: false
+      is_active: true
+      featured: true
       description: 'Et animi quos velit et fugiat.'
       content: architecto
       category: 'n'
@@ -1077,9 +1263,9 @@ endpoints:
         title: 'n'
         description: 'Animi quos velit et fugiat.'
         keywords: d
-      published_at: '2026-11-23T11:12:51'
-      created_at: '2026-11-23T11:12:51'
-      updated_at: '2026-11-23T11:12:51'
+      published_at: '2026-11-23T11:27:15'
+      created_at: '2026-11-23T11:27:15'
+      updated_at: '2026-11-23T11:27:15'
       related_files:
         - l
       gallery:
@@ -1222,7 +1408,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1321,7 +1507,7 @@ endpoints:
       cover_file_id:
         custom: []
         name: cover_file_id
-        description: 'Must match an existing stored value.'
+        description: ''
         required: false
         example: 16
         type: integer
@@ -1332,7 +1518,7 @@ endpoints:
       inline_file_ids:
         custom: []
         name: inline_file_ids
-        description: 'Must match an existing stored value.'
+        description: ''
         required: false
         example:
           - 16
@@ -1401,7 +1587,7 @@ endpoints:
         name: published_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1412,7 +1598,7 @@ endpoints:
         name: created_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1423,7 +1609,7 @@ endpoints:
         name: updated_at
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T11:12:51'
+        example: '2026-11-23T11:27:15'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1455,7 +1641,7 @@ endpoints:
       'gallery[].file_id':
         custom: []
         name: 'gallery[].file_id'
-        description: 'Must match an existing stored value.'
+        description: ''
         required: true
         example: 16
         type: integer
@@ -1502,7 +1688,7 @@ endpoints:
       title: 'n'
       type: g
       status: architecto
-      is_active: false
+      is_active: true
       featured: true
       description: 'Et animi quos velit et fugiat.'
       content: architecto
@@ -1520,9 +1706,9 @@ endpoints:
         title: 'n'
         description: 'Animi quos velit et fugiat.'
         keywords: d
-      published_at: '2026-11-23T11:12:51'
-      created_at: '2026-11-23T11:12:51'
-      updated_at: '2026-11-23T11:12:51'
+      published_at: '2026-11-23T11:27:15'
+      created_at: '2026-11-23T11:27:15'
+      updated_at: '2026-11-23T11:27:15'
       related_files:
         - l
       gallery:

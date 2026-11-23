@@ -7,6 +7,8 @@ namespace App\Http\Requests\Api\V1\Content;
 use App\Contracts\ContentCollectionHandler;
 use App\DTOs\ContentEntryData;
 use App\Enums\ContentStatus;
+use App\Models\User;
+use App\Rules\ValidContentFile;
 use App\Services\ContentIngestion\ContentIngestionRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -42,6 +44,9 @@ abstract class BaseContentEntryRequest extends FormRequest
         $availableLocales = (array) config('locales.available', ['es', 'en']);
         $requiredOrSometimes = $isPatch ? 'sometimes' : 'required';
 
+        $actor = $this->user();
+        $actorUser = $actor instanceof User ? $actor : null;
+
         $rules = [
             'locale' => ['nullable', 'string', Rule::in($availableLocales)],
             'slug' => $isCreate
@@ -61,11 +66,11 @@ abstract class BaseContentEntryRequest extends FormRequest
             'tag' => ['nullable', 'string', 'max:100'],
             'tags' => ['nullable', 'array', 'max:30'],
             'tags.*' => ['string', 'max:100'],
-            'cover_file_id' => ['nullable', 'integer', 'exists:files,id'],
+            'cover_file_id' => ['nullable', 'integer', new ValidContentFile($actorUser, requireImage: true)],
             'inline_file_ids' => ['nullable', 'array', 'max:50'],
-            'inline_file_ids.*' => ['integer', 'exists:files,id'],
+            'inline_file_ids.*' => ['integer', new ValidContentFile($actorUser, requireImage: false)],
             'gallery' => ['nullable', 'array', 'max:30'],
-            'gallery.*.file_id' => ['required', 'integer', 'exists:files,id'],
+            'gallery.*.file_id' => ['required', 'integer', new ValidContentFile($actorUser, requireImage: true)],
             'gallery.*.alt' => ['nullable', 'string', 'max:255'],
             'gallery.*.caption' => ['nullable', 'string', 'max:500'],
             'gallery.*.position' => ['nullable', 'integer', 'min:0', 'max:1000'],

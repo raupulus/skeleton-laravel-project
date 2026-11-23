@@ -2,6 +2,7 @@
 
 namespace App\Filament\Components;
 
+use App\Models\File;
 use App\Services\ImageProcessingService;
 use Filament\Forms\Components\FileUpload;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -141,6 +142,62 @@ class ImageCropField
                     visibility: $component->getVisibility(),
                     generateThumbnail: $directory !== 'avatars',
                 );
+            });
+
+        if ($columnSpan === 'full') {
+            $upload->columnSpanFull();
+        } elseif ($columnSpan !== null) {
+            $upload->columnSpan($columnSpan);
+        }
+
+        if ($required) {
+            $upload->required();
+        }
+
+        return $upload;
+    }
+
+    /**
+     * Campo de portada 16:9 respaldado por un registro polimórfico en la tabla `files`
+     * (equivalente al patrón `asFileRecord()` de api-fryntiz).
+     *
+     * @param  int|string|array<string, int>|null  $columnSpan
+     */
+    public static function makeFileRecord16x9(
+        string $field = 'cover_file_id',
+        ?string $label = null,
+        bool $required = false,
+        int|string|array|null $columnSpan = 'full',
+    ): FileUpload {
+        $upload = FileUpload::make($field)
+            ->label($label ?? __('filament.image'))
+            ->image()
+            ->acceptedFileTypes(array_merge(self::ACCEPTED_MIME_TYPES, File::IMAGICK_ONLY_MIMES))
+            ->maxSize(20480)
+            ->maxFiles(1)
+            ->imageEditor()
+            ->imageAspectRatio('16:9')
+            ->automaticallyCropImagesToAspectRatio()
+            ->imageEditorAspectRatioOptions([null, '16:9'])
+            ->imageEditorMode(2)
+            ->storeFiles(false)
+            ->fetchFileInformation(false)
+            ->getUploadedFileUsing(static function (mixed $file): ?array {
+                if (blank($file) || (! is_int($file) && ! (is_string($file) && ctype_digit($file)))) {
+                    return null;
+                }
+
+                $record = File::query()->find((int) $file);
+                if ($record === null) {
+                    return null;
+                }
+
+                return [
+                    'name' => $record->original_name ?? $record->name,
+                    'size' => $record->size,
+                    'type' => $record->mime_type,
+                    'url' => $record->url,
+                ];
             });
 
         if ($columnSpan === 'full') {

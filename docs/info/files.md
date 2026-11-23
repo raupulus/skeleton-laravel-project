@@ -17,11 +17,11 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 | Capa / Tipo | Ruta del Archivo | Responsabilidad Principal |
 |-------------|------------------|---------------------------|
 | **Modelos** | `app/Models/File.php`, `app/Models/FileThumbnail.php` | Definición de constantes de seguridad, miniaturas y limpieza física tras `DB::afterCommit()` |
-| **Servicio** | `app/Services/FileStorageService.php` | Validación MIME con `finfo`, orientación EXIF, conversión WebP, generación de thumbnails y resize cacheado |
+| **Servicio** | `app/Services/FileStorageService.php` | Validación MIME con `finfo` (incl. HEIC/AVIF con Imagick), orientación EXIF, doble capa de limpieza (`File::stripMetadata()`), conversión WebP, generación de thumbnails, edición de metadatos y reemplazo in-place (`replaceImage`) |
 | **Traits** | `app/Traits/HasFiles.php`, `app/Traits/HasGenericImages.php` | Relación polimórfica (`cover`, `gallery`, `inline`, `attachment`) y catálogo de imágenes genéricas |
 | **Migración** | `database/migrations/2026_11_23_000010_create_files_tables.php` | Tablas `files`, `file_thumbnails` y `fileables` en PostgreSQL 18 |
 | **Factories** | `database/factories/FileFactory.php`, `database/factories/FileThumbnailFactory.php` | Factorías para tests con estado `private()` |
-| **Policy** | `app/Policies/FilePolicy.php` | Control de lectura de privados y borrado (propietario o administrador activo) |
+| **Policy** | `app/Policies/FilePolicy.php` | Control de lectura de privados, edición y borrado respetando la frontera `Admin` vs `SuperAdmin` |
 | **Controladores Web** | `app/Http/Controllers/Web/FileController.php`, `app/Http/Controllers/Web/FileThumbnailController.php` | Servicio controlado, descarga con nombre original, resize cerrado y borrado |
 | **Imágenes genéricas** | `public/images/default/errors/*.webp` | Marcadores de respaldo (`not_found`, `not_authorized`, `not_image`, `error`) |
 | **Tests** | `tests/Unit/Services/FileStorageServiceTest.php`, `tests/Feature/Web/FileServingTest.php` | Cobertura de almacenamiento WebP, MIME, privacidad, resize y borrado |
@@ -43,8 +43,9 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 ## 4. Relaciones, Traits, Scopes y Métodos Relevantes
 
 - **`File::THUMBNAIL_WIDTHS`**: `micro` (50px), `small` (160px), `medium` (320px), `normal` (640px), `large` (1280px). No realiza upscaling sobre imágenes más pequeñas.
-- **`File::SAFE_MIMES`**: `image/jpeg`, `image/pjpeg`, `image/png`, `image/gif`, `image/webp`, `image/bmp`, `image/x-ms-bmp`, `image/x-windows-bmp`, `application/pdf` (bloquea SVG y HTML).
-- **`HasFiles`**: Proveedor de `files()`, `coverFile()`, `galleryFiles()`, `inlineFiles()`, `syncCoverFile()`, `syncGalleryFiles()`, `syncInlineFiles()` para `Post`, `Page` y modelos derivados.
+- **`File::SAFE_MIMES`**: `image/jpeg`, `image/pjpeg`, `image/png`, `image/gif`, `image/webp`, `image/bmp`, `image/x-ms-bmp`, `image/x-windows-bmp`, `image/heic`, `image/heif`, `image/heic-sequence`, `image/heif-sequence`, `image/avif` (requieren Imagick con `libheif`) y `application/pdf` (bloquea SVG y HTML).
+- **`File::thumbnailModel(string $key)` y `thumbnailsMap()`**: Desciende al mayor tamaño menor disponible si no existe la clave solicitada y expone siempre las 5 claves estándar para imágenes.
+- **`HasFiles`**: Proveedor de `files()`, `coverFile()`, `galleryFiles()`, `inlineFiles()`, `syncCoverFile()`, `syncGalleryFiles()`, `syncInlineFiles()` para `Post`, `Page` y modelos derivados. Integrado también en `SeoService` (`og:image:width`, `og:image:height`, `og:image:type`) y `SocialImageResource`.
 
 ---
 
@@ -60,13 +61,15 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 | `DELETE` | `/file/{id}` | `file.destroy` | `auth`, `throttle:30,1` | Elimina registro, miniaturas y archivos físicos en disco |
 
 ### Rutas API (`routes/api.php`)
-- `POST /api/v1/content/media` (`api.v1.content.media.store`): subida autenticada con `content:write` y `admin.active` (ver [content-ingestion-api.md](content-ingestion-api.md)).
+- `POST /api/v1/content/media` (`api.v1.content.media.store`): subida autenticada con `content:write` y `admin.active`.
+- `PATCH /api/v1/content/media/{file}` (`api.v1.content.media.update`): actualización de `alt` y `title` sin tocar disco.
+- `POST /api/v1/content/media/{file}/replace` (`api.v1.content.media.replace`): reemplazo in-place manteniendo el mismo `file_id` y URLs (ver [content-ingestion-api.md](content-ingestion-api.md)).
 
 ---
 
 ## 6. Configuración en Filament (`/admin`)
 
-El módulo `files` opera de forma transparente como almacenamiento de respaldo para la ingesta por API y relaciones `HasFiles`, conviviendo con `ImageCropField` (`ImageProcessingService`) en los formularios actuales de Filament.
+`PostResource` y `PageResource` utilizan `ImageCropField::makeFileRecord16x9('cover_file_id')` junto al trait `SyncsCoverFileUpload` (`CreatePost`, `EditPost`, `CreatePage`, `EditPage`), almacenando las portadas directamente en `files` (`role = 'cover'`) con precarga visual de registros existentes (`asFileRecord`), mientras `Category`, `Slide`, `Section` y `User` conservan `ImageCropField::make16x9()`/`make8x12()`/`make4x3()`.
 
 ---
 

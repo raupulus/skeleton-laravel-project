@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\Role;
 use App\Models\File;
 use App\Models\User;
 
 /**
  * Política de autorización para archivos gestionados en la tabla `files`.
- * Los archivos públicos son accesibles para lectura por cualquiera;
- * los archivos privados y las eliminaciones quedan restringidos al propietario o administradores activos.
+ * Respeta estado activo, propiedad individual y frontera Admin vs SuperAdmin.
  */
 class FilePolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return $user->isActiveAdmin();
+    }
+
     /**
      * Determina si el usuario (o visitante anónimo) puede ver el archivo.
      */
@@ -27,7 +32,7 @@ class FilePolicy
             return false;
         }
 
-        return $this->isOwnerOrAdmin($user, $file);
+        return $this->canManage($user, $file);
     }
 
     /**
@@ -39,26 +44,54 @@ class FilePolicy
     }
 
     /**
+     * Determina si el usuario puede actualizar metadatos o reemplazar los píxeles del archivo.
+     */
+    public function update(User $user, File $file): bool
+    {
+        return $this->canManage($user, $file);
+    }
+
+    /**
      * Determina si el usuario puede eliminar un archivo y sus miniaturas.
      */
     public function delete(User $user, File $file): bool
     {
-        return $this->isOwnerOrAdmin($user, $file);
+        return $this->canManage($user, $file);
+    }
+
+    public function forceDelete(User $user, File $file): bool
+    {
+        return $user->isActiveSuperAdmin();
     }
 
     /**
-     * Verifica si el usuario es administrador activo o el propietario literal del archivo.
+     * Verifica si el usuario es propietario activo o administrador respetando la frontera SuperAdmin.
      */
-    private function isOwnerOrAdmin(User $user, File $file): bool
+    private function canManage(User $user, File $file): bool
     {
-        if ($user->isActiveAdmin()) {
-            return true;
-        }
-
-        if (! $user->is_active || $user->isDeleted() || $file->user_id === null) {
+        if (! $user->is_active || $user->isDeleted()) {
             return false;
         }
 
-        return (int) $file->user_id === (int) $user->id;
+        if ($file->user_id !== null && (int) $file->user_id === (int) $user->id) {
+            return true;
+        }
+
+        if (! $user->isAdmin()) {
+            return false;
+        }
+
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($file->user_id === null) {
+            return true;
+        }
+
+        return ! User::query()
+            ->whereKey((int) $file->user_id)
+            ->where('role', Role::SuperAdmin->value)
+            ->exists();
     }
 }

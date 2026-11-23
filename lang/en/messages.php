@@ -270,7 +270,13 @@ return [
     'api_content_conflict' => 'An entry with that slug already exists in the target collection.',
     'api_content_collection_not_found' => 'The requested collection is not registered in this instance.',
     'api_media_uploaded' => 'Media file uploaded successfully.',
+    'api_media_updated' => 'File metadata updated successfully.',
+    'api_media_replaced' => 'Image replaced successfully keeping its identifier.',
     'api_media_invalid' => 'The uploaded file does not have an allowed safe format.',
+    'validation_file_not_found' => 'The referenced file does not exist.',
+    'validation_file_forbidden' => 'You do not have permission to link this private file.',
+    'validation_file_must_be_image' => 'The referenced file must be a valid image.',
+    'validation_file_missing_on_disk' => 'The referenced file is not available on disk.',
     'file_deleted' => 'File deleted successfully.',
 
     // Emails

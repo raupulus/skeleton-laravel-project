@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\File;
 use App\Models\FileThumbnail;
 use App\Models\User;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -19,8 +20,8 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Servicio centralizado para almacenar archivos gestionados en la tabla `files`,
- * validar tipos MIME seguros, convertir imágenes a WebP sin EXIF/GPS y generar miniaturas.
+ * Servicio centralizado para almacenar, actualizar y reemplazar archivos gestionados en `files`,
+ * validar MIME reales seguros, convertir imágenes a WebP sin EXIF/GPS y generar miniaturas.
  */
 class FileStorageService
 {
@@ -55,15 +56,20 @@ class FileStorageService
             throw new InvalidArgumentException('Unsupported or unsafe file MIME type.');
         }
 
+        if (in_array($detectedMime, File::IMAGICK_ONLY_MIMES, true) && ! File::canReadWithImagick($detectedMime)) {
+            throw new InvalidArgumentException('Server lacks Imagick support for HEIC/AVIF image format.');
+        }
+
         $cleanModule = $this->sanitizeModule($module);
         $disk = $isPrivate ? 'local' : 'public';
         $relativeDir = $this->resolveDirectory($cleanModule, $directory);
         $ulid = strtolower((string) Str::ulid());
         $originalName = $this->sanitizeOriginalName($uploadedFile->getClientOriginalName());
 
-        if (in_array($detectedMime, File::WEBP_CONVERTIBLE_MIMES, true)) {
+        if (File::canConvertToWebp($detectedMime)) {
             return $this->storeConvertibleImage(
                 sourcePath: $realPath,
+                detectedMime: $detectedMime,
                 disk: $disk,
                 module: $cleanModule,
                 relativeDir: $relativeDir,
@@ -91,6 +97,96 @@ class FileStorageService
             alt: $alt,
             title: $title,
         );
+    }
+
+    /**
+     * Actualiza los textos descriptivos (`alt` y `title`) del archivo sin tocar el binario en disco.
+     */
+    public function updateMetadata(File $file, ?string $alt = null, ?string $title = null): File
+    {
+        $updates = [];
+
+        if ($alt !== null) {
+            $updates['alt'] = $this->sanitizeText($alt);
+        }
+
+        if ($title !== null) {
+            $updates['title'] = $this->sanitizeText($title);
+        }
+
+        if ($updates !== []) {
+            $file->update($updates);
+        }
+
+        return $file->loadMissing('thumbnails');
+    }
+
+    /**
+     * Sustituye los píxeles de una imagen existente manteniendo exactamente su mismo `File::id`
+     * y regenerando sus miniaturas in-place para no romper enlaces ni Markdown publicado.
+     *
+     * @throws InvalidArgumentException Si el registro no es imagen o el nuevo archivo es inválido.
+     */
+    public function replaceImage(File $file, UploadedFile $uploadedFile): File
+    {
+        if (! $file->isImage()) {
+            throw new InvalidArgumentException('Target file record is not an image.');
+        }
+
+        $realPath = $uploadedFile->getRealPath();
+        if (! is_string($realPath) || $realPath === '' || ! is_file($realPath)) {
+            throw new InvalidArgumentException('Uploaded replacement file does not exist on disk.');
+        }
+
+        $fileSize = @filesize($realPath);
+        if ($fileSize === false || $fileSize > File::MAX_FILE_SIZE) {
+            throw new InvalidArgumentException('Replacement file exceeds maximum allowed size.');
+        }
+
+        $detectedMime = $this->detectMimeType($realPath);
+        if (! File::canConvertToWebp($detectedMime)) {
+            throw new InvalidArgumentException('Replacement file must be a convertible image.');
+        }
+
+        $image = $this->decodeImage($realPath, $detectedMime);
+        $image->scaleDown(width: File::MAX_IMAGE_WIDTH, height: File::MAX_IMAGE_HEIGHT);
+        File::stripMetadata($image);
+
+        $webpBinary = (string) $image->encode(new WebpEncoder(quality: File::WEBP_QUALITY, strip: true));
+        $baseName = pathinfo($file->name, PATHINFO_FILENAME) ?: strtolower((string) Str::ulid());
+        $newName = $baseName.'.webp';
+        $relativeDir = trim($file->path, '/');
+        $targetRelPath = $relativeDir !== '' ? $relativeDir.'/'.$newName : $newName;
+        $oldRelPath = $file->relativePath();
+        $visibility = $file->is_private ? 'private' : 'public';
+
+        $storage = Storage::disk($file->disk);
+        if (! $storage->put($targetRelPath, $webpBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
+            throw new RuntimeException('Unable to write replacement image to storage.');
+        }
+
+        if ($oldRelPath !== '' && $oldRelPath !== $targetRelPath && $storage->exists($oldRelPath)) {
+            $storage->delete($oldRelPath);
+        }
+
+        $originalName = $this->sanitizeOriginalName($uploadedFile->getClientOriginalName());
+
+        return DB::transaction(function () use ($file, $image, $newName, $originalName, $webpBinary, $relativeDir, $visibility, $storage): File {
+            $file->update([
+                'name' => $newName,
+                'original_name' => $originalName ?? $file->original_name,
+                'mime_type' => 'image/webp',
+                'extension' => 'webp',
+                'sha256' => hash('sha256', $webpBinary),
+                'size' => strlen($webpBinary),
+                'width' => $image->width(),
+                'height' => $image->height(),
+            ]);
+
+            $this->regenerateThumbnailsInPlace($file, $image, $relativeDir, $newName, $visibility, $storage);
+
+            return $file->refresh()->load('thumbnails');
+        });
     }
 
     /**
@@ -145,6 +241,7 @@ class FileStorageService
             $image->scaleDown(width: $resolvedWidth);
         }
 
+        File::stripMetadata($image);
         $webpBinary = (string) $image->encode(new WebpEncoder(quality: File::THUMB_WEBP_QUALITY, strip: true));
         $storage->put($thumbRelPath, $webpBinary, [
             'visibility' => $file->is_private ? 'private' : 'public',
@@ -194,11 +291,35 @@ class FileStorageService
     }
 
     /**
+     * Decodifica una imagen desde disco soportando GD estándar y formatos HEIC/AVIF vía Imagick.
+     */
+    private function decodeImage(string $sourcePath, string $mime): ImageInterface
+    {
+        $manager = ImageManager::usingDriver(Driver::class);
+
+        if (in_array($mime, File::IMAGICK_ONLY_MIMES, true)) {
+            $imagick = new \Imagick($sourcePath);
+            $imagick->autoOrient();
+            $imagick->setImageFormat('png');
+            $pngBlob = $imagick->getImageBlob();
+            $imagick->clear();
+
+            return $manager->decodeBinary($pngBlob);
+        }
+
+        $image = $manager->decodePath($sourcePath);
+        $image->orient();
+
+        return $image;
+    }
+
+    /**
      * Procesa una imagen convertible: orienta EXIF, escala a máximo 1080p, limpia metadatos,
      * codifica a WebP y genera las miniaturas solicitadas.
      */
     private function storeConvertibleImage(
         string $sourcePath,
+        string $detectedMime,
         string $disk,
         string $module,
         string $relativeDir,
@@ -210,10 +331,9 @@ class FileStorageService
         ?string $title,
         bool $generateThumbnails,
     ): File {
-        $manager = ImageManager::usingDriver(Driver::class);
-        $image = $manager->decodePath($sourcePath);
-        $image->orient();
+        $image = $this->decodeImage($sourcePath, $detectedMime);
         $image->scaleDown(width: File::MAX_IMAGE_WIDTH, height: File::MAX_IMAGE_HEIGHT);
+        File::stripMetadata($image);
 
         $webpBinary = (string) $image->encode(new WebpEncoder(quality: File::WEBP_QUALITY, strip: true));
         $fileName = $ulid.'.webp';
@@ -269,8 +389,8 @@ class FileStorageService
                     'size' => strlen($webpBinary),
                     'width' => $image->width(),
                     'height' => $image->height(),
-                    'alt' => $alt ?? $originalName,
-                    'title' => $title ?? $originalName,
+                    'alt' => $alt !== null ? $this->sanitizeText($alt) : $originalName,
+                    'title' => $title !== null ? $this->sanitizeText($title) : $originalName,
                     'is_private' => $isPrivate,
                 ]);
 
@@ -341,13 +461,95 @@ class FileStorageService
                 'size' => strlen($binary),
                 'width' => $width,
                 'height' => $height,
-                'alt' => $alt ?? $originalName,
-                'title' => $title ?? $originalName,
+                'alt' => $alt !== null ? $this->sanitizeText($alt) : $originalName,
+                'title' => $title !== null ? $this->sanitizeText($title) : $originalName,
                 'is_private' => $isPrivate,
             ]);
         } catch (\Throwable $e) {
             $storage->delete([$targetPath]);
             throw $e;
+        }
+    }
+
+    /**
+     * Regenera o elimina las miniaturas de un File preservando los IDs de fila existentes.
+     */
+    private function regenerateThumbnailsInPlace(
+        File $file,
+        ImageInterface $image,
+        string $relativeDir,
+        string $fileName,
+        string $visibility,
+        Filesystem $storage,
+    ): void {
+        $existingByKey = $file->thumbnails()->get()->keyBy('key');
+        $keptKeys = [];
+
+        foreach (File::THUMBNAIL_WIDTHS as $key => $targetWidth) {
+            if ($image->width() <= $targetWidth && $key !== 'micro') {
+                continue;
+            }
+
+            $thumbImage = clone $image;
+            if ($thumbImage->width() > $targetWidth) {
+                $thumbImage->scaleDown(width: $targetWidth);
+            }
+
+            File::stripMetadata($thumbImage);
+            $thumbBinary = (string) $thumbImage->encode(new WebpEncoder(quality: File::THUMB_WEBP_QUALITY, strip: true));
+            $thumbDir = ($relativeDir !== '' ? $relativeDir.'/' : '').$targetWidth;
+            $thumbPath = $thumbDir.'/'.$fileName;
+
+            if (! $storage->put($thumbPath, $thumbBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
+                throw new RuntimeException('Unable to write replacement thumbnail to storage.');
+            }
+
+            /** @var FileThumbnail|null $existing */
+            $existing = $existingByKey->get($key);
+            if ($existing !== null) {
+                $oldThumbPath = $existing->relativePath();
+                if ($oldThumbPath !== '' && $oldThumbPath !== $thumbPath && $storage->exists($oldThumbPath)) {
+                    $storage->delete($oldThumbPath);
+                }
+
+                $existing->update([
+                    'disk' => $file->disk,
+                    'module' => $file->module,
+                    'path' => $thumbDir,
+                    'name' => $fileName,
+                    'mime_type' => 'image/webp',
+                    'width' => $thumbImage->width(),
+                    'height' => $thumbImage->height(),
+                    'size' => strlen($thumbBinary),
+                ]);
+            } else {
+                $file->thumbnails()->create([
+                    'key' => $key,
+                    'disk' => $file->disk,
+                    'module' => $file->module,
+                    'path' => $thumbDir,
+                    'name' => $fileName,
+                    'mime_type' => 'image/webp',
+                    'width' => $thumbImage->width(),
+                    'height' => $thumbImage->height(),
+                    'size' => strlen($thumbBinary),
+                ]);
+            }
+
+            $keptKeys[] = $key;
+        }
+
+        foreach ($existingByKey as $key => $obsoleteThumb) {
+            /** @var FileThumbnail $obsoleteThumb */
+            if (in_array($key, $keptKeys, true)) {
+                continue;
+            }
+
+            $obsoletePath = $obsoleteThumb->relativePath();
+            if ($obsoletePath !== '' && $storage->exists($obsoletePath)) {
+                $storage->delete($obsoletePath);
+            }
+            $obsoleteThumb->delete();
         }
     }
 
@@ -370,7 +572,6 @@ class FileStorageService
         $records = [];
 
         foreach (File::THUMBNAIL_WIDTHS as $key => $targetWidth) {
-            // No ampliamos imágenes pequeñas salvo la miniatura micro si la imagen ya supera el umbral
             if ($image->width() <= $targetWidth && $key !== 'micro') {
                 continue;
             }
@@ -380,6 +581,7 @@ class FileStorageService
                 $thumbImage->scaleDown(width: $targetWidth);
             }
 
+            File::stripMetadata($thumbImage);
             $thumbBinary = (string) $thumbImage->encode(new WebpEncoder(quality: File::THUMB_WEBP_QUALITY, strip: true));
             $thumbDir = $relativeDir.'/'.$targetWidth;
             $thumbPath = $thumbDir.'/'.$fileName;
@@ -451,6 +653,16 @@ class FileStorageService
         $base = basename($name);
 
         return mb_substr($base, 0, 255);
+    }
+
+    /**
+     * Sanea texto de metadatos (`alt` / `title`) eliminando etiquetas HTML y colapsando espacios.
+     */
+    private function sanitizeText(string $text): string
+    {
+        $clean = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
+
+        return mb_substr($clean, 0, 255);
     }
 
     /**

@@ -1,10 +1,13 @@
 @props(['post'])
 @php
     $postTitle = $post->getTranslation('title', app()->getLocale());
+    $cardImageUrl = $post->relationLoaded('files') && ($cover = $post->coverFile())
+        ? $cover->thumbnailUrl('normal')
+        : ($post->image ? media_thumb_url($post->image) : null);
 @endphp
 <article class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden hover:shadow-md transition h-full flex flex-col">
-    @if($post->image)
-        <img src="{{ media_thumb_url($post->image) }}" alt="{{ $postTitle }}" loading="lazy" decoding="async" width="800" height="450" class="w-full h-48 object-cover shrink-0">
+    @if($cardImageUrl)
+        <img src="{{ $cardImageUrl }}" alt="{{ $postTitle }}" loading="lazy" decoding="async" width="800" height="450" class="w-full h-48 object-cover shrink-0">
     @endif
     <div class="p-6 flex-1 flex flex-col">
         <div class="flex flex-wrap gap-2 mb-2">

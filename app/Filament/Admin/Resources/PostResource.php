@@ -107,7 +107,7 @@ class PostResource extends Resource
         return $form->schema([
             Section::make(__('filament.section_content'))
                 ->schema([
-                    ImageCropField::make16x9('image', 'posts'),
+                    ImageCropField::makeFileRecord16x9('cover_file_id', __('filament.image')),
 
                     Tabs::make(__('filament.translations'))->tabs([
                         Tab::make(__('filament.tab_spanish'))->schema([

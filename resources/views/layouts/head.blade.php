@@ -51,6 +51,9 @@
 <meta property="og:type" content="{{ $pageType }}">
 <meta property="og:description" content="{{ $pageDescription }}">
 <meta property="og:image" content="{{ $pageImage }}">
+@if(!empty($seoData['imageType']))
+<meta property="og:image:type" content="{{ $seoData['imageType'] }}">
+@endif
 @if(!empty($seoData['imageWidth']) && !empty($seoData['imageHeight']))
 <meta property="og:image:width" content="{{ $seoData['imageWidth'] }}">
 <meta property="og:image:height" content="{{ $seoData['imageHeight'] }}">

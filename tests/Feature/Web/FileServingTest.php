@@ -115,6 +115,28 @@ class FileServingTest extends TestCase
         $this->assertDatabaseMissing('files', ['id' => $file2->id]);
     }
 
+    public function test_standard_admin_cannot_access_or_delete_superadmin_private_file(): void
+    {
+        Storage::fake('local');
+
+        $superAdmin = User::factory()->superadmin()->create(['is_active' => true]);
+        $standardAdmin = User::factory()->admin()->create(['is_active' => true]);
+
+        $file = $this->createStoredImage(isPrivate: true, owner: $superAdmin, width: 800, height: 600);
+
+        $this->actingAs($standardAdmin)
+            ->get($file->url)
+            ->assertForbidden();
+
+        $this->actingAs($standardAdmin)
+            ->deleteJson(route('file.destroy', $file->id))
+            ->assertForbidden();
+
+        $this->actingAs($superAdmin)
+            ->get($file->url)
+            ->assertOk();
+    }
+
     private function createStoredImage(
         bool $isPrivate = false,
         ?User $owner = null,

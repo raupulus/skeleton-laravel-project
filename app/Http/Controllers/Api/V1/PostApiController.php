@@ -36,7 +36,7 @@ class PostApiController extends BaseApiController
         $perPage = max(1, min($request->integer('per_page', 12), 50));
 
         $paginator = Post::publishedAndActive()
-            ->with('categories:id,slug,name')
+            ->with(['categories:id,slug,name', 'tags:id,slug,name', 'files.thumbnails'])
             ->orderByDesc('published_at')
             ->paginate($perPage);
 
@@ -67,7 +67,7 @@ class PostApiController extends BaseApiController
     {
         $post = Post::where('slug', $slug)
             ->publishedAndActive()
-            ->with('categories:id,slug,name', 'user:id,name')
+            ->with(['categories:id,slug,name', 'tags:id,slug,name', 'user:id,name', 'files.thumbnails'])
             ->firstOrFail();
 
         return $this->respondOk((new PostResource($post))->resolve($request));

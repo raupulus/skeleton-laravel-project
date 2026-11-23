@@ -21,9 +21,9 @@ La API de ingesta (`/api/v1/content/*`) estandariza la publicación y sincroniza
 | **DTO** | `app/DTOs/ContentEntryData.php` | Objeto `readonly` tipado con soporte para `locale` y control de campos presentes en `PATCH` |
 | **Registro y Servicios** | `app/Services/ContentIngestion/ContentIngestionRegistry.php`, `TaxonomyResolver.php` | Resolución dinámica de colecciones/alias y sincronización ordenada de categorías y etiquetas |
 | **Handlers** | `app/Services/ContentIngestion/Handlers/AbstractModelIngestionHandler.php`, `PostIngestionHandler.php`, `PageIngestionHandler.php` | Implementación base para `Post` (`blog`/`posts`) y `Page` (`pages`) |
-| **FormRequests** | `app/Http/Requests/Api/V1/Content/{UploadContentMediaRequest,BaseContentEntryRequest,StoreContentEntryRequest,UpdateContentEntryRequest}.php` | Validación estricta del contrato JSON y subida multimedia |
-| **Controladores API** | `app/Http/Controllers/Api/V1/ContentMediaApiController.php`, `ContentIngestionApiController.php` | Endpoints `/media`, `/collections` y CRUD por `{collection}/{slug}` |
-| **API Resources** | `app/Http/Resources/FileResource.php`, `app/Http/Resources/ContentEntryResource.php` | Respuestas normalizadas con cobertura, galería, archivos inline, categorías y tags |
+| **FormRequests** | `app/Http/Requests/Api/V1/Content/{UploadContentMediaRequest,UpdateContentMediaRequest,ReplaceContentMediaRequest,BaseContentEntryRequest,StoreContentEntryRequest,UpdateContentEntryRequest}.php` | Validación estricta del contrato JSON, regla `ValidContentFile` y gestión multimedia |
+| **Controladores API** | `app/Http/Controllers/Api/V1/ContentMediaApiController.php`, `ContentIngestionApiController.php` | Endpoints `/media`, `/media/{file}`, `/media/{file}/replace`, `/collections` y CRUD por `{collection}/{slug}` |
+| **API Resources** | `app/Http/Resources/FileResource.php`, `SocialImageResource.php`, `ContentEntryResource.php` | Respuestas normalizadas con cobertura (`is_image`, 5 thumbnails), galería, archivos inline, categorías y tags |
 | **Seguridad** | `app/Enums/TokenAbility.php` (`content:write`), `app/Http/Middleware/EnsureUserIsActiveAdmin.php`, `app/Console/Commands/CreateApiTokenCommand.php` | Autorización estricta para administradores activos |
 | **Tests** | `tests/Feature/Api/ContentIngestionApiTest.php` | Cobertura completa de seguridad, flujo en 2 pasos, `409`, `PATCH` bilingüe, publicación y borrado |
 
@@ -57,6 +57,8 @@ flowchart LR
 |--------|----------|--------|------------|
 | `GET` | `/api/v1/content/collections` | `api.v1.content.collections` | `200` |
 | `POST` | `/api/v1/content/media` | `api.v1.content.media.store` | `201`, `422` |
+| `PATCH` | `/api/v1/content/media/{file}` | `api.v1.content.media.update` | `200`, `403`, `422` |
+| `POST` | `/api/v1/content/media/{file}/replace` | `api.v1.content.media.replace` | `200`, `403`, `422` |
 | `GET` | `/api/v1/content/{collection}/{slug}` | `api.v1.content.show` | `200` (incluye borradores), `404` |
 | `POST` | `/api/v1/content/{collection}` | `api.v1.content.store` | `201`, `409` (slug duplicado), `422` |
 | `PUT` | `/api/v1/content/{collection}/{slug}` | `api.v1.content.update` | `200`, `404`, `422` |
@@ -104,6 +106,7 @@ flowchart LR
 - **Idiomas independientes**: `locale` (por defecto `"es"`) actualiza exclusivamente ese idioma sin sobrescribir el resto de traducciones almacenadas.
 - **Taxonomía ordenada**: `category` recibe `is_primary = true, position = 0`; `subcategory` se enlaza como hija (`parent_id`) de `category` en `position = 1`; `categories[]` continúan en `position >= 2`. Lo mismo aplica a `tag` (`is_primary = true`) y `tags[]`.
 - **Política configurable**: `CONTENT_INGESTION_UNKNOWN_CATEGORIES` y `CONTENT_INGESTION_UNKNOWN_TAGS` permiten elegir entre `'create'` (por defecto) o `'ignore'`.
+- **Validación estricta de referencias (`ValidContentFile`)**: `cover_file_id` y `gallery.*.file_id` exigen que el `File` exista en BD y en disco, sea de tipo imagen y sea accesible para el actor autenticado; `inline_file_ids.*` admite también adjuntos no imagen (p. ej. PDF) respetando igualmente la autorización de archivos privados.
 
 ---
 

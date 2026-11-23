@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Collection as ImageCollection;
+use Intervention\Image\Interfaces\ImageInterface;
 
 /**
  * Modelo para archivos e imágenes gestionados por la plataforma.
@@ -60,6 +62,19 @@ class File extends Model
     ];
 
     /**
+     * Formatos modernos (HEIC/HEIF/AVIF) que requieren Imagick con libheif para decodificar.
+     *
+     * @var list<string>
+     */
+    public const IMAGICK_ONLY_MIMES = [
+        'image/heic',
+        'image/heif',
+        'image/heic-sequence',
+        'image/heif-sequence',
+        'image/avif',
+    ];
+
+    /**
      * Tipos MIME reales permitidos al subir archivos mediante FileStorageService.
      * Bloquea SVG, HTML y scripts para evitar Stored XSS.
      *
@@ -74,11 +89,16 @@ class File extends Model
         'image/bmp',
         'image/x-ms-bmp',
         'image/x-windows-bmp',
+        'image/heic',
+        'image/heif',
+        'image/heic-sequence',
+        'image/heif-sequence',
+        'image/avif',
         'application/pdf',
     ];
 
     /**
-     * Tipos MIME de imagen convertibles automáticamente a WebP sin perder animación.
+     * Tipos MIME de imagen convertibles automáticamente a WebP vía GD.
      *
      * @var list<string>
      */
@@ -288,40 +308,111 @@ class File extends Model
      */
     public function isResizableImage(): bool
     {
-        return in_array($this->mime_type, self::WEBP_CONVERTIBLE_MIMES, true);
+        return self::canConvertToWebp($this->mime_type);
     }
 
     /**
-     * Devuelve la URL de la miniatura solicitada o la URL principal como respaldo.
+     * Comprueba si Imagick tiene soporte compilado para decodificar HEIC/HEIF/AVIF.
      */
-    public function thumbnailUrl(string $key = 'normal'): string
+    public static function canReadWithImagick(string $mime): bool
     {
-        if ($this->relationLoaded('thumbnails')) {
-            /** @var FileThumbnail|null $thumb */
-            $thumb = $this->thumbnails->firstWhere('key', $key);
-            if ($thumb !== null) {
-                return $thumb->url;
+        if (! class_exists(\Imagick::class)) {
+            return false;
+        }
+
+        $format = match ($mime) {
+            'image/avif' => 'AVIF',
+            default => 'HEIC',
+        };
+
+        return \Imagick::queryFormats($format) !== [];
+    }
+
+    /**
+     * Indica si el tipo MIME indicado puede convertirse a WebP en este servidor.
+     */
+    public static function canConvertToWebp(?string $mime): bool
+    {
+        if ($mime === null || $mime === '') {
+            return false;
+        }
+
+        if (in_array($mime, self::WEBP_CONVERTIBLE_MIMES, true)) {
+            return true;
+        }
+
+        return in_array($mime, self::IMAGICK_ONLY_MIMES, true) && self::canReadWithImagick($mime);
+    }
+
+    /**
+     * Limpia explícitamente los bloques EXIF, GPS y perfiles ICC de la instancia de imagen
+     * como capa adicional e independiente al flag `strip` del codificador WebP.
+     */
+    public static function stripMetadata(ImageInterface $image): void
+    {
+        $image->setExif(new ImageCollection);
+        $image->removeProfile();
+    }
+
+    /**
+     * Resuelve el modelo de miniatura para la clave solicitada o desciende
+     * a la mayor de las menores disponibles (nunca escala hacia arriba).
+     */
+    public function thumbnailModel(string $key = 'small'): ?FileThumbnail
+    {
+        if (! $this->isImage()) {
+            return null;
+        }
+
+        $keys = array_keys(self::THUMBNAIL_WIDTHS);
+        $position = array_search($key, $keys, true);
+
+        $candidates = $position === false
+            ? [$key]
+            : array_reverse(array_slice($keys, 0, $position + 1));
+
+        $collection = $this->relationLoaded('thumbnails')
+            ? $this->thumbnails
+            : $this->thumbnails()->get();
+
+        $byKey = $collection->whereIn('key', $candidates)->keyBy('key');
+
+        foreach ($candidates as $candidate) {
+            $found = $byKey->get($candidate);
+            if ($found instanceof FileThumbnail) {
+                return $found;
             }
         }
 
-        return $this->url;
+        return null;
     }
 
     /**
-     * Devuelve un mapa clave => URL de las miniaturas cargadas o disponibles.
+     * Devuelve la URL de la miniatura solicitada (con descenso al mayor tamaño menor)
+     * o la URL principal como respaldo.
+     */
+    public function thumbnailUrl(string $key = 'normal'): string
+    {
+        $thumbnail = $this->thumbnailModel($key);
+
+        return $thumbnail instanceof FileThumbnail ? $thumbnail->url : $this->url;
+    }
+
+    /**
+     * Devuelve un mapa estable con las 5 claves de tamaño cuando el archivo es imagen,
+     * o un array vacío cuando no es imagen.
      *
      * @return array<string, string>
      */
     public function thumbnailsMap(): array
     {
-        if (! $this->relationLoaded('thumbnails')) {
+        if (! $this->isImage()) {
             return [];
         }
 
         $map = [];
-        foreach ($this->thumbnails as $thumbnail) {
-            /** @var FileThumbnail $thumbnail */
-            $map[$thumbnail->key] = $thumbnail->url;
+        foreach (array_keys(self::THUMBNAIL_WIDTHS) as $key) {
+            $map[$key] = $this->thumbnailUrl($key);
         }
 
         return $map;

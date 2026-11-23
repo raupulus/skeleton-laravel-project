@@ -74,6 +74,15 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:30,1')
                 ->name('api.v1.content.media.store');
 
+            Route::patch('/media/{file}', [ContentMediaApiController::class, 'update'])
+                ->whereNumber('file')
+                ->name('api.v1.content.media.update');
+
+            Route::post('/media/{file}/replace', [ContentMediaApiController::class, 'replace'])
+                ->whereNumber('file')
+                ->middleware('throttle:30,1')
+                ->name('api.v1.content.media.replace');
+
             Route::get('/{collection}/{slug}', [ContentIngestionApiController::class, 'show'])
                 ->where('collection', '[a-z0-9_-]+')
                 ->where('slug', '[a-z0-9-]+')

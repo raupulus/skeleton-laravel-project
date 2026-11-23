@@ -127,6 +127,13 @@
                                 <a href="#ingesta-de-contenidos-POSTapi-v1-content-media">Sube una imagen o documento seguro, lo optimiza a WebP sin metadatos EXIF/GPS,
 genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para enlazar.</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-PATCHapi-v1-content-media--file_id-">
+                                <a href="#ingesta-de-contenidos-PATCHapi-v1-content-media--file_id-">Actualiza los textos accesibles (`alt` y `title`) de un archivo sin modificar el binario en disco.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-POSTapi-v1-content-media--file_id--replace">
+                                <a href="#ingesta-de-contenidos-POSTapi-v1-content-media--file_id--replace">Sustituye los píxeles de una imagen existente manteniendo exactamente su mismo `file_id`
+y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya publicado.</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="ingesta-de-contenidos-GETapi-v1-content--collection---slug-">
                                 <a href="#ingesta-de-contenidos-GETapi-v1-content--collection---slug-">Consulta una entrada por colección y slug (incluyendo borradores e inactivas)
 para comprobar su estado antes de decidir POST frente a PUT/PATCH.</a>
@@ -2063,7 +2070,7 @@ genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para e
     --form "alt=Portada del artículo"\
     --form "title=Portada principal"\
     --form "is_private="\
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpft6t2h52j1kh1r2GHPp" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php7o64njlaon9h5Fj8x9s" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2107,6 +2114,7 @@ fetch(url, {
         &quot;name&quot;: &quot;01jdemoulidwebp.webp&quot;,
         &quot;original_name&quot;: &quot;portada.png&quot;,
         &quot;mime_type&quot;: &quot;image/webp&quot;,
+        &quot;is_image&quot;: true,
         &quot;extension&quot;: &quot;webp&quot;,
         &quot;size&quot;: 48210,
         &quot;width&quot;: 1280,
@@ -2120,7 +2128,8 @@ fetch(url, {
             &quot;micro&quot;: &quot;http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp&quot;,
             &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
             &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
-            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
         },
         &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
     },
@@ -2234,7 +2243,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpft6t2h52j1kh1r2GHPp</code></p>
+<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/php7o64njlaon9h5Fj8x9s</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>module</code></b>&nbsp;&nbsp;
@@ -2293,6 +2302,469 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </label>
     <br>
 <p>Indica si el archivo debe restringirse a propietarios/admins. Example: <code>false</code></p>
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-PATCHapi-v1-content-media--file_id-">Actualiza los textos accesibles (`alt` y `title`) de un archivo sin modificar el binario en disco.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PATCHapi-v1-content-media--file_id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PATCH \
+    "http://localhost:8000/api/v1/content/media/16" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"alt\": \"b\",
+    \"title\": \"n\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/media/16"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "alt": "b",
+    "title": "n"
+};
+
+fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PATCHapi-v1-content-media--file_id-">
+            <blockquote>
+            <p>Example response (200, Metadatos actualizados):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Metadatos del archivo actualizados correctamente.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 42,
+        &quot;module&quot;: &quot;content&quot;,
+        &quot;name&quot;: &quot;01jdemoulidwebp.webp&quot;,
+        &quot;original_name&quot;: &quot;portada.png&quot;,
+        &quot;mime_type&quot;: &quot;image/webp&quot;,
+        &quot;is_image&quot;: true,
+        &quot;extension&quot;: &quot;webp&quot;,
+        &quot;size&quot;: 48210,
+        &quot;width&quot;: 1280,
+        &quot;height&quot;: 720,
+        &quot;alt&quot;: &quot;Nuevo texto alternativo&quot;,
+        &quot;title&quot;: &quot;Nuevo t&iacute;tulo&quot;,
+        &quot;is_private&quot;: false,
+        &quot;url&quot;: &quot;http://localhost/file/get/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;download_url&quot;: &quot;http://localhost/file/download/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;thumbnails&quot;: {
+            &quot;micro&quot;: &quot;http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp&quot;,
+            &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
+            &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
+            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Sin permisos sobre el archivo):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;No tienes permisos para realizar esta acci&oacute;n.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PATCHapi-v1-content-media--file_id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PATCHapi-v1-content-media--file_id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PATCHapi-v1-content-media--file_id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PATCHapi-v1-content-media--file_id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PATCHapi-v1-content-media--file_id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PATCHapi-v1-content-media--file_id-" data-method="PATCH"
+      data-path="api/v1/content/media/{file_id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-content-media--file_id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PATCHapi-v1-content-media--file_id-"
+                    onclick="tryItOut('PATCHapi-v1-content-media--file_id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PATCHapi-v1-content-media--file_id-"
+                    onclick="cancelTryOut('PATCHapi-v1-content-media--file_id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PATCHapi-v1-content-media--file_id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/content/media/{file_id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file_id"                data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the file. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file"                data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="42"
+               data-component="url">
+    <br>
+<p>Identificador del archivo en <code>files</code>. Example: <code>42</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="alt"                data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="b"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="PATCHapi-v1-content-media--file_id-"
+               value="n"
+               data-component="body">
+    <br>
+<p>El campo value no debe tener más de 255 caracteres. Example: <code>n</code></p>
+        </div>
+        </form>
+
+                    <h2 id="ingesta-de-contenidos-POSTapi-v1-content-media--file_id--replace">Sustituye los píxeles de una imagen existente manteniendo exactamente su mismo `file_id`
+y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya publicado.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-content-media--file_id--replace">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:8000/api/v1/content/media/16/replace" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpmbs0qi0mieo09SrgySn" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:8000/api/v1/content/media/16/replace"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('file', document.querySelector('input[name="file"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-content-media--file_id--replace">
+            <blockquote>
+            <p>Example response (200, Imagen reemplazada in-place):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Imagen reemplazada correctamente manteniendo su identificador.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 42,
+        &quot;module&quot;: &quot;content&quot;,
+        &quot;name&quot;: &quot;01jdemoulidwebp.webp&quot;,
+        &quot;original_name&quot;: &quot;portada-v2.png&quot;,
+        &quot;mime_type&quot;: &quot;image/webp&quot;,
+        &quot;is_image&quot;: true,
+        &quot;extension&quot;: &quot;webp&quot;,
+        &quot;size&quot;: 51200,
+        &quot;width&quot;: 1600,
+        &quot;height&quot;: 900,
+        &quot;alt&quot;: &quot;Portada del art&iacute;culo&quot;,
+        &quot;title&quot;: &quot;Portada principal&quot;,
+        &quot;is_private&quot;: false,
+        &quot;url&quot;: &quot;http://localhost/file/get/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;download_url&quot;: &quot;http://localhost/file/download/content/42/01jdemoulidwebp.webp&quot;,
+        &quot;thumbnails&quot;: {
+            &quot;micro&quot;: &quot;http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp&quot;,
+            &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
+            &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
+            &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
+    },
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Sin permisos sobre el archivo):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;No tienes permisos para realizar esta acci&oacute;n.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Archivo destino no es imagen o reemplazo inválido):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;El archivo enviado no tiene un formato seguro permitido.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-content-media--file_id--replace" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-content-media--file_id--replace"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-content-media--file_id--replace"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-content-media--file_id--replace" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-content-media--file_id--replace">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-content-media--file_id--replace" data-method="POST"
+      data-path="api/v1/content/media/{file_id}/replace"
+      data-authed="1"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-content-media--file_id--replace', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-content-media--file_id--replace"
+                    onclick="tryItOut('POSTapi-v1-content-media--file_id--replace');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-content-media--file_id--replace"
+                    onclick="cancelTryOut('POSTapi-v1-content-media--file_id--replace');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-content-media--file_id--replace"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/content/media/{file_id}/replace</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-content-media--file_id--replace"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-content-media--file_id--replace"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-content-media--file_id--replace"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file_id"                data-endpoint="POSTapi-v1-content-media--file_id--replace"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the file. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="file"                data-endpoint="POSTapi-v1-content-media--file_id--replace"
+               value="42"
+               data-component="url">
+    <br>
+<p>Identificador de la imagen a reemplazar. Example: <code>42</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="file"                data-endpoint="POSTapi-v1-content-media--file_id--replace"
+               value=""
+               data-component="body">
+    <br>
+<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpmbs0qi0mieo09SrgySn</code></p>
         </div>
         </form>
 
@@ -2544,8 +3016,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"title\": \"n\",
     \"type\": \"g\",
     \"status\": \"architecto\",
-    \"is_active\": true,
-    \"featured\": true,
+    \"is_active\": false,
+    \"featured\": false,
     \"description\": \"Et animi quos velit et fugiat.\",
     \"content\": \"architecto\",
     \"category\": \"n\",
@@ -2566,9 +3038,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
         \"description\": \"Animi quos velit et fugiat.\",
         \"keywords\": \"d\"
     },
-    \"published_at\": \"2026-11-23T11:12:51\",
-    \"created_at\": \"2026-11-23T11:12:51\",
-    \"updated_at\": \"2026-11-23T11:12:51\",
+    \"published_at\": \"2026-11-23T11:27:15\",
+    \"created_at\": \"2026-11-23T11:27:15\",
+    \"updated_at\": \"2026-11-23T11:27:15\",
     \"related_files\": [
         \"l\"
     ],
@@ -2601,8 +3073,8 @@ let body = {
     "title": "n",
     "type": "g",
     "status": "architecto",
-    "is_active": true,
-    "featured": true,
+    "is_active": false,
+    "featured": false,
     "description": "Et animi quos velit et fugiat.",
     "content": "architecto",
     "category": "n",
@@ -2623,9 +3095,9 @@ let body = {
         "description": "Animi quos velit et fugiat.",
         "keywords": "d"
     },
-    "published_at": "2026-11-23T11:12:51",
-    "created_at": "2026-11-23T11:12:51",
-    "updated_at": "2026-11-23T11:12:51",
+    "published_at": "2026-11-23T11:27:15",
+    "created_at": "2026-11-23T11:27:15",
+    "updated_at": "2026-11-23T11:27:15",
     "related_files": [
         "l"
     ],
@@ -2883,7 +3355,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
@@ -2905,7 +3377,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -3005,7 +3477,7 @@ Must be one of:
                value="16"
                data-component="body">
     <br>
-<p>Must match an existing stored value. Example: <code>16</code></p>
+<p>Example: <code>16</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
@@ -3019,7 +3491,7 @@ Must be one of:
                name="inline_file_ids[1]"                data-endpoint="POSTapi-v1-content--collection-"
                data-component="body">
     <br>
-<p>Must match an existing stored value.</p>
+
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -3041,7 +3513,7 @@ Must be one of:
                value="16"
                data-component="body">
     <br>
-<p>Must match an existing stored value. Example: <code>16</code></p>
+<p>Example: <code>16</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
@@ -3136,10 +3608,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
@@ -3148,10 +3620,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="created_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
@@ -3160,10 +3632,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
@@ -3212,13 +3684,13 @@ Must be one of:
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"locale\": \"es\",
+    \"locale\": \"en\",
     \"slug\": \"b\",
     \"title\": \"n\",
     \"type\": \"g\",
     \"status\": \"architecto\",
-    \"is_active\": false,
-    \"featured\": false,
+    \"is_active\": true,
+    \"featured\": true,
     \"description\": \"Et animi quos velit et fugiat.\",
     \"content\": \"architecto\",
     \"category\": \"n\",
@@ -3239,9 +3711,9 @@ Must be one of:
         \"description\": \"Animi quos velit et fugiat.\",
         \"keywords\": \"d\"
     },
-    \"published_at\": \"2026-11-23T11:12:51\",
-    \"created_at\": \"2026-11-23T11:12:51\",
-    \"updated_at\": \"2026-11-23T11:12:51\",
+    \"published_at\": \"2026-11-23T11:27:15\",
+    \"created_at\": \"2026-11-23T11:27:15\",
+    \"updated_at\": \"2026-11-23T11:27:15\",
     \"related_files\": [
         \"l\"
     ],
@@ -3269,13 +3741,13 @@ const headers = {
 };
 
 let body = {
-    "locale": "es",
+    "locale": "en",
     "slug": "b",
     "title": "n",
     "type": "g",
     "status": "architecto",
-    "is_active": false,
-    "featured": false,
+    "is_active": true,
+    "featured": true,
     "description": "Et animi quos velit et fugiat.",
     "content": "architecto",
     "category": "n",
@@ -3296,9 +3768,9 @@ let body = {
         "description": "Animi quos velit et fugiat.",
         "keywords": "d"
     },
-    "published_at": "2026-11-23T11:12:51",
-    "created_at": "2026-11-23T11:12:51",
-    "updated_at": "2026-11-23T11:12:51",
+    "published_at": "2026-11-23T11:27:15",
+    "created_at": "2026-11-23T11:27:15",
+    "updated_at": "2026-11-23T11:27:15",
     "related_files": [
         "l"
     ],
@@ -3492,10 +3964,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="locale"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="es"
+               value="en"
                data-component="body">
     <br>
-<p>Example: <code>es</code></p>
+<p>Example: <code>en</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li></ul>
         </div>
@@ -3569,7 +4041,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
@@ -3591,7 +4063,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -3691,7 +4163,7 @@ Must be one of:
                value="16"
                data-component="body">
     <br>
-<p>Must match an existing stored value. Example: <code>16</code></p>
+<p>Example: <code>16</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
@@ -3705,7 +4177,7 @@ Must be one of:
                name="inline_file_ids[1]"                data-endpoint="PUTapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>Must match an existing stored value.</p>
+
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -3727,7 +4199,7 @@ Must be one of:
                value="16"
                data-component="body">
     <br>
-<p>Must match an existing stored value. Example: <code>16</code></p>
+<p>Example: <code>16</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
@@ -3822,10 +4294,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
@@ -3834,10 +4306,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="created_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
@@ -3846,10 +4318,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
@@ -3903,7 +4375,7 @@ Must be one of:
     \"title\": \"n\",
     \"type\": \"g\",
     \"status\": \"architecto\",
-    \"is_active\": false,
+    \"is_active\": true,
     \"featured\": true,
     \"description\": \"Et animi quos velit et fugiat.\",
     \"content\": \"architecto\",
@@ -3925,9 +4397,9 @@ Must be one of:
         \"description\": \"Animi quos velit et fugiat.\",
         \"keywords\": \"d\"
     },
-    \"published_at\": \"2026-11-23T11:12:51\",
-    \"created_at\": \"2026-11-23T11:12:51\",
-    \"updated_at\": \"2026-11-23T11:12:51\",
+    \"published_at\": \"2026-11-23T11:27:15\",
+    \"created_at\": \"2026-11-23T11:27:15\",
+    \"updated_at\": \"2026-11-23T11:27:15\",
     \"related_files\": [
         \"l\"
     ],
@@ -3960,7 +4432,7 @@ let body = {
     "title": "n",
     "type": "g",
     "status": "architecto",
-    "is_active": false,
+    "is_active": true,
     "featured": true,
     "description": "Et animi quos velit et fugiat.",
     "content": "architecto",
@@ -3982,9 +4454,9 @@ let body = {
         "description": "Animi quos velit et fugiat.",
         "keywords": "d"
     },
-    "published_at": "2026-11-23T11:12:51",
-    "created_at": "2026-11-23T11:12:51",
-    "updated_at": "2026-11-23T11:12:51",
+    "published_at": "2026-11-23T11:27:15",
+    "created_at": "2026-11-23T11:27:15",
+    "updated_at": "2026-11-23T11:27:15",
     "related_files": [
         "l"
     ],
@@ -4255,7 +4727,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>featured</code></b>&nbsp;&nbsp;
@@ -4377,7 +4849,7 @@ Must be one of:
                value="16"
                data-component="body">
     <br>
-<p>Must match an existing stored value. Example: <code>16</code></p>
+<p>Example: <code>16</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>inline_file_ids</code></b>&nbsp;&nbsp;
@@ -4391,7 +4863,7 @@ Must be one of:
                name="inline_file_ids[1]"                data-endpoint="PATCHapi-v1-content--collection---slug-"
                data-component="body">
     <br>
-<p>Must match an existing stored value.</p>
+
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
         <details>
@@ -4413,7 +4885,7 @@ Must be one of:
                value="16"
                data-component="body">
     <br>
-<p>Must match an existing stored value. Example: <code>16</code></p>
+<p>Example: <code>16</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>alt</code></b>&nbsp;&nbsp;
@@ -4508,10 +4980,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
@@ -4520,10 +4992,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="created_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
@@ -4532,10 +5004,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-23T11:12:51"
+               value="2026-11-23T11:27:15"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:12:51</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T11:27:15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>related_files</code></b>&nbsp;&nbsp;
@@ -5628,7 +6100,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"name\": \"b\",
     \"abilities\": [
-        \"content:read\"
+        \"profile:read\"
     ]
 }"
 </code></pre></div>
@@ -5648,7 +6120,7 @@ const headers = {
 let body = {
     "name": "b",
     "abilities": [
-        "content:read"
+        "profile:read"
     ]
 };
 

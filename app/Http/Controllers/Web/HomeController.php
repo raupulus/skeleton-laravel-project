@@ -41,9 +41,9 @@ class HomeController extends Controller
         );
         $slides = Slide::hydrate($slideRows);
 
-        // Obtener los últimos 6 posts publicados con sus categorías (eager loading para evitar N+1)
+        // Obtener los últimos 6 posts publicados con sus categorías y portadas (eager loading para evitar N+1)
         $latestPosts = Post::publishedAndActive()
-            ->with('categories:id,slug,name')
+            ->with(['categories:id,slug,name', 'files.thumbnails'])
             ->orderByDesc('published_at')
             ->limit(6)
             ->get();

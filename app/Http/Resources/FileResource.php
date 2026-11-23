@@ -28,6 +28,7 @@ class FileResource extends JsonResource
             'name' => $this->name,
             'original_name' => $this->original_name,
             'mime_type' => $this->mime_type,
+            'is_image' => $this->isImage(),
             'extension' => $this->extension,
             'size' => $this->size,
             'width' => $this->width,

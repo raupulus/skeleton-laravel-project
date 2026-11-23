@@ -33,7 +33,7 @@ class PostController extends Controller
             : 'es';
 
         $query = Post::publishedAndActive()
-            ->with('categories:id,slug,name');
+            ->with(['categories:id,slug,name', 'files.thumbnails']);
 
         if ($categorySlug !== '') {
             $query->whereHas('categories', static function (Builder $categoryQuery) use ($categorySlug): void {
@@ -105,7 +105,7 @@ class PostController extends Controller
     {
         $post = Post::where('slug', $slug)
             ->publishedAndActive()
-            ->with('categories:id,slug,name', 'user:id,name', 'files')
+            ->with(['categories:id,slug,name', 'tags:id,slug,name', 'user:id,name', 'files.thumbnails'])
             ->firstOrFail();
 
         $seo->fromModel($post)

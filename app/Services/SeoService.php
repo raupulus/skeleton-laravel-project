@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\File;
+
 /**
  * Servicio para la gestión dinámica de meta tags SEO y Schema.org JSON-LD.
  * Acumula los valores SEO que se inyectan en el layout head.blade.php.
@@ -27,6 +29,15 @@ class SeoService
 
     /** @var string URL de la imagen para Open Graph y Twitter Cards */
     private string $image = '';
+
+    /** @var int|null Ancho de la imagen Open Graph en píxeles */
+    private ?int $imageWidth = null;
+
+    /** @var int|null Alto de la imagen Open Graph en píxeles */
+    private ?int $imageHeight = null;
+
+    /** @var string|null Tipo MIME de la imagen Open Graph */
+    private ?string $imageType = null;
 
     /** @var string Directiva para meta robots (index,follow / noindex,follow...) */
     private string $robots = 'index,follow';
@@ -179,7 +190,22 @@ class SeoService
         if (method_exists($model, 'getSeoKeywordsText')) {
             $this->keywords = $model->getSeoKeywordsText() ?: $this->keywords;
         }
-        if (! empty($model->image)) {
+        $cover = null;
+        if (method_exists($model, 'coverFile') && (! method_exists($model, 'relationLoaded') || $model->relationLoaded('files'))) {
+            $cover = $model->coverFile();
+        }
+
+        if ($cover instanceof File && $cover->isImage()) {
+            $largeThumb = $cover->relationLoaded('thumbnails')
+                ? $cover->thumbnails->firstWhere('key', 'large')
+                : $cover->thumbnails()->where('key', 'large')->first();
+            $ogThumb = $largeThumb ?? $cover;
+
+            $this->image = $ogThumb->url;
+            $this->imageWidth = ($ogThumb->width ?: $cover->width) ?: null;
+            $this->imageHeight = ($ogThumb->height ?: $cover->height) ?: null;
+            $this->imageType = $ogThumb->mime_type ?: $cover->mime_type;
+        } elseif (! empty($model->image)) {
             $this->image = media_url($model->image);
         } elseif (! empty($model->featured_image)) {
             $this->image = $model->featured_image;
@@ -245,8 +271,9 @@ class SeoService
             'url' => $canonicalUrl,
             'type' => $this->type,
             'image' => $imageUrl,
-            'imageWidth' => $isDefaultImage ? 1200 : null,
-            'imageHeight' => $isDefaultImage ? 630 : null,
+            'imageWidth' => $this->imageWidth ?? ($isDefaultImage ? 1200 : null),
+            'imageHeight' => $this->imageHeight ?? ($isDefaultImage ? 630 : null),
+            'imageType' => $this->imageType ?? ($isDefaultImage ? 'image/webp' : null),
             'robots' => $this->robots,
             'author' => $this->author ?: $siteTitle,
             'publishedAt' => $this->publishedAt,

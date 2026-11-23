@@ -32,6 +32,11 @@ class PageResource extends JsonResource
             'content' => $this->content,
             'image' => $this->image,
             'image_url' => $this->image_url,
+            'cover' => $this->when($this->relationLoaded('files'), function () use ($request): ?array {
+                $cover = $this->coverFile();
+
+                return $cover !== null ? (new SocialImageResource($cover))->resolve($request) : null;
+            }),
             'status' => $this->status,
             'published_at' => $this->published_at,
             'seo_title' => $this->seo_title,

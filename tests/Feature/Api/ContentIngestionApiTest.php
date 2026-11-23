@@ -242,7 +242,26 @@ MD;
             ->assertOk()
             ->assertSee('<h2>Propagación en banda libre</h2>', false)
             ->assertSee('<blockquote>', false)
-            ->assertSee($inlineUrl, false);
+            ->assertSee($inlineUrl, false)
+            ->assertSee('<meta property="og:image:type" content="image/webp">', false)
+            ->assertSee('<meta property="og:image:width" content="1200">', false)
+            ->assertSee('<meta property="og:image:height" content="675">', false);
+
+        // El post publicado expone su portada, thumbnails y tags en la API pública y en el blog/home
+        $this->getJson(route('api.v1.posts.show', 'guia-antenas-lora'))
+            ->assertOk()
+            ->assertJsonPath('data.cover.id', $coverId)
+            ->assertJsonPath('data.cover.width', 1200)
+            ->assertJsonPath('data.cover.height', 675)
+            ->assertJsonStructure(['data' => ['cover' => ['thumbnails' => ['micro', 'small', 'medium', 'normal', 'large']], 'tags']]);
+
+        $this->get(route('blog.index'))
+            ->assertOk()
+            ->assertSee('file/thumbnail/get/content/', false);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('file/thumbnail/get/content/', false);
 
         // Colección páginas también funciona por contrato
         $this->withHeaders($headers)
@@ -301,6 +320,96 @@ MD;
 
         $this->assertDatabaseMissing('categories', ['slug' => 'no-existe-esta']);
         $this->assertDatabaseMissing('tags', ['slug' => 'tag-fantasma']);
+    }
+
+    public function test_contract_rejects_non_image_or_forbidden_private_files_and_supports_media_update_and_replace(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+
+        $superAdmin = User::factory()->superadmin()->create(['is_active' => true]);
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+
+        $adminToken = $admin->createToken('admin-write', [TokenAbility::ContentWrite->value])->plainTextToken;
+        $superToken = $superAdmin->createToken('super-write', [TokenAbility::ContentWrite->value])->plainTextToken;
+
+        // Subir un PDF válido y un archivo privado del SuperAdmin
+        $pdfPath = tempnam(sys_get_temp_dir(), 'pdf_api_');
+        $this->assertIsString($pdfPath);
+        file_put_contents($pdfPath, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF");
+
+        try {
+            $pdfUpload = new UploadedFile($pdfPath, 'ficha.pdf', 'application/pdf', null, true);
+            $pdfId = (int) $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->post('/api/v1/content/media', ['file' => $pdfUpload], ['Accept' => 'application/json'])
+                ->assertCreated()
+                ->assertJsonPath('data.is_image', false)
+                ->json('data.id');
+
+            $this->app['auth']->forgetGuards();
+            $privateSuperId = (int) $this->withHeader('Authorization', "Bearer {$superToken}")
+                ->post('/api/v1/content/media', [
+                    'file' => $this->makeUploadedJpeg('privado-super.jpg', 900, 600),
+                    'is_private' => true,
+                ], ['Accept' => 'application/json'])
+                ->assertCreated()
+                ->json('data.id');
+
+            // Un PDF NO es válido como cover_file_id ni gallery.*.file_id
+            $this->app['auth']->forgetGuards();
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->postJson('/api/v1/content/blog', [
+                    'slug' => 'post-con-pdf-en-portada',
+                    'title' => 'Post inválido',
+                    'content' => 'Texto',
+                    'cover_file_id' => $pdfId,
+                ])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('cover_file_id');
+
+            // Un Admin estándar no puede enlazar ni modificar un archivo privado de un SuperAdmin
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->postJson('/api/v1/content/blog', [
+                    'slug' => 'post-archivo-privado-ajeno',
+                    'title' => 'Post con privado ajeno',
+                    'content' => 'Texto',
+                    'cover_file_id' => $privateSuperId,
+                ])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('cover_file_id');
+
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->patchJson("/api/v1/content/media/{$privateSuperId}", ['alt' => 'Secuestrado'])
+                ->assertForbidden();
+
+            // Subir imagen propia, actualizar alt/title y reemplazar in-place manteniendo id
+            $ownResp = $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->post('/api/v1/content/media', ['file' => $this->makeUploadedJpeg('propia.jpg', 800, 600)], ['Accept' => 'application/json'])
+                ->assertCreated();
+            $ownId = (int) $ownResp->json('data.id');
+            $ownUrl = (string) $ownResp->json('data.url');
+
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->patchJson("/api/v1/content/media/{$ownId}", [
+                    'alt' => 'Alt <b>limpio</b>',
+                    'title' => 'Título actualizado',
+                ])
+                ->assertOk()
+                ->assertJsonPath('data.alt', 'Alt limpio')
+                ->assertJsonPath('data.title', 'Título actualizado');
+
+            $this->withHeader('Authorization', "Bearer {$adminToken}")
+                ->post("/api/v1/content/media/{$ownId}/replace", [
+                    'file' => $this->makeUploadedJpeg('reemplazo.jpg', 1400, 700),
+                ], ['Accept' => 'application/json'])
+                ->assertOk()
+                ->assertJsonPath('data.id', $ownId)
+                ->assertJsonPath('data.url', $ownUrl)
+                ->assertJsonPath('data.width', 1400)
+                ->assertJsonPath('data.height', 700);
+        } finally {
+            @unlink($pdfPath);
+        }
     }
 
     private function makeUploadedJpeg(string $filename, int $width, int $height): UploadedFile

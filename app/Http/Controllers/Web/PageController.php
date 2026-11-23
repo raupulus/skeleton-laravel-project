@@ -25,7 +25,7 @@ class PageController extends Controller
     {
         // Buscar página publicada y activa por slug
         $page = Page::where('slug', $slug)
-            ->with('user:id,name', 'files')
+            ->with(['user:id,name', 'tags:id,slug,name', 'files.thumbnails'])
             ->publishedAndActive()
             ->firstOrFail();
 

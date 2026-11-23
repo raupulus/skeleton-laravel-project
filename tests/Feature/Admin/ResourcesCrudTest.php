@@ -14,6 +14,7 @@ use App\Filament\Admin\Resources\CategoryResource\Pages\ListCategories;
 use App\Filament\Admin\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Admin\Resources\PageResource\Pages\ListPages;
 use App\Filament\Admin\Resources\PostResource\Pages\CreatePost;
+use App\Filament\Admin\Resources\PostResource\Pages\EditPost;
 use App\Filament\Admin\Resources\PostResource\Pages\ListPosts;
 use App\Filament\Admin\Resources\SectionResource\Pages\CreateSection;
 use App\Filament\Admin\Resources\SectionResource\Pages\ListSections;
@@ -41,7 +42,9 @@ use App\Services\LlmsTxtService;
 use App\Services\SitemapService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -320,5 +323,43 @@ class ResourcesCrudTest extends TestCase
         $this->assertArrayHasKey('general', $tabs);
         $this->assertArrayHasKey('seo', $tabs);
         $this->assertArrayHasKey('all', $tabs);
+    }
+
+    public function test_post_resource_stores_and_preloads_cover_image_as_polymorphic_file_record(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->superAdmin);
+
+        $upload = UploadedFile::fake()->image('portada-filament.jpg', 1280, 720);
+
+        Livewire::test(CreatePost::class)
+            ->fillForm([
+                'title' => ['es' => 'Post con File Polimórfico'],
+                'slug' => 'post-file-polimorfico',
+                'content' => ['es' => "## Contenido\n\nCon portada en `files`."],
+                'cover_file_id' => $upload,
+                'status' => ContentStatus::Published->value,
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $post = Post::where('slug', 'post-file-polimorfico')->with('files.thumbnails')->firstOrFail();
+        $cover = $post->coverFile();
+
+        $this->assertNotNull($cover);
+        $this->assertSame('image/webp', $cover->mime_type);
+        $this->assertSame('portada-filament.jpg', $cover->original_name);
+        $this->assertNotEmpty($cover->thumbnails);
+
+        Livewire::test(EditPost::class, ['record' => $post->getKey()])
+            ->assertOk()
+            ->assertSet('data.cover_file_id', fn (mixed $state): bool => is_array($state)
+                && in_array($cover->id, array_map(static fn (mixed $v): int => (int) $v, $state), true))
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($cover->id, $post->fresh(['files'])?->coverFile()?->id);
     }
 }
