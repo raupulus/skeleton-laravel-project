@@ -64,14 +64,14 @@ Route::prefix('v1')->group(function () {
         });
 
     // --- Ingesta y sincronización de contenidos (requiere content:write y administrador activo) ---
-    Route::middleware(['auth:sanctum', 'ability:'.TokenAbility::ContentWrite->value, 'admin.active', 'throttle:60,1'])
+    Route::middleware(['auth:sanctum', 'ability:'.TokenAbility::ContentWrite->value, 'admin.active', 'throttle:60,1,content-api'])
         ->prefix('content')
         ->group(function () {
             Route::get('/collections', [ContentIngestionApiController::class, 'collections'])
                 ->name('api.v1.content.collections');
 
             Route::post('/media', [ContentMediaApiController::class, 'store'])
-                ->middleware('throttle:30,1')
+                ->middleware('throttle:30,1,content-media')
                 ->name('api.v1.content.media.store');
 
             Route::get('/media/{file}', [ContentMediaApiController::class, 'show'])
@@ -80,17 +80,17 @@ Route::prefix('v1')->group(function () {
 
             Route::patch('/media/{file}', [ContentMediaApiController::class, 'update'])
                 ->whereNumber('file')
-                ->middleware('throttle:30,1')
+                ->middleware('throttle:30,1,content-media')
                 ->name('api.v1.content.media.update');
 
             Route::post('/media/{file}/replace', [ContentMediaApiController::class, 'replace'])
                 ->whereNumber('file')
-                ->middleware('throttle:30,1')
+                ->middleware('throttle:30,1,content-media')
                 ->name('api.v1.content.media.replace');
 
             Route::delete('/media/{file}', [ContentMediaApiController::class, 'destroy'])
                 ->whereNumber('file')
-                ->middleware('throttle:30,1')
+                ->middleware('throttle:30,1,content-media')
                 ->name('api.v1.content.media.destroy');
 
             Route::get('/{collection}', [ContentIngestionApiController::class, 'index'])
