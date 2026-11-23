@@ -117,6 +117,7 @@ return [
     // Panel de usuario — Widget de bienvenida
     'welcome_greeting' => '¡Hola, :name!',
     'active_tokens_count' => 'Tienes :count token(s) API activos.',
+    'site_description_default' => 'Plantilla base profesional para proyectos Laravel 13 con Filament 5, API REST autenticada con Sanctum, soporte multi-idioma, SEO técnico y Docker.',
 
     // Páginas legales — Textos por defecto
     'privacy_default_text' => 'El contenido de la política de privacidad se gestiona desde el panel de administración (Secciones → zona "privacy").',

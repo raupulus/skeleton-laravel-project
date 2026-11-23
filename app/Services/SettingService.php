@@ -27,12 +27,31 @@ class SettingService
     private ?array $cached = null;
 
     /**
-     * Obtiene el valor de un setting por su clave.
+     * Obtiene el valor de un setting por su clave respetando sufijo por idioma (`{key}_{locale}`)
+     * cuando el idioma activo difiere del predeterminado.
      * Si el setting no existe, devuelve el valor por defecto.
      */
     public function get(string $key, mixed $default = null): mixed
     {
         $settings = $this->all();
+        $locale = app()->getLocale();
+        $defaultLocale = (string) config('locales.default', 'es');
+
+        if ($locale !== $defaultLocale) {
+            $localizedKey = $key.'_'.$locale;
+            $localizedValue = $settings[$localizedKey] ?? null;
+
+            if (is_string($localizedValue) && trim($localizedValue) !== '') {
+                return $localizedValue;
+            }
+
+            if (
+                $key === 'site_description'
+                && ($settings[$key] ?? null) === __('messages.site_description_default', [], $defaultLocale)
+            ) {
+                return __('messages.site_description_default', [], $locale);
+            }
+        }
 
         return $settings[$key] ?? $default;
     }

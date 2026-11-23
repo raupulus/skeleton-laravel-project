@@ -22,7 +22,7 @@ use Filament\Tables\Table;
 class SettingResource extends Resource
 {
     /** @var list<string> */
-    public const PROTECTED_KEYS = ['site_title', 'site_description', 'contact_email'];
+    public const PROTECTED_KEYS = ['site_title', 'site_description', 'site_description_en', 'contact_email'];
 
     protected static ?string $model = Setting::class;
 

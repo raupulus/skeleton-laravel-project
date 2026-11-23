@@ -1,6 +1,6 @@
 # Módulo: Configuración (Settings)
 
-*Última actualización: 2026-11-21*
+*Última actualización: 2026-11-23*
 
 > Ajustes globales de la plataforma en formato clave-valor, agrupados por categoría, cacheados durante 1 hora y accesibles mediante el helper global `setting()`.
 
@@ -65,7 +65,7 @@ Clase: `App\Services\SettingService`
 
 | Método | Firma | Descripción |
 |--------|-------|-------------|
-| `get()` | `get(string $key, mixed $default = null): mixed` | Obtiene un setting por clave con caché |
+| `get()` | `get(string $key, mixed $default = null): mixed` | Obtiene un setting por clave con caché (prioriza `{key}_{locale}` si el idioma activo difiere del idioma por defecto) |
 | `all()` | `all(): array` | Devuelve todos los settings como array `[key => value]` |
 | `clearCache()` | `clearCache(): void` | Invalida la caché, forzando recarga desde BD |
 
@@ -88,7 +88,8 @@ Registrado en `composer.json` bajo `autoload.files` junto con `media_url()`, `me
 | Clave | Grupo | Descripción |
 |-------|-------|-------------|
 | `site_title` | general | Nombre del sitio |
-| `site_description` | general | Descripción general |
+| `site_description` | general | Descripción general (ES / por defecto) |
+| `site_description_en` | general | Descripción general en inglés (`locale = en`) |
 | `site_logo` | general | Ruta del logotipo |
 | `contact_email` | contact | Email de contacto |
 | `contact_phone` | contact | Teléfono de contacto |
@@ -107,10 +108,10 @@ Registrado en `composer.json` bajo `autoload.files` junto con `media_url()`, `me
 - **Grupo de navegación**: Sistema
 - **Icono**: `heroicon-o-cog-6-tooth`
 - **Labels**: «Configuración» / «Configuraciones»
-- **Formulario**: `key` (deshabilitada en edición para `SettingResource::PROTECTED_KEYS`: `site_title`, `site_description`, `contact_email`), `display_name`, `type` (`SettingType`), `value` dinámico según tipo (`TextInput`, `Textarea`, `FileUpload`/`ImageCropField`, `Toggle`), `details`, `order` (`maxValue(2147483647)`), `group`
+- **Formulario**: `key` (deshabilitada en edición para `SettingResource::PROTECTED_KEYS`: `site_title`, `site_description`, `site_description_en`, `contact_email`), `display_name`, `type` (`SettingType`), `value` dinámico según tipo (`TextInput`, `Textarea`, `FileUpload`/`ImageCropField`, `Toggle`), `details`, `order` (`maxValue(2147483647)`), `group`
 - **Listado**: pestañas (`ListSettings::getTabs()`) por cada grupo (`General`, `Contacto`, `Redes sociales`, `SEO`, grupos dinámicos y `Todas`), columnas `key`, `display_name`, `value` (truncado) y `order` (toggleable oculto por defecto), `defaultPaginationPageOption(25)` y ordenado por `order` ascendente (`defaultSort('order', 'asc')`). La acción de borrado queda oculta en tabla y en `EditSetting` para claves protegidas (`PROTECTED_KEYS`)
 - **Al guardar / eliminar**: Los eventos del modelo `Setting` invocan `SettingService::clearCache()` y limpian archivos obsoletos en `type = image` tras `DB::afterCommit()`
 
 ---
 
-> Creado: 2026-11-01 · Última revisión: 2026-11-21
+> Creado: 2026-11-01 · Última revisión: 2026-11-23

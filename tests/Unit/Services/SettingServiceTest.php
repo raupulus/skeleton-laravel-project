@@ -32,4 +32,21 @@ class SettingServiceTest extends TestCase
         app(SettingService::class)->clearCache();
         $this->assertEquals('works', setting('helper_test'));
     }
+
+    public function test_setting_resolves_locale_variant_and_english_site_description_fallback(): void
+    {
+        Setting::create(['key' => 'site_description', 'display_name' => 'Desc ES', 'value' => __('messages.site_description_default', [], 'es'), 'type' => 'textarea', 'group' => 'general']);
+        app(SettingService::class)->clearCache();
+
+        app()->setLocale('en');
+        $this->assertSame(__('messages.site_description_default', [], 'en'), setting('site_description'));
+
+        Setting::create(['key' => 'site_description_en', 'display_name' => 'Desc EN', 'value' => 'Custom English description', 'type' => 'textarea', 'group' => 'general']);
+        app(SettingService::class)->clearCache();
+
+        $this->assertSame('Custom English description', setting('site_description'));
+
+        app()->setLocale('es');
+        $this->assertSame(__('messages.site_description_default', [], 'es'), setting('site_description'));
+    }
 }

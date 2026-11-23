@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Web;
 
+use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,5 +39,16 @@ class LanguageSwitchTest extends TestCase
 
             $response->assertRedirect(route('home'));
         }
+    }
+
+    public function test_footer_renders_english_site_description_when_locale_is_en(): void
+    {
+        $this->seed(SettingSeeder::class);
+
+        $this->withSession(['locale' => 'en'])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('Professional base template for Laravel 13 projects')
+            ->assertDontSee('Plantilla base profesional para proyectos Laravel 13');
     }
 }

@@ -117,6 +117,7 @@ return [
     // User panel — Welcome widget
     'welcome_greeting' => 'Hello, :name!',
     'active_tokens_count' => 'You have :count active API token(s).',
+    'site_description_default' => 'Professional base template for Laravel 13 projects with Filament 5, Sanctum-authenticated REST API, multi-language support, technical SEO, and Docker.',
 
     // Legal pages — Default texts
     'privacy_default_text' => 'Privacy policy content is managed from the admin panel (Sections → zone "privacy").',

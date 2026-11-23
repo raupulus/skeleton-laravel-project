@@ -92,7 +92,7 @@ php artisan project:dummy --fresh
 
 ### Módulos poblados:
 1. **Usuarios (`UserSeeder`)**: `admin@example.com` (`superadmin`), `editor@example.com` (`admin`) y 10 usuarios con rol `user`.
-2. **Configuraciones (`SettingSeeder`)**: 12 settings globales en los grupos `general`, `contact`, `social` y `seo`.
+2. **Configuraciones (`SettingSeeder`)**: 13 settings globales en los grupos `general`, `contact`, `social` y `seo` (incl. `site_description_en`).
 3. **Categorías (`CategorySeeder`)**: 5 categorías traducibles (ES/EN).
 4. **Páginas (`PageSeeder`)**: Páginas traducibles (incluyendo slugs canónicos `privacy`, `cookies`, `terms`).
 5. **Blog (`PostSeeder`)**: Artículos con extractos, categorías, imágenes y traducciones ES/EN.
