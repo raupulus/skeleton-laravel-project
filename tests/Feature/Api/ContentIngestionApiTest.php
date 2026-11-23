@@ -274,6 +274,20 @@ MD;
             ->assertOk()
             ->assertSee('file/thumbnail/get/content/', false);
 
+        // Incluso al cambiar el idioma de navegación a inglés, categorías y etiquetas autocreadas muestran texto legible
+        $this->withSession(['locale' => 'en'])
+            ->get(route('blog.index'))
+            ->assertOk()
+            ->assertSee('Antenas')
+            ->assertSee('Radiofrecuencia');
+
+        $this->withSession(['locale' => 'en'])
+            ->get(route('blog.show', 'guia-antenas-lora'))
+            ->assertOk()
+            ->assertSee('Antenas')
+            ->assertSee('#Lora')
+            ->assertSee('#Dbi');
+
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('file/thumbnail/get/content/', false);

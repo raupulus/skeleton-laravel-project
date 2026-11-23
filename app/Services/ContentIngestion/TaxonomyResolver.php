@@ -149,7 +149,7 @@ class TaxonomyResolver
             return Category::query()->create([
                 'parent_id' => $parentId,
                 'slug' => $slug,
-                'name' => [$locale => $label],
+                'name' => $this->localizedLabelMap($label, $locale),
                 'is_active' => true,
                 'order' => 0,
             ]);
@@ -182,11 +182,27 @@ class TaxonomyResolver
         try {
             return Tag::query()->create([
                 'slug' => $slug,
-                'name' => [$locale => $label],
+                'name' => $this->localizedLabelMap($label, $locale),
                 'is_active' => true,
             ]);
         } catch (UniqueConstraintViolationException) {
             return Tag::query()->where('slug', $slug)->first();
         }
+    }
+
+    /**
+     * Inicializa el nombre generado automáticamente para todos los idiomas disponibles
+     * evitando etiquetas o categorías en blanco al cambiar de idioma en la web.
+     *
+     * @return array<string, string>
+     */
+    private function localizedLabelMap(string $label, string $locale): array
+    {
+        $locales = array_values(array_unique(array_merge(
+            [$locale],
+            array_map('strval', (array) config('locales.available', ['es', 'en']))
+        )));
+
+        return array_fill_keys($locales, $label);
     }
 }

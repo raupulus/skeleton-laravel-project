@@ -49,7 +49,7 @@
                         @if($isSelected) aria-current="true" @endif
                         class="inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-lg text-sm font-medium border transition {{ $isSelected ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50' }}"
                     >
-                        {{ $category->getTranslation('name', app()->getLocale()) }}
+                        {{ $category->getTranslation('name', app()->getLocale()) ?: $category->slug }}
                     </a>
                 @endforeach
             </div>

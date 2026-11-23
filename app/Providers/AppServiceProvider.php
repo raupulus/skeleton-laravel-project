@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use RuntimeException;
+use Spatie\Translatable\Facades\Translatable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +57,11 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
         DB::prohibitDestructiveCommands($this->app->isProduction());
         Date::use(CarbonImmutable::class);
+
+        Translatable::fallback(
+            fallbackLocale: (string) config('locales.default', 'es'),
+            fallbackAny: true,
+        );
 
         // Registro explícito de políticas de autorización por modelo
         Gate::policy(Category::class, CategoryPolicy::class);

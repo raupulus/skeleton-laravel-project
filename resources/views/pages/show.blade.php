@@ -60,7 +60,7 @@
         <section aria-label="{{ __('messages.tags') }}" class="mt-8 flex flex-wrap items-center gap-2">
             <span class="text-sm font-medium text-gray-600">{{ __('messages.tags') }}:</span>
             @foreach($pageTags as $tagItem)
-                <span class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full text-xs">#{{ $tagItem->getTranslation('name', app()->getLocale()) }}</span>
+                <span class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full text-xs">#{{ $tagItem->getTranslation('name', app()->getLocale()) ?: $tagItem->slug }}</span>
             @endforeach
         </section>
     @endif

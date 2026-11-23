@@ -12,7 +12,7 @@
     <div class="p-6 flex-1 flex flex-col">
         <div class="flex flex-wrap gap-2 mb-2">
             @foreach($post->categories as $cat)
-                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">{{ $cat->getTranslation('name', app()->getLocale()) }}</span>
+                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded">{{ $cat->getTranslation('name', app()->getLocale()) ?: $cat->slug }}</span>
             @endforeach
         </div>
         <h2 class="text-lg font-semibold text-gray-900 mb-2">
