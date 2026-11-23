@@ -21,6 +21,14 @@ class MarkdownService
             return '';
         }
 
+        $trimmed = ltrim($markdown);
+
+        // Retrocompatibilidad con secciones o entradas heredadas en HTML (<p>, <h2>, <ul>...):
+        // CommonMark con html_input=strip eliminaría estos bloques, así que los saneamos con la allowlist HTML.
+        if (preg_match('/^<(?:p|h[1-6]|ul|ol|blockquote|pre|div|section|article|table|figure)\b/i', $trimmed) === 1) {
+            return HtmlSanitizerService::sanitize($markdown);
+        }
+
         $html = Str::markdown($markdown, [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,

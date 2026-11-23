@@ -43,6 +43,17 @@ MD;
         $this->assertStringNotContainsString('javascript:', $html);
     }
 
+    public function test_it_preserves_and_sanitizes_legacy_html_sections(): void
+    {
+        $legacyHtml = '<p>Skeleton Laravel Project nació como una <strong>base sólida</strong>.<script>alert(1)</script></p><p><a href="javascript:alert(1)">Peligro</a></p>';
+
+        $clean = MarkdownService::toSafeHtml($legacyHtml);
+
+        $this->assertStringContainsString('<p>Skeleton Laravel Project nació como una <strong>base sólida</strong>.</p>', $clean);
+        $this->assertStringNotContainsString('<script', $clean);
+        $this->assertStringNotContainsString('javascript:', $clean);
+    }
+
     public function test_post_stores_raw_markdown_without_corrupting_quotes_or_code_blocks_and_renders_on_web(): void
     {
         $rawMarkdown = <<<'MD'
