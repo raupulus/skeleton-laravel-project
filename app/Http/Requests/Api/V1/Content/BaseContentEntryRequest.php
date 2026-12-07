@@ -83,12 +83,15 @@ abstract class BaseContentEntryRequest extends FormRequest
             'seo.description' => ['nullable', 'string', 'max:320'],
             'seo.keywords' => ['nullable', 'string', 'max:255'],
             'published_at' => ['nullable', 'date'],
-            'created_at' => ['nullable', 'date'],
             'updated_at' => ['nullable', 'date'],
             'related_files' => ['nullable', 'array', 'max:50'],
             'related_files.*' => ['string', 'max:255'],
             'extra' => ['nullable', 'array'],
         ];
+
+        if ($isCreate) {
+            $rules['created_at'] = ['nullable', 'date'];
+        }
 
         $handler = $this->resolveHandlerSafely();
         if ($handler !== null) {
@@ -105,7 +108,7 @@ abstract class BaseContentEntryRequest extends FormRequest
      */
     protected function contractBodyParameters(bool $isCreate, bool $isPatch): array
     {
-        return [
+        $parameters = [
             'locale' => [
                 'description' => 'Idioma objetivo de la traducción enviada (`es` o `en`). Por defecto `es`; nunca sobrescribe otros idiomas ya almacenados.',
                 'example' => 'es',
@@ -243,10 +246,6 @@ abstract class BaseContentEntryRequest extends FormRequest
                 'description' => 'Fecha de publicación en formato ISO 8601 (opcional).',
                 'example' => '2026-11-23T10:00:00+01:00',
             ],
-            'created_at' => [
-                'description' => 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional).',
-                'example' => '2026-11-20T09:00:00+01:00',
-            ],
             'updated_at' => [
                 'description' => 'Fecha de última edición en el sistema emisor en formato ISO 8601 (opcional).',
                 'example' => '2026-11-23T10:00:00+01:00',
@@ -264,6 +263,15 @@ abstract class BaseContentEntryRequest extends FormRequest
                 'example' => [],
             ],
         ];
+
+        if ($isCreate) {
+            $parameters['created_at'] = [
+                'description' => 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional, solo en POST).',
+                'example' => '2026-11-20T09:00:00+01:00',
+            ];
+        }
+
+        return $parameters;
     }
 
     /**

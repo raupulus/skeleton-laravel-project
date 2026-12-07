@@ -18,6 +18,34 @@ class UploadContentMediaRequest extends FormRequest
     }
 
     /**
+     * Normaliza booleanos enviados como cadena ("true"/"false"/"1"/"0") en peticiones multipart/form-data.
+     */
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        foreach (['is_private', 'deduplicate'] as $field) {
+            if (! $this->has($field)) {
+                continue;
+            }
+
+            $value = $this->input($field);
+            if (! is_string($value) || trim($value) === '') {
+                continue;
+            }
+
+            $parsed = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            if ($parsed !== null) {
+                $normalized[$field] = $parsed;
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array

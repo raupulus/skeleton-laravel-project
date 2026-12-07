@@ -93,31 +93,33 @@ Route::prefix('v1')->group(function () {
                 ->middleware('throttle:30,1,content-media')
                 ->name('api.v1.content.media.destroy');
 
+            $collectionPattern = '(?!(?:collections|media)(?:/|$))[a-z0-9_-]+';
+
             Route::get('/{collection}', [ContentIngestionApiController::class, 'index'])
-                ->where('collection', '^(?!collections$|media$)[a-z0-9_-]+$')
+                ->where('collection', $collectionPattern)
                 ->name('api.v1.content.index');
 
             Route::get('/{collection}/{slug}', [ContentIngestionApiController::class, 'show'])
-                ->where('collection', '[a-z0-9_-]+')
+                ->where('collection', $collectionPattern)
                 ->where('slug', '[a-z0-9-]+')
                 ->name('api.v1.content.show');
 
             Route::post('/{collection}', [ContentIngestionApiController::class, 'store'])
-                ->where('collection', '[a-z0-9_-]+')
+                ->where('collection', $collectionPattern)
                 ->name('api.v1.content.store');
 
             Route::put('/{collection}/{slug}', [ContentIngestionApiController::class, 'update'])
-                ->where('collection', '[a-z0-9_-]+')
+                ->where('collection', $collectionPattern)
                 ->where('slug', '[a-z0-9-]+')
                 ->name('api.v1.content.update');
 
             Route::patch('/{collection}/{slug}', [ContentIngestionApiController::class, 'update'])
-                ->where('collection', '[a-z0-9_-]+')
+                ->where('collection', $collectionPattern)
                 ->where('slug', '[a-z0-9-]+')
                 ->name('api.v1.content.patch');
 
             Route::delete('/{collection}/{slug}', [ContentIngestionApiController::class, 'destroy'])
-                ->where('collection', '[a-z0-9_-]+')
+                ->where('collection', $collectionPattern)
                 ->where('slug', '[a-z0-9-]+')
                 ->name('api.v1.content.destroy');
         });

@@ -71,7 +71,11 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
         }
 
         if (isset($filters['updated_since'])) {
-            $query->where('updated_at', '>=', $filters['updated_since']);
+            $query->where(
+                'updated_at',
+                '>=',
+                $filters['updated_since']->copy()->timezone((string) config('app.timezone', 'UTC')),
+            );
         }
 
         if (! empty($filters['q'])) {
@@ -167,10 +171,9 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
                 $record->youtube_url = $data->youtubeUrl;
             }
 
-            if ((! $isPatch && $data->status !== null) || $data->hasField('status')) {
-                $nextStatus = $data->status ?? ContentStatus::Draft;
-                $record->status = $nextStatus;
-                if ($nextStatus === ContentStatus::Published && $record->published_at === null && ! $data->hasField('published_at')) {
+            if ($data->status !== null) {
+                $record->status = $data->status;
+                if ($data->status === ContentStatus::Published && $record->published_at === null && ! $data->hasField('published_at')) {
                     $record->published_at = Carbon::now();
                 }
             }
@@ -193,7 +196,19 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
 
             $this->applyLocaleTranslations($record, $data, isPatch: $isPatch);
 
-            $record->save();
+            if ($data->updatedAt !== null) {
+                $record->updated_at = $data->updatedAt;
+                $previousTimestamps = $record->timestamps;
+                $record->timestamps = false;
+
+                try {
+                    $record->save();
+                } finally {
+                    $record->timestamps = $previousTimestamps;
+                }
+            } else {
+                $record->save();
+            }
 
             $this->syncRelations($record, $data, isPatch: $isPatch);
 
@@ -247,25 +262,35 @@ abstract class AbstractModelIngestionHandler implements ContentCollectionHandler
             $record->setTranslation('excerpt', $locale, $data->description ?? '');
         }
 
-        if (! $isPatch || $data->hasField('seo') || $data->hasField('title')) {
+        if (! $isPatch) {
             $seoTitle = $data->seoTitle ?? ($data->title ?? $record->getTranslation('title', $locale, false));
             if (is_string($seoTitle) && $seoTitle !== '') {
                 $record->setTranslation('seo_title', $locale, $seoTitle);
             }
-        }
 
-        if (! $isPatch || $data->hasField('seo') || $data->hasField('description')) {
             $seoDesc = $data->seoDescription ?? ($data->description ?? $record->getTranslation('excerpt', $locale, false));
             if (is_string($seoDesc) && $seoDesc !== '') {
                 $record->setTranslation('seo_description', $locale, $seoDesc);
             }
-        }
 
-        if (! $isPatch || $data->hasField('seo') || $data->hasField('tag') || $data->hasField('tags')) {
             $keywords = $data->resolvedSeoKeywords();
             if ($keywords !== null) {
                 $record->setTranslation('seo_keywords', $locale, $keywords);
             }
+
+            return;
+        }
+
+        if ($data->hasField('seo.title')) {
+            $record->setTranslation('seo_title', $locale, $data->seoTitle ?? '');
+        }
+
+        if ($data->hasField('seo.description')) {
+            $record->setTranslation('seo_description', $locale, $data->seoDescription ?? '');
+        }
+
+        if ($data->hasField('seo.keywords')) {
+            $record->setTranslation('seo_keywords', $locale, $data->seoKeywords ?? '');
         }
     }
 

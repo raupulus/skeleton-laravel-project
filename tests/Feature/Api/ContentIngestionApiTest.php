@@ -507,6 +507,230 @@ MD;
         }
     }
 
+    public function test_media_upload_accepts_multipart_string_booleans_and_rejects_invalid_strings(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('Sync', [TokenAbility::ContentWrite->value])->plainTextToken;
+
+        // "false" en multipart no debe coercer a true ni fallar con 422
+        $firstId = $this->withHeader('Authorization', "Bearer {$token}")
+            ->post('/api/v1/content/media', [
+                'file' => $this->makeUploadedJpeg('multipart-bool.jpg', 600, 400),
+                'is_private' => 'false',
+                'deduplicate' => 'false',
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(201)
+            ->assertJsonPath('data.is_private', false)
+            ->json('data.id');
+
+        // "true" en multipart activa deduplicación devolviendo 200 con el mismo ID
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->post('/api/v1/content/media', [
+                'file' => $this->makeUploadedJpeg('multipart-bool-dup.jpg', 600, 400),
+                'is_private' => 'false',
+                'deduplicate' => 'true',
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.id', $firstId);
+
+        // "true" en is_private almacena en disco privado
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->post('/api/v1/content/media', [
+                'file' => $this->makeUploadedJpeg('multipart-priv.jpg', 600, 400),
+                'is_private' => 'true',
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(201)
+            ->assertJsonPath('data.is_private', true);
+
+        // Valores no booleanos siguen fallando con 422
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->post('/api/v1/content/media', [
+                'file' => $this->makeUploadedJpeg('multipart-bad.jpg', 600, 400),
+                'deduplicate' => 'maybe',
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['deduplicate']);
+    }
+
+    public function test_patch_preserves_custom_seo_and_status_when_omitted_or_null(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = [
+            'Authorization' => 'Bearer '.$admin->createToken('Sync', [TokenAbility::ContentWrite->value])->plainTextToken,
+            'Accept' => 'application/json',
+        ];
+
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/blog', [
+                'locale' => 'es',
+                'slug' => 'entrada-patch-seo',
+                'title' => 'Título original',
+                'status' => 'published',
+                'description' => 'Descripción original',
+                'content' => 'Cuerpo inicial en **Markdown**.',
+                'seo' => [
+                    'title' => 'SEO Título Custom',
+                    'description' => 'SEO Descripción Custom',
+                    'keywords' => 'seo, custom, keywords',
+                ],
+            ])
+            ->assertStatus(201);
+
+        // PATCH solo con title NO debe sobrescribir seo_title ni otros campos SEO personalizados
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/entrada-patch-seo', [
+                'locale' => 'es',
+                'title' => 'Título editado',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Título editado')
+            ->assertJsonPath('data.seo.title', 'SEO Título Custom')
+            ->assertJsonPath('data.seo.description', 'SEO Descripción Custom')
+            ->assertJsonPath('data.seo.keywords', 'seo, custom, keywords');
+
+        // PATCH solo con seo.description actualiza únicamente description y preserva title y keywords
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/entrada-patch-seo', [
+                'locale' => 'es',
+                'seo' => [
+                    'description' => 'SEO Descripción Actualizada',
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.seo.title', 'SEO Título Custom')
+            ->assertJsonPath('data.seo.description', 'SEO Descripción Actualizada')
+            ->assertJsonPath('data.seo.keywords', 'seo, custom, keywords');
+
+        // PATCH con {"seo": null} y {"status": null} no rompe SEO ni degrada published a draft
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/entrada-patch-seo', [
+                'locale' => 'es',
+                'seo' => null,
+                'status' => null,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'published')
+            ->assertJsonPath('data.seo.title', 'SEO Título Custom')
+            ->assertJsonPath('data.seo.description', 'SEO Descripción Actualizada');
+
+        // PATCH añadiendo traducción inglesa sin seo permite a HasSeo usar title en inglés en vez de filtrar seo_title en español
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/entrada-patch-seo', [
+                'locale' => 'en',
+                'title' => 'English Custom Title',
+                'description' => 'English excerpt.',
+                'content' => 'English body.',
+            ])
+            ->assertOk();
+
+        $post = Post::where('slug', 'entrada-patch-seo')->firstOrFail();
+        $previousLocale = app()->getLocale();
+        try {
+            app()->setLocale('en');
+            $this->assertSame('English Custom Title', $post->getSeoTitleText());
+            $this->assertSame('English excerpt.', $post->getSeoDescriptionText());
+        } finally {
+            app()->setLocale($previousLocale);
+        }
+    }
+
+    public function test_iso8601_timezone_normalization_timestamps_validation_and_reserved_routes(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = [
+            'Authorization' => 'Bearer '.$admin->createToken('Sync', [TokenAbility::ContentWrite->value])->plainTextToken,
+            'Accept' => 'application/json',
+        ];
+
+        $createdAtIso = '2026-11-20T09:00:00+01:00'; // 08:00:00Z
+        $updatedAtIso = '2026-11-23T10:00:00+01:00'; // 09:00:00Z
+        $publishedAtIso = '2026-11-22T15:30:00+01:00'; // 14:30:00Z
+
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/blog', [
+                'locale' => 'es',
+                'slug' => 'entrada-fechas-tz',
+                'title' => 'Entrada con zonas horarias',
+                'status' => 'published',
+                'content' => 'Contenido de prueba.',
+                'published_at' => $publishedAtIso,
+                'created_at' => $createdAtIso,
+                'updated_at' => $updatedAtIso,
+            ])
+            ->assertStatus(201);
+
+        $post = Post::where('slug', 'entrada-fechas-tz')->firstOrFail();
+        $this->assertSame('2026-11-20T08:00:00+00:00', $post->created_at?->copy()->utc()->toIso8601String());
+        $this->assertSame('2026-11-23T09:00:00+00:00', $post->updated_at?->copy()->utc()->toIso8601String());
+        $this->assertSame('2026-11-22T14:30:00+00:00', $post->published_at?->copy()->utc()->toIso8601String());
+
+        // updated_since en UTC y con offset negativo (-05:00) debe coincidir exactamente con 09:00:00Z
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/blog?updated_since='.urlencode('2026-11-23T09:00:00Z'))
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/blog?updated_since='.urlencode('2026-11-23T04:01:00-05:00'))
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0);
+
+        // PATCH aplica updated_at (incluso sin cambiar el instante) e ignora created_at (inmutable tras POST)
+        $newUpdatedAtIso = '2026-11-24T11:15:00+01:00'; // 10:15:00Z
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/entrada-fechas-tz', [
+                'locale' => 'es',
+                'title' => 'Entrada con fechas actualizadas',
+                'created_at' => '2020-01-01T00:00:00Z',
+                'updated_at' => $newUpdatedAtIso,
+            ])
+            ->assertOk();
+
+        $post->refresh();
+        $this->assertSame('2026-11-20T08:00:00+00:00', $post->created_at?->copy()->utc()->toIso8601String());
+        $this->assertSame('2026-11-24T10:15:00+00:00', $post->updated_at?->copy()->utc()->toIso8601String());
+
+        // Repetir PATCH con exactamente el mismo updated_at no debe sobrescribirlo con now()
+        $this->withHeaders($headers)
+            ->patchJson('/api/v1/content/blog/entrada-fechas-tz', [
+                'locale' => 'es',
+                'title' => 'Entrada con mismo updated_at',
+                'updated_at' => $newUpdatedAtIso,
+            ])
+            ->assertOk();
+
+        $post->refresh();
+        $this->assertSame('2026-11-24T10:15:00+00:00', $post->updated_at?->copy()->utc()->toIso8601String());
+
+        // GET /{collection}/{slug}?locale=xx debe responder 422 (coherente con index)
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/blog/entrada-fechas-tz?locale=xx')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['locale']);
+
+        // Rutas reservadas collections/media nunca deben caer en el wildcard {collection}
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/collections', ['slug' => 'x', 'title' => 'X', 'content' => 'X'])
+            ->assertStatus(405);
+
+        $this->withHeaders($headers)
+            ->putJson('/api/v1/content/media/42', ['title' => 'X', 'content' => 'X'])
+            ->assertStatus(405);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/media/abc')
+            ->assertStatus(404)
+            ->assertJsonPath('message', __('messages.api_not_found'));
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/content/collections/foo')
+            ->assertStatus(404)
+            ->assertJsonPath('message', __('messages.api_not_found'));
+    }
+
     private function makeUploadedJpeg(string $filename, int $width, int $height): UploadedFile
     {
         $manager = ImageManager::usingDriver(Driver::class);

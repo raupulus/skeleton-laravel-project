@@ -85,6 +85,17 @@ readonly class ContentEntryData
             ];
         }
 
+        $source = $rawInput !== [] ? $rawInput : $validated;
+        $presentFields = array_map('strval', array_keys($source));
+
+        if (isset($source['seo']) && is_array($source['seo'])) {
+            foreach (['title', 'description', 'keywords'] as $seoKey) {
+                if (array_key_exists($seoKey, $source['seo'])) {
+                    $presentFields[] = 'seo.'.$seoKey;
+                }
+            }
+        }
+
         return new self(
             locale: $locale,
             slug: isset($validated['slug']) ? (string) $validated['slug'] : null,
@@ -114,7 +125,7 @@ readonly class ContentEntryData
             updatedAt: self::parseDate($validated['updated_at'] ?? null),
             relatedFiles: array_values(array_map('strval', (array) ($validated['related_files'] ?? []))),
             extra: is_array($validated['extra'] ?? null) ? $validated['extra'] : [],
-            presentFields: array_map('strval', array_keys($rawInput !== [] ? $rawInput : $validated)),
+            presentFields: $presentFields,
         );
     }
 
@@ -149,6 +160,6 @@ readonly class ContentEntryData
             return null;
         }
 
-        return Carbon::parse($value);
+        return Carbon::parse($value)->timezone((string) config('app.timezone', 'UTC'));
     }
 }

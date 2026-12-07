@@ -74,7 +74,7 @@ class ContentIngestionApiController extends BaseApiController
         ]);
 
         $updatedSince = isset($validated['updated_since'])
-            ? Carbon::parse((string) $validated['updated_since'])
+            ? Carbon::parse((string) $validated['updated_since'])->timezone((string) config('app.timezone', 'UTC'))
             : null;
 
         $paginator = $handler->paginate([
@@ -111,6 +111,11 @@ class ContentIngestionApiController extends BaseApiController
         if ($handler === null) {
             return $this->respondError(__('messages.api_content_collection_not_found'), 404);
         }
+
+        $availableLocales = (array) config('locales.available', ['es', 'en']);
+        $request->validate([
+            'locale' => ['nullable', 'string', Rule::in($availableLocales)],
+        ]);
 
         $record = $handler->findBySlug($slug);
         if ($record === null) {
