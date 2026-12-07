@@ -126,12 +126,12 @@ endpoints:
       deduplicate:
         custom: []
         name: deduplicate
-        description: 'Si es `true`, busca un `File` ya existente en el mismo `module` y privacidad con idéntico SHA-256 antes de almacenar uno nuevo (devuelve HTTP `200`). Por defecto `false`.'
+        description: 'Si es true, reutiliza un archivo existente con igual SHA-256 en el mismo módulo y privacidad (devuelve 200).'
         required: false
         example: false
         type: boolean
         enumValues: []
-        exampleWasSpecified: false
+        exampleWasSpecified: true
         nullable: true
         deprecated: false
     cleanBodyParameters:
@@ -146,13 +146,13 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"Archivo multimedia reutilizado por coincidencia SHA-256.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Archivo multimedia reutilizado por coincidencia SHA-256.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Archivo duplicado reutilizado por SHA-256 (deduplicate=true)'
       -
         custom: []
         status: 201
-        content: '{"success":true,"message":"Archivo multimedia subido correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Archivo multimedia subido correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Archivo multimedia procesado'
       -
@@ -223,7 +223,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Portada del artículo","title":"Portada principal","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Detalle del archivo'
       -
@@ -318,7 +318,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"Metadatos del archivo actualizados correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Nuevo texto alternativo","title":"Nuevo título","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Metadatos del archivo actualizados correctamente.","data":{"id":42,"module":"content","name":"01jdemoulidwebp.webp","original_name":"portada.png","mime_type":"image/webp","is_image":true,"extension":"webp","size":48210,"width":1280,"height":720,"alt":"Nuevo texto alternativo","title":"Nuevo título","is_private":false,"url":"http://localhost/file/get/content/42/01jdemoulidwebp.webp","download_url":"http://localhost/file/download/content/42/01jdemoulidwebp.webp","thumbnails":{"micro":"http://localhost/file/thumbnail/get/content/1/01jdemoulidwebp.webp","small":"http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp","medium":"http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp","normal":"http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp","large":"http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp"},"created_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Metadatos actualizados'
       -
@@ -417,7 +417,7 @@ endpoints:
         status: 422
         content: '{"success":false,"message":"El archivo enviado no tiene un formato seguro permitido.","data":null,"meta":null}'
         headers: []
-        description: 'Archivo destino no es imagen o reemplazo inválido'
+        description: 'Archivo destino no es imagen reemplazable (p. ej. PDF o GIF) o reemplazo inválido'
     responseFields: []
     auth:
       - headers
@@ -635,7 +635,7 @@ endpoints:
         name: updated_since
         description: 'El campo value debe ser una fecha válida.'
         required: false
-        example: '2026-11-23T13:04:58'
+        example: '2026-12-07T09:41:34'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -656,7 +656,7 @@ endpoints:
       per_page: 1
       status: draft
       locale: sr_BA
-      updated_since: '2026-11-23T13:04:58'
+      updated_since: '2026-12-07T09:41:34'
       q: 'n'
     fileParameters: []
     responses:
@@ -741,14 +741,26 @@ endpoints:
         deprecated: false
     cleanQueryParameters:
       locale: es
-    bodyParameters: []
-    cleanBodyParameters: []
+    bodyParameters:
+      locale:
+        custom: []
+        name: locale
+        description: ''
+        required: false
+        example: sr_BA
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      locale: sr_BA
     fileParameters: []
     responses:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es"],"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","content":"## Introducción\n\nContenido en **Markdown**.","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","keywords":"markdown, api"},"published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es"],"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","content":"## Introducción\n\nContenido en **Markdown**.","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","youtube_url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","youtube_embed_url":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","keywords":"markdown, api"},"published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Detalle de entrada'
       -
@@ -757,6 +769,12 @@ endpoints:
         content: '{"success":false,"message":"Recurso no encontrado.","data":null,"meta":null}'
         headers: []
         description: 'Colección o entrada no encontrada'
+      -
+        custom: []
+        status: 422
+        content: '{"success":false,"message":"Los datos proporcionados no son válidos.","data":null,"meta":null,"errors":{"locale":["El campo locale seleccionado no es válido."]}}'
+        headers: []
+        description: 'Parámetro locale inválido'
     responseFields: []
     auth:
       - headers
@@ -921,7 +939,7 @@ endpoints:
       subcategory:
         custom: []
         name: subcategory
-        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre. El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); si se crea nueva hereda `category` como padre (nunca reparenta categorías ya existentes). El campo value no debe tener más de 100 caracteres.'
         required: false
         example: radiofrecuencia
         type: string
@@ -1072,17 +1090,6 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         deprecated: false
-      created_at:
-        custom: []
-        name: created_at
-        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
-        required: false
-        example: '2026-11-20T09:00:00+01:00'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
       updated_at:
         custom: []
         name: updated_at
@@ -1113,6 +1120,17 @@ endpoints:
         required: false
         example: []
         type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      created_at:
+        custom: []
+        name: created_at
+        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional, solo en POST). El campo value debe ser una fecha válida.'
+        required: false
+        example: '2026-11-20T09:00:00+01:00'
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
@@ -1196,17 +1214,17 @@ endpoints:
         description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
         keywords: 'lora, antenas, dbi'
       published_at: '2026-11-23T10:00:00+01:00'
-      created_at: '2026-11-20T09:00:00+01:00'
       updated_at: '2026-11-23T10:00:00+01:00'
       related_files:
         - media/shared/esquema.webp
       extra: []
+      created_at: '2026-11-20T09:00:00+01:00'
     fileParameters: []
     responses:
       -
         custom: []
         status: 201
-        content: '{"success":true,"message":"Entrada creada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es"],"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","content":"## Introducción\n\nContenido en **Markdown**.","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","keywords":"markdown, api"},"published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Entrada creada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"es","available_locales":["es"],"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","content":"## Introducción\n\nContenido en **Markdown**.","status":"draft","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","youtube_url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","youtube_embed_url":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Guía de ejemplo","description":"Resumen breve de ejemplo.","keywords":"markdown, api"},"published_at":null,"created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:00:00.000000Z"},"meta":null}'
         headers: []
         description: 'Entrada creada'
       -
@@ -1391,7 +1409,7 @@ endpoints:
       subcategory:
         custom: []
         name: subcategory
-        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre. El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); si se crea nueva hereda `category` como padre (nunca reparenta categorías ya existentes). El campo value no debe tener más de 100 caracteres.'
         required: false
         example: radiofrecuencia
         type: string
@@ -1542,17 +1560,6 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         deprecated: false
-      created_at:
-        custom: []
-        name: created_at
-        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
-        required: false
-        example: '2026-11-20T09:00:00+01:00'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
       updated_at:
         custom: []
         name: updated_at
@@ -1666,7 +1673,6 @@ endpoints:
         description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
         keywords: 'lora, antenas, dbi'
       published_at: '2026-11-23T10:00:00+01:00'
-      created_at: '2026-11-20T09:00:00+01:00'
       updated_at: '2026-11-23T10:00:00+01:00'
       related_files:
         - media/shared/esquema.webp
@@ -1676,7 +1682,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"Entrada actualizada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"en","available_locales":["es","en"],"title":"Sample guide","description":"Short summary.","content":"## Introduction\n\nContent in **Markdown**.","status":"published","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Sample guide","description":"Short summary.","keywords":"markdown, api"},"published_at":"2026-11-23T12:00:00.000000Z","created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:05:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Entrada actualizada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"en","available_locales":["es","en"],"title":"Sample guide","description":"Short summary.","content":"## Introduction\n\nContent in **Markdown**.","status":"published","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","youtube_url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","youtube_embed_url":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Sample guide","description":"Short summary.","keywords":"markdown, api"},"published_at":"2026-11-23T12:00:00.000000Z","created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:05:00.000000Z"},"meta":null}'
         headers: []
         description: 'Entrada actualizada'
       -
@@ -1861,7 +1867,7 @@ endpoints:
       subcategory:
         custom: []
         name: subcategory
-        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre. El campo value no debe tener más de 100 caracteres.'
+        description: 'Nombre o slug de la subcategoría secundaria (`position = 1`); si se crea nueva hereda `category` como padre (nunca reparenta categorías ya existentes). El campo value no debe tener más de 100 caracteres.'
         required: false
         example: radiofrecuencia
         type: string
@@ -2012,17 +2018,6 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         deprecated: false
-      created_at:
-        custom: []
-        name: created_at
-        description: 'Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida.'
-        required: false
-        example: '2026-11-20T09:00:00+01:00'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
       updated_at:
         custom: []
         name: updated_at
@@ -2136,7 +2131,6 @@ endpoints:
         description: 'Cómo elegir antenas y calcular ganancia en redes LoRa.'
         keywords: 'lora, antenas, dbi'
       published_at: '2026-11-23T10:00:00+01:00'
-      created_at: '2026-11-20T09:00:00+01:00'
       updated_at: '2026-11-23T10:00:00+01:00'
       related_files:
         - media/shared/esquema.webp
@@ -2146,7 +2140,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"Entrada actualizada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"en","available_locales":["es","en"],"title":"Sample guide","description":"Short summary.","content":"## Introduction\n\nContent in **Markdown**.","status":"published","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Sample guide","description":"Short summary.","keywords":"markdown, api"},"published_at":"2026-11-23T12:00:00.000000Z","created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:05:00.000000Z"},"meta":null}'
+        content: '{"success":true,"message":"Entrada actualizada correctamente.","data":{"collection":"blog","id":1,"slug":"guia-ejemplo-markdown","type":"guide-novice","locale":"en","available_locales":["es","en"],"title":"Sample guide","description":"Short summary.","content":"## Introduction\n\nContent in **Markdown**.","status":"published","is_active":true,"featured":false,"public_url":"http://localhost/blog/guia-ejemplo-markdown","youtube_url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","youtube_embed_url":"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ","cover":null,"gallery":[],"inline_files":[],"categories":[],"tags":[],"seo":{"title":"Sample guide","description":"Short summary.","keywords":"markdown, api"},"published_at":"2026-11-23T12:00:00.000000Z","created_at":"2026-11-23T12:00:00.000000Z","updated_at":"2026-11-23T12:05:00.000000Z"},"meta":null}'
         headers: []
         description: 'Entrada actualizada'
       -

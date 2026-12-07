@@ -213,7 +213,7 @@ para comprobar su estado antes de decidir POST frente a PUT/PATCH.</a>
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Última actualización: 23/11/2026</li>
+        <li>Última actualización: 07/12/2026</li>
     </ul>
 </div>
 
@@ -2081,7 +2081,7 @@ genera sus miniaturas y devuelve el identificador `file_id` y URLs listas para e
     --form "title=Portada principal"\
     --form "is_private="\
     --form "deduplicate="\
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phph53jhndb020cbSZdoya" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phptic090fflpf1551X0Uf" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2141,7 +2141,7 @@ fetch(url, {
             &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
             &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
             &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
-            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp&quot;
         },
         &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
     },
@@ -2177,7 +2177,7 @@ fetch(url, {
             &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
             &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
             &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
-            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp&quot;
         },
         &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
     },
@@ -2291,7 +2291,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phph53jhndb020cbSZdoya</code></p>
+<p>Imagen o PDF válido (máx 20 MB, sin SVG). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phptic090fflpf1551X0Uf</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>module</code></b>&nbsp;&nbsp;
@@ -2371,7 +2371,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Si es <code>true</code>, busca un <code>File</code> ya existente en el mismo <code>module</code> y privacidad con idéntico SHA-256 antes de almacenar uno nuevo (devuelve HTTP <code>200</code>). Por defecto <code>false</code>. Example: <code>false</code></p>
+<p>Si es true, reutiliza un archivo existente con igual SHA-256 en el mismo módulo y privacidad (devuelve 200). Example: <code>false</code></p>
         </div>
         </form>
 
@@ -2444,7 +2444,7 @@ fetch(url, {
             &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
             &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
             &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
-            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp&quot;
         },
         &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
     },
@@ -2653,7 +2653,7 @@ fetch(url, {
             &quot;small&quot;: &quot;http://localhost/file/thumbnail/get/content/2/01jdemoulidwebp.webp&quot;,
             &quot;medium&quot;: &quot;http://localhost/file/thumbnail/get/content/3/01jdemoulidwebp.webp&quot;,
             &quot;normal&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;,
-            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/4/01jdemoulidwebp.webp&quot;
+            &quot;large&quot;: &quot;http://localhost/file/thumbnail/get/content/5/01jdemoulidwebp.webp&quot;
         },
         &quot;created_at&quot;: &quot;2026-11-23T12:00:00.000000Z&quot;
     },
@@ -2827,7 +2827,7 @@ y regenerando sus miniaturas in-place sin romper los enlaces del Markdown ya pub
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
-    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phprgiavch23rjg2ittFoY" </code></pre></div>
+    --form "file=@/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpc0238or74g2heftH2eJ" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -2902,7 +2902,7 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (422, Archivo destino no es imagen o reemplazo inválido):</p>
+            <p>Example response (422, Archivo destino no es imagen reemplazable (p. ej. PDF o GIF) o reemplazo inválido):</p>
         </blockquote>
                 <pre>
 
@@ -3033,7 +3033,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phprgiavch23rjg2ittFoY</code></p>
+<p>Nueva imagen válida (JPG, PNG, WebP, BMP, HEIC/AVIF). Example: <code>/private/var/folders/h0/93l65ybj2y31_x9b5bl78hvh0000gn/T/phpc0238or74g2heftH2eJ</code></p>
         </div>
         </form>
 
@@ -3229,7 +3229,7 @@ para sincronización incremental desde clientes externos.</h2>
     \"per_page\": 1,
     \"status\": \"draft\",
     \"locale\": \"sr_BA\",
-    \"updated_since\": \"2026-11-23T13:04:58\",
+    \"updated_since\": \"2026-12-07T09:41:34\",
     \"q\": \"n\"
 }"
 </code></pre></div>
@@ -3260,7 +3260,7 @@ let body = {
     "per_page": 1,
     "status": "draft",
     "locale": "sr_BA",
-    "updated_since": "2026-11-23T13:04:58",
+    "updated_since": "2026-12-07T09:41:34",
     "q": "n"
 };
 
@@ -3526,10 +3526,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="updated_since"                data-endpoint="GETapi-v1-content--collection-"
-               value="2026-11-23T13:04:58"
+               value="2026-12-07T09:41:34"
                data-component="body">
     <br>
-<p>El campo value debe ser una fecha válida. Example: <code>2026-11-23T13:04:58</code></p>
+<p>El campo value debe ser una fecha válida. Example: <code>2026-12-07T09:41:34</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>q</code></b>&nbsp;&nbsp;
@@ -3563,7 +3563,11 @@ para comprobar su estado antes de decidir POST frente a PUT/PATCH.</h2>
     --get "http://localhost:8000/api/v1/content/blog/guia-ejemplo-markdown?locale=es" \
     --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
+    --header "Accept: application/json" \
+    --data "{
+    \"locale\": \"sr_BA\"
+}"
+</code></pre></div>
 
 
 <div class="javascript-example">
@@ -3583,10 +3587,14 @@ const headers = {
     "Accept": "application/json",
 };
 
+let body = {
+    "locale": "sr_BA"
+};
 
 fetch(url, {
     method: "GET",
     headers,
+    body: JSON.stringify(body),
 }).then(response =&gt; response.json());</code></pre></div>
 
 </span>
@@ -3616,6 +3624,8 @@ fetch(url, {
         &quot;is_active&quot;: true,
         &quot;featured&quot;: false,
         &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;youtube_url&quot;: &quot;https://www.youtube.com/watch?v=dQw4w9WgXcQ&quot;,
+        &quot;youtube_embed_url&quot;: &quot;https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ&quot;,
         &quot;cover&quot;: null,
         &quot;gallery&quot;: [],
         &quot;inline_files&quot;: [],
@@ -3643,6 +3653,23 @@ fetch(url, {
     &quot;message&quot;: &quot;Recurso no encontrado.&quot;,
     &quot;data&quot;: null,
     &quot;meta&quot;: null
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Parámetro locale inválido):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Los datos proporcionados no son v&aacute;lidos.&quot;,
+    &quot;data&quot;: null,
+    &quot;meta&quot;: null,
+    &quot;errors&quot;: {
+        &quot;locale&quot;: [
+            &quot;El campo locale seleccionado no es v&aacute;lido.&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -3767,7 +3794,20 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Idioma a devolver en los campos traducibles. Example: <code>es</code></p>
             </div>
-                </form>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-v1-content--collection---slug-"
+               value="sr_BA"
+               data-component="body">
+    <br>
+<p>Example: <code>sr_BA</code></p>
+        </div>
+        </form>
 
                     <h2 id="ingesta-de-contenidos-POSTapi-v1-content--collection-">Crea una nueva entrada en la colección indicada validando el contrato estándar.</h2>
 
@@ -3825,12 +3865,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
         \"keywords\": \"lora, antenas, dbi\"
     },
     \"published_at\": \"2026-11-23T10:00:00+01:00\",
-    \"created_at\": \"2026-11-20T09:00:00+01:00\",
     \"updated_at\": \"2026-11-23T10:00:00+01:00\",
     \"related_files\": [
         \"media\\/shared\\/esquema.webp\"
     ],
-    \"extra\": []
+    \"extra\": [],
+    \"created_at\": \"2026-11-20T09:00:00+01:00\"
 }"
 </code></pre></div>
 
@@ -3884,12 +3924,12 @@ let body = {
         "keywords": "lora, antenas, dbi"
     },
     "published_at": "2026-11-23T10:00:00+01:00",
-    "created_at": "2026-11-20T09:00:00+01:00",
     "updated_at": "2026-11-23T10:00:00+01:00",
     "related_files": [
         "media\/shared\/esquema.webp"
     ],
-    "extra": []
+    "extra": [],
+    "created_at": "2026-11-20T09:00:00+01:00"
 };
 
 fetch(url, {
@@ -3925,6 +3965,8 @@ fetch(url, {
         &quot;is_active&quot;: true,
         &quot;featured&quot;: false,
         &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;youtube_url&quot;: &quot;https://www.youtube.com/watch?v=dQw4w9WgXcQ&quot;,
+        &quot;youtube_embed_url&quot;: &quot;https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ&quot;,
         &quot;cover&quot;: null,
         &quot;gallery&quot;: [],
         &quot;inline_files&quot;: [],
@@ -4209,7 +4251,7 @@ Contenido en **Markdown** nativo."
                value="radiofrecuencia"
                data-component="body">
     <br>
-<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); se enlaza automáticamente con <code>category</code> como padre. El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
+<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); si se crea nueva hereda <code>category</code> como padre (nunca reparenta categorías ya existentes). El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
@@ -4410,18 +4452,6 @@ Contenido en **Markdown** nativo."
 <p>Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="created_at"                data-endpoint="POSTapi-v1-content--collection-"
-               value="2026-11-20T09:00:00+01:00"
-               data-component="body">
-    <br>
-<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
@@ -4458,6 +4488,18 @@ Contenido en **Markdown** nativo."
                data-component="body">
     <br>
 <p>Objeto extensible específico de colección para proyectos derivados (en el skeleton base se valida como array opcional).</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="created_at"                data-endpoint="POSTapi-v1-content--collection-"
+               value="2026-11-20T09:00:00+01:00"
+               data-component="body">
+    <br>
+<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional, solo en POST). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
         </div>
         </form>
 
@@ -4517,7 +4559,6 @@ Contenido en **Markdown** nativo."
         \"keywords\": \"lora, antenas, dbi\"
     },
     \"published_at\": \"2026-11-23T10:00:00+01:00\",
-    \"created_at\": \"2026-11-20T09:00:00+01:00\",
     \"updated_at\": \"2026-11-23T10:00:00+01:00\",
     \"related_files\": [
         \"media\\/shared\\/esquema.webp\"
@@ -4576,7 +4617,6 @@ let body = {
         "keywords": "lora, antenas, dbi"
     },
     "published_at": "2026-11-23T10:00:00+01:00",
-    "created_at": "2026-11-20T09:00:00+01:00",
     "updated_at": "2026-11-23T10:00:00+01:00",
     "related_files": [
         "media\/shared\/esquema.webp"
@@ -4618,6 +4658,8 @@ fetch(url, {
         &quot;is_active&quot;: true,
         &quot;featured&quot;: false,
         &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;youtube_url&quot;: &quot;https://www.youtube.com/watch?v=dQw4w9WgXcQ&quot;,
+        &quot;youtube_embed_url&quot;: &quot;https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ&quot;,
         &quot;cover&quot;: null,
         &quot;gallery&quot;: [],
         &quot;inline_files&quot;: [],
@@ -4914,7 +4956,7 @@ Contenido en **Markdown** nativo."
                value="radiofrecuencia"
                data-component="body">
     <br>
-<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); se enlaza automáticamente con <code>category</code> como padre. El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
+<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); si se crea nueva hereda <code>category</code> como padre (nunca reparenta categorías ya existentes). El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
@@ -5115,18 +5157,6 @@ Contenido en **Markdown** nativo."
 <p>Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="created_at"                data-endpoint="PUTapi-v1-content--collection---slug-"
-               value="2026-11-20T09:00:00+01:00"
-               data-component="body">
-    <br>
-<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
@@ -5222,7 +5252,6 @@ Contenido en **Markdown** nativo."
         \"keywords\": \"lora, antenas, dbi\"
     },
     \"published_at\": \"2026-11-23T10:00:00+01:00\",
-    \"created_at\": \"2026-11-20T09:00:00+01:00\",
     \"updated_at\": \"2026-11-23T10:00:00+01:00\",
     \"related_files\": [
         \"media\\/shared\\/esquema.webp\"
@@ -5281,7 +5310,6 @@ let body = {
         "keywords": "lora, antenas, dbi"
     },
     "published_at": "2026-11-23T10:00:00+01:00",
-    "created_at": "2026-11-20T09:00:00+01:00",
     "updated_at": "2026-11-23T10:00:00+01:00",
     "related_files": [
         "media\/shared\/esquema.webp"
@@ -5323,6 +5351,8 @@ fetch(url, {
         &quot;is_active&quot;: true,
         &quot;featured&quot;: false,
         &quot;public_url&quot;: &quot;http://localhost/blog/guia-ejemplo-markdown&quot;,
+        &quot;youtube_url&quot;: &quot;https://www.youtube.com/watch?v=dQw4w9WgXcQ&quot;,
+        &quot;youtube_embed_url&quot;: &quot;https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ&quot;,
         &quot;cover&quot;: null,
         &quot;gallery&quot;: [],
         &quot;inline_files&quot;: [],
@@ -5619,7 +5649,7 @@ Contenido en **Markdown** nativo."
                value="radiofrecuencia"
                data-component="body">
     <br>
-<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); se enlaza automáticamente con <code>category</code> como padre. El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
+<p>Nombre o slug de la subcategoría secundaria (<code>position = 1</code>); si se crea nueva hereda <code>category</code> como padre (nunca reparenta categorías ya existentes). El campo value no debe tener más de 100 caracteres. Example: <code>radiofrecuencia</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>categories</code></b>&nbsp;&nbsp;
@@ -5818,18 +5848,6 @@ Contenido en **Markdown** nativo."
                data-component="body">
     <br>
 <p>Fecha de publicación en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-23T10:00:00+01:00</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>created_at</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="created_at"                data-endpoint="PATCHapi-v1-content--collection---slug-"
-               value="2026-11-20T09:00:00+01:00"
-               data-component="body">
-    <br>
-<p>Fecha original de creación en el sistema emisor en formato ISO 8601 (opcional). El campo value debe ser una fecha válida. Example: <code>2026-11-20T09:00:00+01:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>updated_at</code></b>&nbsp;&nbsp;

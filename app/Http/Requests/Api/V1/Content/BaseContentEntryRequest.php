@@ -156,7 +156,7 @@ abstract class BaseContentEntryRequest extends FormRequest
                 'example' => 'antenas',
             ],
             'subcategory' => [
-                'description' => 'Nombre o slug de la subcategoría secundaria (`position = 1`); se enlaza automáticamente con `category` como padre.',
+                'description' => 'Nombre o slug de la subcategoría secundaria (`position = 1`); si se crea nueva hereda `category` como padre (nunca reparenta categorías ya existentes).',
                 'example' => 'radiofrecuencia',
             ],
             'categories' => [

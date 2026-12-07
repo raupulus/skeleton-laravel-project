@@ -1,6 +1,6 @@
 # Módulo: Archivos y Miniaturas (`files`)
 
-*Última actualización: 2026-11-23*
+*Última actualización: 2026-12-07*
 
 > Módulo transversal para subida segura, conversión a WebP sin metadatos EXIF/GPS, generación de miniaturas en 5 anchos cerrados, vinculación polimórfica (`fileables`) y servicio controlado con soporte público/privado.
 
@@ -44,6 +44,8 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 
 ## 4. Relaciones, Traits, Scopes y Métodos Relevantes
 
+- **`File::MAX_SOURCE_PIXELS` (`40_000_000`) y `File::MAX_SOURCE_DIMENSION` (`12_000`)**: Protección previa a la decodificación contra *decompression bombs* mediante `File::exceedsPixelLimit()`, aplicada en `FileStorageService` (GD, GIF y `pingImage($path.'[0]')` en Imagick con límites de recursos de 256 MB RAM / 512 MB mapa-disco / 15 s) e `ImageProcessingService` (Filament).
+- **`FileStorageService::replaceImage()` y `findReusableDuplicate()`**: Exige `File::isResizableImage()` (excluye GIF/PDF para no alterar extensión ni URL), respalda maestro y miniaturas sobrescritas para rollback atómico en disco preservando el MIME previo, y ordena candidatos duplicados de forma determinista (`orderBy('id')`).
 - **`File::THUMBNAIL_WIDTHS`**: `micro` (50px), `small` (160px), `medium` (320px), `normal` (640px), `large` (1280px). No realiza upscaling sobre imágenes más pequeñas.
 - **`File::SAFE_MIMES`**: `image/jpeg`, `image/pjpeg`, `image/png`, `image/gif`, `image/webp`, `image/bmp`, `image/x-ms-bmp`, `image/x-windows-bmp`, `image/heic`, `image/heif`, `image/heic-sequence`, `image/heif-sequence`, `image/avif` (requieren Imagick con `libheif`) y `application/pdf` (bloquea SVG y HTML).
 - **`File::thumbnailModel(string $key)` y `thumbnailsMap()`**: Desciende al mayor tamaño menor disponible si no existe la clave solicitada y expone siempre las 5 claves estándar para imágenes.
@@ -84,4 +86,4 @@ El módulo `files` centraliza la gestión de archivos e imágenes asociadas a co
 
 ---
 
-> Creado: 2026-11-23 · Última revisión: 2026-11-23
+> Creado: 2026-11-23 · Última revisión: 2026-12-07
