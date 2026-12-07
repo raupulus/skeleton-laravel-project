@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Laravel\Sanctum\NewAccessToken;
 
 /**
@@ -25,15 +26,20 @@ class CreateUserTokenAction
      *
      * @param  list<string>  $abilities
      *
+     * @throws InvalidArgumentException Si la lista de alcances está vacía.
      * @throws ValidationException Si se alcanza la cuota máxima de tokens activos.
      */
     public function execute(
         User $user,
         string $name,
-        array $abilities = ['*'],
+        array $abilities,
         ?CarbonInterface $expiresAt = null,
         int $maxTokens = self::DEFAULT_MAX_TOKENS,
     ): NewAccessToken {
+        if ($abilities === []) {
+            throw new InvalidArgumentException('Token abilities list cannot be empty.');
+        }
+
         return DB::transaction(static function () use ($user, $name, $abilities, $expiresAt, $maxTokens): NewAccessToken {
             /** @var User $lockedUser */
             $lockedUser = User::query()

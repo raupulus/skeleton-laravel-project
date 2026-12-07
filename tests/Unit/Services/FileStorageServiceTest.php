@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Models\File;
+use App\Models\FileThumbnail;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\FileStorageService;
+use App\Services\ImageProcessingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +17,7 @@ use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Encoders\JpegEncoder;
 use Intervention\Image\ImageManager;
 use InvalidArgumentException;
+use RuntimeException;
 use Tests\TestCase;
 
 class FileStorageServiceTest extends TestCase
@@ -213,6 +216,203 @@ class FileStorageServiceTest extends TestCase
             );
         } finally {
             @unlink($tmpCorrupt);
+        }
+    }
+
+    public function test_replace_image_rejects_gif_to_preserve_extension_and_url(): void
+    {
+        Storage::fake('public');
+
+        $gif1x1 = base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', true);
+        $this->assertIsString($gif1x1);
+
+        $manager = ImageManager::usingDriver(Driver::class);
+        $replacementJpeg = (string) $manager->createImage(400, 300)->fill('10b981')->encode(new JpegEncoder(85));
+
+        $tmpGif = tempnam(sys_get_temp_dir(), 'gif_orig_');
+        $tmpJpeg = tempnam(sys_get_temp_dir(), 'gif_repl_');
+        $this->assertIsString($tmpGif);
+        $this->assertIsString($tmpJpeg);
+        file_put_contents($tmpGif, $gif1x1);
+        file_put_contents($tmpJpeg, $replacementJpeg);
+
+        try {
+            $service = app(FileStorageService::class);
+            $gifFile = $service->storeUploadedFile(new UploadedFile($tmpGif, 'anim.gif', 'image/gif', null, true));
+
+            $this->assertSame('image/gif', $gifFile->mime_type);
+            $this->assertFalse($gifFile->isResizableImage());
+
+            try {
+                $service->replaceImage($gifFile, new UploadedFile($tmpJpeg, 'new.jpg', 'image/jpeg', null, true));
+                $this->fail('Se esperaba InvalidArgumentException al intentar reemplazar un GIF.');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('replaceable image', $e->getMessage());
+            }
+
+            $gifFile->refresh();
+            $this->assertSame('image/gif', $gifFile->mime_type);
+            $this->assertSame('gif', $gifFile->extension);
+            Storage::disk('public')->assertExists($gifFile->relativePath());
+        } finally {
+            @unlink($tmpGif);
+            @unlink($tmpJpeg);
+        }
+    }
+
+    public function test_replace_image_restores_master_and_thumbnails_on_transaction_rollback(): void
+    {
+        Storage::fake('public');
+
+        $manager = ImageManager::usingDriver(Driver::class);
+        $tmpOriginal = tempnam(sys_get_temp_dir(), 'rb_orig_');
+        $tmpReplace = tempnam(sys_get_temp_dir(), 'rb_repl_');
+        $this->assertIsString($tmpOriginal);
+        $this->assertIsString($tmpReplace);
+        file_put_contents($tmpOriginal, (string) $manager->createImage(500, 300)->fill('1e40af')->encode(new JpegEncoder(90)));
+        file_put_contents($tmpReplace, (string) $manager->createImage(1400, 700)->fill('10b981')->encode(new JpegEncoder(90)));
+
+        $dispatcher = FileThumbnail::getEventDispatcher();
+
+        try {
+            $service = app(FileStorageService::class);
+            $file = $service->storeUploadedFile(new UploadedFile($tmpOriginal, 'orig.jpg', 'image/jpeg', null, true));
+
+            $originalMasterBinary = Storage::disk('public')->get($file->relativePath());
+            $originalThumbBinaries = [];
+            foreach ($file->thumbnails as $thumb) {
+                $originalThumbBinaries[$thumb->relativePath()] = Storage::disk('public')->get($thumb->relativePath());
+            }
+
+            $expectedCreatedNormalPath = $file->path.'/640/'.$file->name;
+            $expectedCreatedLargePath = $file->path.'/1280/'.$file->name;
+
+            // Forzar fallo SQL al crear la miniatura `large` tras haber sobrescrito micro/small/medium y creado normal
+            FileThumbnail::creating(static function (FileThumbnail $thumb): void {
+                if ($thumb->key === 'large') {
+                    throw new RuntimeException('Simulated DB failure during thumbnail creation');
+                }
+            });
+
+            try {
+                $service->replaceImage($file, new UploadedFile($tmpReplace, 'repl.jpg', 'image/jpeg', null, true));
+                $this->fail('Se esperaba RuntimeException simulada durante la transacción.');
+            } catch (RuntimeException $e) {
+                $this->assertSame('Simulated DB failure during thumbnail creation', $e->getMessage());
+            }
+
+            // Tanto el maestro como todas las miniaturas previas deben conservar sus bytes exactos
+            $this->assertSame($originalMasterBinary, Storage::disk('public')->get($file->relativePath()));
+            foreach ($originalThumbBinaries as $path => $expectedBinary) {
+                $this->assertSame($expectedBinary, Storage::disk('public')->get($path));
+            }
+
+            // Las miniaturas nuevas escritas en disco antes del fallo deben haberse eliminado
+            Storage::disk('public')->assertMissing($expectedCreatedNormalPath);
+            Storage::disk('public')->assertMissing($expectedCreatedLargePath);
+
+            $file->refresh();
+            $this->assertSame(500, $file->width);
+            $this->assertSame(300, $file->height);
+        } finally {
+            FileThumbnail::flushEventListeners();
+            if ($dispatcher !== null) {
+                FileThumbnail::setEventDispatcher($dispatcher);
+            }
+            @unlink($tmpOriginal);
+            @unlink($tmpReplace);
+        }
+    }
+
+    public function test_find_reusable_duplicate_returns_lowest_id_deterministically(): void
+    {
+        Storage::fake('public');
+
+        $manager = ImageManager::usingDriver(Driver::class);
+        $tmpFile = tempnam(sys_get_temp_dir(), 'dup_det_');
+        $this->assertIsString($tmpFile);
+        file_put_contents($tmpFile, (string) $manager->createImage(400, 300)->fill('334155')->encode(new JpegEncoder(85)));
+
+        try {
+            $service = app(FileStorageService::class);
+
+            $first = $service->storeOrReuseUploadedFile(
+                uploadedFile: new UploadedFile($tmpFile, 'same.jpg', 'image/jpeg', null, true),
+                module: 'content',
+                deduplicate: false,
+            );
+            $second = $service->storeOrReuseUploadedFile(
+                uploadedFile: new UploadedFile($tmpFile, 'same.jpg', 'image/jpeg', null, true),
+                module: 'content',
+                deduplicate: false,
+            );
+
+            $this->assertLessThan($second['file']->id, $first['file']->id);
+
+            $reused = $service->storeOrReuseUploadedFile(
+                uploadedFile: new UploadedFile($tmpFile, 'same.jpg', 'image/jpeg', null, true),
+                module: 'content',
+                deduplicate: true,
+            );
+
+            $this->assertTrue($reused['reused']);
+            $this->assertSame($first['file']->id, $reused['file']->id);
+        } finally {
+            @unlink($tmpFile);
+        }
+    }
+
+    public function test_exceeds_pixel_limit_rejects_decompression_bombs_before_decoding(): void
+    {
+        Storage::fake('public');
+
+        $this->assertFalse(File::exceedsPixelLimit(1920, 1080));
+        $this->assertTrue(File::exceedsPixelLimit(File::MAX_SOURCE_DIMENSION + 1, 100));
+        $this->assertTrue(File::exceedsPixelLimit(8000, 6000)); // 48 MP > 40 MP
+
+        // Cabecera PNG válida declarando 13000x13000 px (sin decodificar píxeles reales)
+        $ihdrData = pack('NNCCCCC', 13000, 13000, 8, 2, 0, 0, 0);
+        $ihdrChunk = pack('N', 13).'IHDR'.$ihdrData.pack('N', crc32('IHDR'.$ihdrData));
+        $pngBomb = "\x89PNG\r\n\x1a\n".$ihdrChunk.pack('N', 0).'IEND'.pack('N', crc32('IEND'));
+
+        // Cabecera GIF89a válida declarando 13000x13000 px
+        $gifBomb = 'GIF89a'.pack('vv', 13000, 13000)."\x80\x00\x00\x00\x00\x00\xFF\xFF\xFF\x3B";
+
+        $tmpPng = tempnam(sys_get_temp_dir(), 'bomb_png_');
+        $tmpGif = tempnam(sys_get_temp_dir(), 'bomb_gif_');
+        $this->assertIsString($tmpPng);
+        $this->assertIsString($tmpGif);
+        file_put_contents($tmpPng, $pngBomb);
+        file_put_contents($tmpGif, $gifBomb);
+
+        try {
+            $service = app(FileStorageService::class);
+
+            try {
+                $service->storeUploadedFile(new UploadedFile($tmpPng, 'bomb.png', 'image/png', null, true));
+                $this->fail('Se esperaba InvalidArgumentException para PNG decompression bomb.');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('pixel limits', $e->getMessage());
+            }
+
+            try {
+                $service->storeUploadedFile(new UploadedFile($tmpGif, 'bomb.gif', 'image/gif', null, true));
+                $this->fail('Se esperaba InvalidArgumentException para GIF decompression bomb.');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('pixel limits', $e->getMessage());
+            }
+
+            try {
+                app(ImageProcessingService::class)->processAndStoreFromPath($tmpPng, 'public', 'uploads');
+                $this->fail('Se esperaba InvalidArgumentException en ImageProcessingService para decompression bomb.');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('pixel limits', $e->getMessage());
+            }
+
+            $this->assertSame([], Storage::disk('public')->allFiles());
+        } finally {
+            @unlink($tmpPng);
+            @unlink($tmpGif);
         }
     }
 

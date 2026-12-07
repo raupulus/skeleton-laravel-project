@@ -168,8 +168,8 @@ class FileStorageService
      */
     public function replaceImage(File $file, UploadedFile $uploadedFile): File
     {
-        if (! $file->isImage()) {
-            throw new InvalidArgumentException('Target file record is not an image.');
+        if (! $file->isResizableImage()) {
+            throw new InvalidArgumentException('Target file record is not a replaceable image.');
         }
 
         $realPath = $uploadedFile->getRealPath();
@@ -202,7 +202,13 @@ class FileStorageService
         $storage = Storage::disk($file->disk);
         $previousBinary = ($oldRelPath !== '' && $storage->exists($oldRelPath)) ? $storage->get($oldRelPath) : null;
         $previousVisibility = $file->is_private ? 'private' : 'public';
+        $previousMimeType = $file->mime_type;
         $originalName = $this->sanitizeOriginalName($uploadedFile->getClientOriginalName());
+
+        /** @var array<string, array{binary: string, visibility: string, mimetype: string}> $overwrittenThumbBackups */
+        $overwrittenThumbBackups = [];
+        /** @var list<string> $createdThumbPaths */
+        $createdThumbPaths = [];
 
         try {
             if (! $storage->put($targetRelPath, $webpBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
@@ -220,6 +226,8 @@ class FileStorageService
                 $storage,
                 $oldRelPath,
                 $targetRelPath,
+                &$overwrittenThumbBackups,
+                &$createdThumbPaths,
             ): File {
                 $file->update([
                     'name' => $newName,
@@ -232,7 +240,16 @@ class FileStorageService
                     'height' => $image->height(),
                 ]);
 
-                $obsoletePaths = $this->regenerateThumbnailsInPlace($file, $image, $relativeDir, $newName, $visibility, $storage);
+                $obsoletePaths = $this->regenerateThumbnailsInPlace(
+                    file: $file,
+                    image: $image,
+                    relativeDir: $relativeDir,
+                    fileName: $newName,
+                    visibility: $visibility,
+                    storage: $storage,
+                    overwrittenThumbBackups: $overwrittenThumbBackups,
+                    createdThumbPaths: $createdThumbPaths,
+                );
 
                 if ($oldRelPath !== '' && $oldRelPath !== $targetRelPath) {
                     $obsoletePaths[] = $oldRelPath;
@@ -249,9 +266,20 @@ class FileStorageService
             });
         } catch (\Throwable $e) {
             if ($oldRelPath === $targetRelPath && is_string($previousBinary)) {
-                $storage->put($oldRelPath, $previousBinary, ['visibility' => $previousVisibility, 'mimetype' => $file->mime_type]);
+                $storage->put($oldRelPath, $previousBinary, ['visibility' => $previousVisibility, 'mimetype' => $previousMimeType]);
             } elseif ($oldRelPath !== $targetRelPath && $storage->exists($targetRelPath)) {
                 $storage->delete($targetRelPath);
+            }
+
+            foreach ($overwrittenThumbBackups as $thumbPath => $backup) {
+                $storage->put($thumbPath, $backup['binary'], [
+                    'visibility' => $backup['visibility'],
+                    'mimetype' => $backup['mimetype'],
+                ]);
+            }
+
+            if ($createdThumbPaths !== []) {
+                $storage->delete(array_values(array_unique($createdThumbPaths)));
             }
 
             throw $e;
@@ -360,9 +388,10 @@ class FileStorageService
     }
 
     /**
-     * Decodifica una imagen desde disco soportando GD estándar y formatos HEIC/AVIF vía Imagick.
+     * Decodifica una imagen desde disco soportando GD estándar y formatos HEIC/AVIF vía Imagick,
+     * aplicando límites estrictos de píxeles, dimensiones y recursos contra decompression bombs.
      *
-     * @throws InvalidArgumentException Si el binario está corrupto o no puede decodificarse.
+     * @throws InvalidArgumentException Si el binario supera los límites seguros, está corrupto o no puede decodificarse.
      */
     private function decodeImage(string $sourcePath, string $mime): ImageInterface
     {
@@ -370,21 +399,66 @@ class FileStorageService
             $manager = ImageManager::usingDriver(Driver::class);
 
             if (in_array($mime, File::IMAGICK_ONLY_MIMES, true)) {
-                $imagick = new \Imagick($sourcePath);
-                $imagick->autoOrient();
-                $imagick->setImageFormat('png');
-                $pngBlob = $imagick->getImageBlob();
-                $imagick->clear();
+                $imagick = new \Imagick;
+                $this->configureImagickLimits($imagick);
+
+                try {
+                    $framePath = $sourcePath.'[0]';
+                    $imagick->pingImage($framePath);
+                    if (File::exceedsPixelLimit($imagick->getImageWidth(), $imagick->getImageHeight())) {
+                        throw new InvalidArgumentException('Uploaded image dimensions exceed maximum safe pixel limits.');
+                    }
+
+                    $imagick->clear();
+                    $imagick->readImage($framePath);
+                    $imagick->autoOrient();
+                    $imagick->setImageFormat('png');
+                    $pngBlob = $imagick->getImageBlob();
+                } finally {
+                    $imagick->clear();
+                    $imagick->destroy();
+                }
 
                 return $manager->decodeBinary($pngBlob);
+            }
+
+            $dimensions = @getimagesize($sourcePath);
+            if (is_array($dimensions) && File::exceedsPixelLimit((int) $dimensions[0], (int) $dimensions[1])) {
+                throw new InvalidArgumentException('Uploaded image dimensions exceed maximum safe pixel limits.');
             }
 
             $image = $manager->decodePath($sourcePath);
             $image->orient();
 
             return $image;
+        } catch (InvalidArgumentException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             throw new InvalidArgumentException('Uploaded file could not be decoded as a valid image.', 0, $e);
+        }
+    }
+
+    /**
+     * Limita memoria, mapa, disco, dimensiones y tiempo en Imagick contra decompression bombs.
+     */
+    private function configureImagickLimits(\Imagick $imagick): void
+    {
+        $limits = [
+            'RESOURCETYPE_MEMORY' => 256 * 1024 * 1024,
+            'RESOURCETYPE_MAP' => 512 * 1024 * 1024,
+            'RESOURCETYPE_DISK' => 512 * 1024 * 1024,
+            'RESOURCETYPE_TIME' => 15,
+            'RESOURCETYPE_WIDTH' => File::MAX_SOURCE_DIMENSION,
+            'RESOURCETYPE_HEIGHT' => File::MAX_SOURCE_DIMENSION,
+        ];
+
+        foreach ($limits as $constantName => $limitValue) {
+            $fullConstant = \Imagick::class.'::'.$constantName;
+            if (defined($fullConstant)) {
+                /** @var int $resourceType */
+                $resourceType = constant($fullConstant);
+                $imagick->setResourceLimit($resourceType, $limitValue);
+            }
         }
     }
 
@@ -516,6 +590,22 @@ class FileStorageService
         ?string $title,
         bool $deduplicate = false,
     ): array {
+        $width = null;
+        $height = null;
+        if (str_starts_with($detectedMime, 'image/')) {
+            $dimensions = @getimagesize($sourcePath);
+            if (! is_array($dimensions)) {
+                throw new InvalidArgumentException('Uploaded image dimensions could not be determined.');
+            }
+
+            $width = (int) $dimensions[0];
+            $height = (int) $dimensions[1];
+
+            if (File::exceedsPixelLimit($width, $height)) {
+                throw new InvalidArgumentException('Uploaded image dimensions exceed maximum safe pixel limits.');
+            }
+        }
+
         $binary = file_get_contents($sourcePath);
         if (! is_string($binary)) {
             throw new RuntimeException('Unable to read uploaded source file.');
@@ -533,16 +623,6 @@ class FileStorageService
         $fileName = $originalExtension !== '' ? $ulid.'.'.$originalExtension : $ulid;
         $targetPath = $relativeDir.'/'.$fileName;
         $visibility = $isPrivate ? 'private' : 'public';
-
-        $width = null;
-        $height = null;
-        if (str_starts_with($detectedMime, 'image/')) {
-            $dimensions = @getimagesize($sourcePath);
-            if (is_array($dimensions)) {
-                $width = (int) $dimensions[0];
-                $height = (int) $dimensions[1];
-            }
-        }
 
         $storage = Storage::disk($disk);
         if (! $storage->put($targetPath, $binary, ['visibility' => $visibility, 'mimetype' => $detectedMime])) {
@@ -585,6 +665,7 @@ class FileStorageService
             ->where('sha256', $sha256)
             ->where('module', $module)
             ->where('is_private', $isPrivate)
+            ->orderBy('id')
             ->get();
 
         foreach ($candidates as $candidate) {
@@ -603,8 +684,11 @@ class FileStorageService
 
     /**
      * Regenera o elimina las miniaturas de un File preservando los IDs de fila existentes.
+     * Respalda binarios sobrescritos y registra nuevas rutas para poder revertir en disco ante rollback.
      * Devuelve la lista de rutas obsoletas en disco para eliminarlas tras confirmar la transacción.
      *
+     * @param  array<string, array{binary: string, visibility: string, mimetype: string}>  $overwrittenThumbBackups
+     * @param  list<string>  $createdThumbPaths
      * @return list<string>
      */
     private function regenerateThumbnailsInPlace(
@@ -614,6 +698,8 @@ class FileStorageService
         string $fileName,
         string $visibility,
         Filesystem $storage,
+        array &$overwrittenThumbBackups,
+        array &$createdThumbPaths,
     ): array {
         $existingByKey = $file->thumbnails()->get()->keyBy('key');
         $keptKeys = [];
@@ -634,12 +720,28 @@ class FileStorageService
             $thumbDir = ($relativeDir !== '' ? $relativeDir.'/' : '').$targetWidth;
             $thumbPath = $thumbDir.'/'.$fileName;
 
+            /** @var FileThumbnail|null $existing */
+            $existing = $existingByKey->get($key);
+
+            if (! array_key_exists($thumbPath, $overwrittenThumbBackups) && ! in_array($thumbPath, $createdThumbPaths, true)) {
+                if ($storage->exists($thumbPath)) {
+                    $existingThumbBinary = $storage->get($thumbPath);
+                    if (is_string($existingThumbBinary)) {
+                        $overwrittenThumbBackups[$thumbPath] = [
+                            'binary' => $existingThumbBinary,
+                            'visibility' => $visibility,
+                            'mimetype' => $existing !== null ? $existing->mime_type : 'image/webp',
+                        ];
+                    }
+                } else {
+                    $createdThumbPaths[] = $thumbPath;
+                }
+            }
+
             if (! $storage->put($thumbPath, $thumbBinary, ['visibility' => $visibility, 'mimetype' => 'image/webp'])) {
                 throw new RuntimeException('Unable to write replacement thumbnail to storage.');
             }
 
-            /** @var FileThumbnail|null $existing */
-            $existing = $existingByKey->get($key);
             if ($existing !== null) {
                 $oldThumbPath = $existing->relativePath();
                 if ($oldThumbPath !== '' && $oldThumbPath !== $thumbPath) {

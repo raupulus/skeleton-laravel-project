@@ -134,6 +134,11 @@ class File extends Model
 
     public const MAX_IMAGE_HEIGHT = 1080;
 
+    /** Límites defensivos previos a decodificar contra decompression bombs (40 MP y 12.000 px por lado). */
+    public const MAX_SOURCE_PIXELS = 40_000_000;
+
+    public const MAX_SOURCE_DIMENSION = 12_000;
+
     /** Calidad WebP del original y de las miniaturas. */
     public const WEBP_QUALITY = 85;
 
@@ -342,6 +347,19 @@ class File extends Model
         }
 
         return in_array($mime, self::IMAGICK_ONLY_MIMES, true) && self::canReadWithImagick($mime);
+    }
+
+    /**
+     * Comprueba si las dimensiones declaradas de una imagen superan los límites seguros
+     * contra ataques de decompression bomb antes de decodificarla en memoria.
+     */
+    public static function exceedsPixelLimit(int $width, int $height): bool
+    {
+        return $width <= 0
+            || $height <= 0
+            || $width > self::MAX_SOURCE_DIMENSION
+            || $height > self::MAX_SOURCE_DIMENSION
+            || ($width * $height) > self::MAX_SOURCE_PIXELS;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Filament\Components\ImageCropField;
+use App\Models\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -107,6 +108,11 @@ class ImageProcessingService
 
         if (! is_string($detectedMime) || ! in_array($detectedMime, ImageCropField::ACCEPTED_MIME_TYPES, true)) {
             throw new InvalidArgumentException('Unsupported or unsafe image MIME type.');
+        }
+
+        $dimensions = @getimagesize($sourcePath);
+        if (is_array($dimensions) && File::exceedsPixelLimit((int) $dimensions[0], (int) $dimensions[1])) {
+            throw new InvalidArgumentException('Image dimensions exceed maximum safe pixel limits.');
         }
 
         $manager = ImageManager::usingDriver(Driver::class);
