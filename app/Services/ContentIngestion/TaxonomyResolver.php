@@ -117,7 +117,8 @@ class TaxonomyResolver
     }
 
     /**
-     * Busca una categoría activa/existente por slug o la crea si la política lo permite.
+     * Busca una categoría existente por slug o la crea si la política lo permite.
+     * Nunca altera el parent_id de categorías ya existentes para evitar efectos secundarios globales.
      */
     private function findOrCreateCategory(
         string $rawSlug,
@@ -125,17 +126,14 @@ class TaxonomyResolver
         ?int $parentId,
         bool $allowCreate,
     ): ?Category {
-        $slug = Str::slug($rawSlug);
+        $cleanInput = $this->sanitizeRawInput($rawSlug);
+        $slug = Str::slug($cleanInput);
         if ($slug === '') {
             return null;
         }
 
         $existing = Category::query()->where('slug', $slug)->first();
         if ($existing !== null) {
-            if ($parentId !== null && $existing->parent_id === null && $existing->id !== $parentId) {
-                $existing->update(['parent_id' => $parentId]);
-            }
-
             return $existing;
         }
 
@@ -143,7 +141,7 @@ class TaxonomyResolver
             return null;
         }
 
-        $label = Str::headline(str_replace('-', ' ', $slug));
+        $label = $this->resolveDisplayLabel($cleanInput, $slug);
 
         try {
             return Category::query()->create([
@@ -163,7 +161,8 @@ class TaxonomyResolver
      */
     private function findOrCreateTag(string $rawSlug, string $locale, bool $allowCreate): ?Tag
     {
-        $slug = Str::slug($rawSlug);
+        $cleanInput = $this->sanitizeRawInput($rawSlug);
+        $slug = Str::slug($cleanInput);
         if ($slug === '') {
             return null;
         }
@@ -177,7 +176,7 @@ class TaxonomyResolver
             return null;
         }
 
-        $label = Str::headline(str_replace('-', ' ', $slug));
+        $label = $this->resolveDisplayLabel($cleanInput, $slug);
 
         try {
             return Tag::query()->create([
@@ -188,6 +187,30 @@ class TaxonomyResolver
         } catch (UniqueConstraintViolationException) {
             return Tag::query()->where('slug', $slug)->first();
         }
+    }
+
+    /**
+     * Elimina HTML, colapsa espacios y acota la longitud del nombre recibido.
+     */
+    private function sanitizeRawInput(string $rawInput): string
+    {
+        $plain = strip_tags($rawInput);
+        $collapsed = preg_replace('/\s+/u', ' ', trim($plain));
+
+        return mb_substr(is_string($collapsed) ? $collapsed : trim($plain), 0, 100);
+    }
+
+    /**
+     * Conserva el texto original limpio (tildes, mayúsculas y puntuación como Node.js o C++)
+     * y solo humaniza automáticamente cuando la entrada es un slug kebab-case ASCII puro.
+     */
+    private function resolveDisplayLabel(string $cleanInput, string $slug): string
+    {
+        if ($cleanInput === '' || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $cleanInput) === 1) {
+            return Str::headline(str_replace('-', ' ', $slug));
+        }
+
+        return $cleanInput;
     }
 
     /**

@@ -60,8 +60,14 @@ class ContentEntryResource extends JsonResource
                 ->map(static fn ($file): array => (new FileResource($file))->resolve($request))
                 ->values()
                 ->all(),
-            'categories' => CategoryResource::collection($model->categories)->resolve($request),
-            'tags' => TagResource::collection($model->tags)->resolve($request),
+            'categories' => $model->categories
+                ->map(static fn ($category): array => (new CategoryResource($category, $locale))->resolve($request))
+                ->values()
+                ->all(),
+            'tags' => $model->tags
+                ->map(static fn ($tag): array => (new TagResource($tag, $locale))->resolve($request))
+                ->values()
+                ->all(),
             'seo' => [
                 'title' => $model->getTranslation('seo_title', $locale, false),
                 'description' => $model->getTranslation('seo_description', $locale, false),

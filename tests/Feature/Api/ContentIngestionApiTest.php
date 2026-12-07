@@ -731,6 +731,74 @@ MD;
             ->assertJsonPath('message', __('messages.api_not_found'));
     }
 
+    public function test_taxonomy_preserves_accents_does_not_reparent_existing_roots_and_respects_requested_locale(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $headers = [
+            'Authorization' => 'Bearer '.$admin->createToken('Sync', [TokenAbility::ContentWrite->value])->plainTextToken,
+            'Accept' => 'application/json',
+        ];
+
+        // Categoría raíz y etiqueta bilingües ya existentes en la plataforma
+        $existingRoot = Category::factory()->create([
+            'parent_id' => null,
+            'slug' => 'desarrollo',
+            'name' => ['es' => 'Desarrollo', 'en' => 'Development'],
+            'description' => ['es' => 'Artículos de desarrollo', 'en' => 'Development articles'],
+        ]);
+
+        $existingTag = Tag::factory()->create([
+            'slug' => 'seguridad',
+            'name' => ['es' => 'Seguridad', 'en' => 'Security'],
+            'description' => ['es' => 'Buenas prácticas de seguridad', 'en' => 'Security best practices'],
+        ]);
+
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/content/blog', [
+                'locale' => 'es',
+                'slug' => 'entrada-taxonomia-completa',
+                'title' => 'Guía de programación moderna',
+                'content' => 'Cuerpo de prueba.',
+                'category' => 'Programación',
+                'subcategory' => 'desarrollo', // Ya existe como categoría raíz: NO debe reparentarse
+                'categories' => ['radio-frecuencia', '<b>Redes</b>'],
+                'tag' => 'seguridad',
+                'tags' => ['Node.js', 'C++', 'LoRaWAN'],
+            ])
+            ->assertStatus(201);
+
+        // La categoría raíz existente conserva parent_id === null
+        $existingRoot->refresh();
+        $this->assertNull($existingRoot->parent_id);
+
+        // Nombres con tildes, puntuación y mayúsculas se conservan; kebab-case puro se humaniza; HTML se limpia
+        $this->assertSame('Programación', Category::where('slug', 'programacion')->firstOrFail()->getTranslation('name', 'es'));
+        $this->assertSame('Radio Frecuencia', Category::where('slug', 'radio-frecuencia')->firstOrFail()->getTranslation('name', 'es'));
+        $this->assertSame('Redes', Category::where('slug', 'redes')->firstOrFail()->getTranslation('name', 'es'));
+
+        $this->assertSame('Node.js', Tag::where('slug', 'nodejs')->firstOrFail()->getTranslation('name', 'es'));
+        $this->assertSame('C++', Tag::where('slug', 'c')->firstOrFail()->getTranslation('name', 'es'));
+        $this->assertSame('LoRaWAN', Tag::where('slug', 'lorawan')->firstOrFail()->getTranslation('name', 'es'));
+
+        // GET con ?locale=en devuelve categorías y etiquetas traducidas al inglés aunque app()->getLocale() sea 'es'
+        $response = $this->withHeaders($headers)
+            ->getJson('/api/v1/content/blog/entrada-taxonomia-completa?locale=en')
+            ->assertOk()
+            ->assertJsonPath('data.locale', 'en');
+
+        /** @var list<array<string, mixed>> $categories */
+        $categories = $response->json('data.categories');
+        $devCategory = collect($categories)->firstWhere('slug', 'desarrollo');
+        $this->assertSame('Development', $devCategory['name'] ?? null);
+        $this->assertSame('Development articles', $devCategory['description'] ?? null);
+
+        /** @var list<array<string, mixed>> $tags */
+        $tags = $response->json('data.tags');
+        $secTag = collect($tags)->firstWhere('slug', $existingTag->slug);
+        $this->assertSame('Security', $secTag['name'] ?? null);
+        $this->assertSame('Security best practices', $secTag['description'] ?? null);
+    }
+
     private function makeUploadedJpeg(string $filename, int $width, int $height): UploadedFile
     {
         $manager = ImageManager::usingDriver(Driver::class);
